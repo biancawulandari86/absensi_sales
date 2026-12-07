@@ -716,3 +716,7 @@ Permintaan: ubah layout dashboard (kalender 1 bulan), kunjungan terbanyak per sa
 - [ ] Nama bulan English (locale `en`); set `APP_LOCALE=id` bila mau Indonesia (cek dampak teks lain).
 
 | 2026-12-07 | Dashboard admin+atasan: ranking kunjungan minggu/bulan + kalender heatmap. Detail Bagian 11 | selesai di zip, belum dites |
+
+
+## Fix upload foto Supabase (2026-12-07)
+- `SupabaseStorageAdapter::http()` selalu kirim `apikey` + `Authorization: Bearer <service key>` (sebelumnya Bearer hanya bila key awalan `eyJ`, key `sb_secret_` gagal 400 InvalidRequest).

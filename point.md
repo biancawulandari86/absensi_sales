@@ -47,6 +47,10 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 1. Tile CARTO publik kini tampil "API KEY REQUIRED". Ganti ke OSM standar (`resources/js/route-map.js`), dark mode = filter CSS `.gm-tiles` (`resources/css/app.css`). Opsional `VITE_MAP_TILE_URL`.
 2. Rebuild `npm run build`, commit `public/build` bila dipakai, push.
 
+## FIX UPLOAD FOTO (2026-12-07)
+1. Error check-in `UnableToWriteFile ... headers must have required property 'authorization'` = key Supabase format baru (`sb_secret_...`) tidak dikirim Bearer. `SupabaseStorageAdapter::http()` kini selalu kirim `apikey` + `Authorization: Bearer`.
+2. Vercel env wajib: `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_KEY` (service_role/secret, BUKAN anon/publishable), `SUPABASE_S3_BUCKET=absensi`. Bucket `absensi` harus ada.
+
 ## Belum / berikutnya
 - SEMUA fitur pivot BELUM dites jalan (sandbox tanpa composer install). Hanya `php -l`, cek direktif Blade, tes GD stamp + Geo, `npm run build` lolos. Prioritas tes: kamera + GPS di HP, simpan foto ke Supabase, peta tampil, `03_sales.sql` jalan tanpa error.
 - Cek GD aktif di `vercel-php` (cap server vs cadangan browser).

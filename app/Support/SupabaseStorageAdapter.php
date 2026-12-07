@@ -38,12 +38,10 @@ class SupabaseStorageAdapter implements FilesystemAdapter
 
     private function http()
     {
-        $req = Http::withHeaders(['apikey' => $this->serviceKey])->timeout(25);
-
-        // Key legacy (JWT, awalan eyJ) juga perlu Authorization Bearer.
-        if (str_starts_with($this->serviceKey, 'eyJ')) {
-            $req = $req->withToken($this->serviceKey);
-        }
+        // Storage wajib header Authorization. Key legacy (eyJ...) maupun baru (sb_secret_...): kirim apikey + Bearer sama.
+        $req = Http::withHeaders(['apikey' => $this->serviceKey])
+            ->withToken($this->serviceKey)
+            ->timeout(25);
 
         return $req;
     }
