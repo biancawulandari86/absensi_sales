@@ -2,12 +2,12 @@
  * Glass select (design.md > Dropdown).
  * Ganti tampilan <select> native jadi dropdown glass TANPA ubah view.
  * <select> asli tetap ada (tersembunyi) sehingga submit form, required, old(), x-model, event change tetap jalan.
- * Lewati: <select multiple>, <select data-native>, atau select di dalam [data-native-selects].
+ * Lewati: <select multiple>, <select data-native>, select di dalam [data-native-selects], dan select milik SweetAlert (.swal2-container).
  */
 const KEEP = /^(w-|mt-|mb-|ml-|mr-|mx-|my-|block$|inline|flex-1|grow|min-w|max-w|col-span|self-)/;
 
 function enhance(select) {
-    if (select.dataset.gsDone || select.multiple || select.hasAttribute('data-native') || select.closest('[data-native-selects]')) return;
+    if (select.dataset.gsDone || select.multiple || select.hasAttribute('data-native') || select.closest('[data-native-selects]') || select.closest('.swal2-container')) return;
     select.dataset.gsDone = '1';
 
     const wrap = document.createElement('div');

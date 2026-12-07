@@ -491,3 +491,7 @@ Gejala: dari HP, kamera dan GPS aktif, submit check-in -> halaman `500 | SERVER 
 
 Perubahan kode: `app/Services/AttendanceService.php` (potong alamat, parse base64 strict), `app/Http/Controllers/Karyawan/AttendanceController.php` (try/catch di `checkIn` dan `checkOut`: error asli ditulis ke log via `Log::error('Attendance checkIn gagal: ...')` dengan file:baris, user melihat pesan umum, bukan 500). Validasi `address` jadi `max:1000`.
 Cara diagnosa: submit absen lagi, buka Vercel > Logs, cari `Attendance checkIn gagal`. Pesan itu menunjuk penyebab sebenarnya.
+
+Update (screenshot 2): pesan error baru muncul di popup, artinya `catch` kena; penyebab asli masih di log Vercel. Dua tambahan:
+- Bila env `APP_DEBUG=true`, pesan popup ditambah `[NamaException: pesan]` (maks 300 karakter) supaya bisa dibaca dari HP. Pakai SEMENTARA, kembalikan ke false setelah selesai (pesan bisa membocorkan detail internal).
+- Bug dari redesign: `glass-select.js` ikut membungkus `<select>` tersembunyi milik SweetAlert, jadi dropdown kosong muncul di popup. Diperbaiki: select di `.swal2-container` dilewati.

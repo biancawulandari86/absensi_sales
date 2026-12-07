@@ -60,7 +60,7 @@ class AttendanceController extends Controller
 
             return back()
                 ->withInput($request->except('photo_data'))
-                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.');
+                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.' . (config('app.debug') ? ' [' . class_basename($e) . ': ' . \Illuminate\Support\Str::limit($e->getMessage(), 300) . ']' : ''));
         }
 
         if ($result['success']) {
@@ -117,7 +117,7 @@ class AttendanceController extends Controller
 
             return back()
                 ->withInput($request->except('photo_data'))
-                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.');
+                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.' . (config('app.debug') ? ' [' . class_basename($e) . ': ' . \Illuminate\Support\Str::limit($e->getMessage(), 300) . ']' : ''));
         }
 
         if ($result['success']) {
