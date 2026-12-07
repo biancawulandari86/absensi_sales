@@ -54,7 +54,9 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Keyboard | Panah buka/pindah, Enter/Spasi pilih, Esc tutup, ketik huruf lompat ke opsi. Panel buka ke atas bila ruang bawah kurang |
 | Pengecualian | `<select multiple>`, atribut `data-native`, atau di dalam `[data-native-selects]` tetap native |
 | Dropdown custom lain (menu user, dll) | `glass-panel rounded-2xl`, item `hover:bg-primary/10`, tutup lewat klik luar (`@click.away`) |
-| Date/time/month input | Tetap native browser. Popup kalender/jam ikut tema lewat `color-scheme` (`html` light, `html.dark` dark) dan `accent-color: #4a90e2`. Bentuk popup diatur browser, tidak bisa di-CSS; kalau butuh kalender glass penuh, buat komponen baru dan catat di sini |
+| Date/time/month input | Otomatis jadi picker glass oleh `resources/js/glass-picker.js` (kalender Senin-Minggu, pilih bulan, kolom jam:menit). Input asli tetap ada tersembunyi (nilai `YYYY-MM-DD`, `HH:MM`, `YYYY-MM`, sama dengan native) jadi `name`, `required`, `old()`, `x-model`, event jalan normal. Panel `position: fixed` (tidak terpotong `overflow-hidden`). Pengecualian: atribut `data-native` atau di dalam `[data-native-selects]`. Tulis `<input type="date">` biasa, jangan bikin picker sendiri. Belum ada dukungan `min`/`max`/`step` |
+| Input angka | Tanpa panah naik/turun (CSS global), scroll mouse tidak mengubah nilai |
+| Brand/nama app | Tidak ditampilkan di header/drawer; hanya role user. Judul tab dari `APP_NAME` (default `Absensi`) |
 | Menambah select baru | Tulis `<select>` biasa dengan class lebar (`w-full`, `mt-1`, dst; class layout disalin ke pembungkus). Jangan bikin dropdown buatan sendiri |
 
 ## 4. Larangan

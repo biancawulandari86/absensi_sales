@@ -58,7 +58,6 @@
             <aside class="glass-drawer glass-panel absolute left-3 top-3 bottom-3 w-64 rounded-3xl p-4 overflow-y-auto"
                    x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-x-4 opacity-0" x-transition:enter-end="translate-x-0 opacity-100">
                 <div class="px-2 pb-4">
-                    <p class="text-lg font-medium">{{ config('app.name') }}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400">{{ auth()->user()->getRoleName() }}</p>
                 </div>
                 <nav aria-label="Mobile Navigation" class="space-y-1">
@@ -76,8 +75,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
                     </button>
                     <div class="hidden md:block leading-tight">
-                        <p class="text-sm font-medium">{{ config('app.name') }}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">{{ auth()->user()->getRoleName() }}</p>
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ auth()->user()->getRoleName() }}</p>
                     </div>
                 </div>
 

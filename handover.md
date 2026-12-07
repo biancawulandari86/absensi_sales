@@ -495,3 +495,41 @@ Cara diagnosa: submit absen lagi, buka Vercel > Logs, cari `Attendance checkIn g
 Update (screenshot 2): pesan error baru muncul di popup, artinya `catch` kena; penyebab asli masih di log Vercel. Dua tambahan:
 - Bila env `APP_DEBUG=true`, pesan popup ditambah `[NamaException: pesan]` (maks 300 karakter) supaya bisa dibaca dari HP. Pakai SEMENTARA, kembalikan ke false setelah selesai (pesan bisa membocorkan detail internal).
 - Bug dari redesign: `glass-select.js` ikut membungkus `<select>` tersembunyi milik SweetAlert, jadi dropdown kosong muncul di popup. Diperbaiki: select di `.swal2-container` dilewati.
+
+### 8.7 Bug: `boolean = integer` di check-in (2026-12-07, dari log Vercel)
+
+Log Vercel (`Attendance checkIn gagal`, user_id 3, POST `/karyawan/attendance/check-in`):
+`SQLSTATE[42883]: operator does not exist: boolean = integer ... select * from "office_locations" where "is_active" = 1 limit 1`
+
+Penyebab: `PDO::ATTR_EMULATE_PREPARES => true` (wajib untuk Supabase Transaction Pooler :6543) + Laravel `prepareBindings()` ubah `true` jadi `(int) 1`. Emulasi inline literal `1` -> Postgres tolak `boolean = integer`. Kode sudah benar (`where('is_active', true)` di `GpsValidationService` baris 14 & 43); masalah di layer koneksi. Akibat: check-in gagal di langkah validasi GPS, **tidak ada data masuk** ke `attendances`/Storage.
+Berlaku juga untuk INSERT/UPDATE kolom boolean (`office_locations.is_active` dari admin form) -> fix global, bukan per query.
+
+Fix:
+| File | Aksi |
+|---|---|
+| `app/Support/PgsqlConnection.php` | **baru**: extend `PostgresConnection`, `prepareBindings()` kirim bool sebagai `'true'`/`'false'` |
+| `app/Providers/AppServiceProvider.php` | `register()`: `Connection::resolverFor('pgsql', ...)` pakai kelas di atas |
+
+Catatan lain dari log: sebelum 06:30 ada error check-in lain (stack trace terpotong, kemungkinan versi deploy lama). Log lengkap bila muncul error baru: cari `Attendance checkIn gagal`.
+Cek pasca-deploy: absen dari HP -> baris baru di tabel `attendances` + selfie di bucket `absensi`. Admin -> Office Locations: pastikan lokasi aktif ada dan koordinat asli (seed = Jakarta, radius 100 m), kalau tidak muncul `You are outside office radius`.
+Belum dites (sandbox tanpa PHP).
+
+| 2026-12-07 | Fix `boolean = integer` (log Vercel): `PgsqlConnection` + resolver di `AppServiceProvider`. Detail 8.7 | selesai di zip, belum dites |
+
+### 8.8 UI: hapus brand "Laravel", picker tanggal/jam glass, angka tanpa spinner (2026-12-07)
+
+Permintaan user (screenshot dashboard admin): hapus tulisan "Laravel" di kiri atas; kalender/jam ikut design system; input angka tanpa panah naik/turun.
+
+| File | Aksi |
+|---|---|
+| `resources/views/layouts/app.blade.php` | header desktop + drawer mobile: nama app dihapus, hanya role user (mis. "Administrator") |
+| `config/app.php` | default `APP_NAME` jadi `Absensi` (sebelumnya `Laravel`; ini yang tampil di judul tab). Set env `APP_NAME` di Vercel untuk nama sendiri |
+| `resources/js/glass-picker.js` | **baru**: `<input type=date|time|month>` otomatis jadi popup glass (kalender Senin-Minggu, pilih bulan, kolom jam:menit, tombol Clear/Today/Now/Done). Input asli tetap ada tersembunyi, nilai format sama dengan native (`YYYY-MM-DD`, `HH:MM`, `YYYY-MM`). Panel `position: fixed`, tidak terpotong `overflow-hidden` |
+| `resources/js/app.js` | panggil `initGlassPickers` + observer; wheel mouse tidak ubah input angka |
+| `resources/css/app.css` | `input[type=number]` tanpa spin button; bagian "Glass picker" (`.gp-*`) |
+| `design.md` | bagian 3: aturan picker, input angka, brand |
+
+Tes: `npm run build` lolos (CSS 67.8 kB, JS 94 kB). Smoke test jsdom OK: pilih tanggal, ganti bulan, clear, jam, bulan, re-init tidak dobel, nilai masuk FormData, `data-native` dilewati. Belum dilihat di browser/HP asli.
+Batas: belum ada `min`/`max`/`step` (view saat ini tidak pakai). Teks picker Inggris (sama dengan UI). Halaman yang pakai filter GET (`date`, `period`, `month`) tetap kirim nilai sama.
+
+| 2026-12-07 | Hapus brand "Laravel", picker date/time/month glass, input angka tanpa spinner. Detail 8.8 | selesai di zip, build lolos, belum dites di browser |

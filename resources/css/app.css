@@ -275,6 +275,9 @@ html.dark .glass-app :is(input:not([type=checkbox]):not([type=radio]):not([type=
 
 /* ---------- Dropdown, date/time picker (design.md > Dropdown) ---------- */
 html { color-scheme: light; }
+/* input angka: hapus panah naik/turun */
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 html.dark { color-scheme: dark; } /* popup native (kalender, jam) ikut tema */
 .glass-app input[type=date], .glass-app input[type=time], .glass-app input[type=month], .glass-app input[type=datetime-local] { accent-color: #4a90e2; }
 .glass-app input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.75; }
@@ -309,3 +312,36 @@ html.dark .gs-opt.is-selected { color: #fff; }
 .gs-opt:disabled { opacity: 0.4; cursor: not-allowed; }
 .gs-group { padding: 0.5rem 0.75rem 0.25rem; font-size: 0.75rem; font-weight: 500; color: #64748b; }
 html.dark .gs-group { color: #94a3b8; }
+
+/* ---------- Glass picker: date / time / month (glass-picker.js) ---------- */
+.gp.is-open { z-index: 60; }
+.gp.is-open .gs-btn { border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74,144,226,0.25); }
+.gp-icon { width: 1.15rem; height: 1.15rem; flex-shrink: 0; opacity: 0.7; }
+.gp-panel { position: fixed; z-index: 70; width: 17.5rem; padding: 0.75rem; border-radius: 1.5rem; color: #1e293b; }
+html.dark .gp-panel { color: #e2e8f0; }
+.gp-panel[hidden] { display: none; }
+.gp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.gp-title { font-size: 0.9rem; font-weight: 500; }
+.gp-nav { width: 2rem; height: 2rem; border-radius: 9999px; display: flex; align-items: center; justify-content: center; transition: background 0.15s ease; }
+.gp-nav svg { width: 1.1rem; height: 1.1rem; }
+.gp-nav:hover { background: rgba(74,144,226,0.16); }
+.gp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.gp-grid-4 { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.gp-dow span { text-align: center; font-size: 0.7rem; padding: 0.25rem 0; color: #64748b; }
+html.dark .gp-dow span { color: #94a3b8; }
+.gp-cell { height: 2.1rem; border-radius: 9999px; font-size: 0.8rem; transition: background 0.15s ease; }
+.gp-cell-wide { height: 2.5rem; border-radius: 1rem; font-size: 0.85rem; }
+.gp-cell:hover { background: rgba(74,144,226,0.16); }
+.gp-cell.is-today { box-shadow: inset 0 0 0 1px rgba(74,144,226,0.7); }
+.gp-cell.is-selected { background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%); color: #fff; font-weight: 500; }
+.gp-foot { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px solid rgba(148,163,184,0.25); }
+.gp-foot button { font-size: 0.8rem; padding: 0.3rem 0.8rem; border-radius: 9999px; color: #4a90e2; transition: background 0.15s ease; }
+.gp-foot button:hover { background: rgba(74,144,226,0.14); }
+.gp-foot .gp-done { background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%); color: #fff; }
+.gp-foot .gp-done:hover { filter: brightness(1.08); background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%); }
+.gp-time { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+.gp-sep { font-size: 1.1rem; opacity: 0.6; }
+.gp-col { height: 11rem; width: 4.5rem; overflow-y: auto; padding: 0.25rem; border-radius: 1rem; background: rgba(148,163,184,0.1); scrollbar-width: thin; }
+.gp-t { display: block; width: 100%; padding: 0.4rem 0; border-radius: 0.75rem; font-size: 0.85rem; text-align: center; transition: background 0.15s ease; }
+.gp-t:hover { background: rgba(74,144,226,0.16); }
+.gp-t.is-selected { background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%); color: #fff; font-weight: 500; }

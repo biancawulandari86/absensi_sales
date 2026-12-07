@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\PgsqlConnection;
 use App\Support\SupabaseStorageAdapter;
+use Illuminate\Database\Connection;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Fix boolean = integer di Postgres saat ATTR_EMULATE_PREPARES aktif (lihat PgsqlConnection)
+        Connection::resolverFor('pgsql', function ($connection, $database, $prefix, $config) {
+            return new PgsqlConnection($connection, $database, $prefix, $config);
+        });
     }
 
     /**
