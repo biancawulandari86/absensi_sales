@@ -48,14 +48,11 @@ return [
         ],
 
         'supabase' => [
-            'driver' => 's3',
-            'key' => env('SUPABASE_S3_KEY'),
-            'secret' => env('SUPABASE_S3_SECRET'),
-            'region' => env('SUPABASE_S3_REGION', 'ap-southeast-1'),
+            'driver' => 'supabase',
+            'project_ref' => env('SUPABASE_PROJECT_REF'),
+            'service_key' => env('SUPABASE_SERVICE_KEY'),
             'bucket' => env('SUPABASE_S3_BUCKET', 'absensi'),
-            'endpoint' => env('SUPABASE_S3_ENDPOINT', 'https://'.env('SUPABASE_PROJECT_REF').'.supabase.co/storage/v1/s3'),
             'url' => env('SUPABASE_S3_URL', 'https://'.env('SUPABASE_PROJECT_REF').'.supabase.co/storage/v1/object/public/'.env('SUPABASE_S3_BUCKET', 'absensi')),
-            'use_path_style_endpoint' => true,
             'throw' => true,
             'report' => false,
         ],

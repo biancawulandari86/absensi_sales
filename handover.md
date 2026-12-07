@@ -1,7 +1,7 @@
 # HANDOVER — Deploy Absensi Karyawan (Supabase + GitHub + Vercel)
 
 Status: **Fase 3 (perubahan kode) SELESAI di zip `absensikaryawan-vercel-supabase.zip`.** Folder `supabase/` (SQL skema + seed) sudah ditambah dan dites di Postgres 16 lokal. Aplikasi belum dites jalan (tidak ada PHP/Composer di sandbox). Lanjut dari Fase 3.8 di bawah.
-Dibuat: 2026-12-07 | Update terakhir: 2026-12-07 (tambah folder `supabase/`) | Sumber: zip `absensikaryawan-main__1_.zip`
+Dibuat: 2026-12-07 | Update terakhir: 2026-12-07 (folder `supabase/`, vercel.json fix, disk Supabase via REST) | Sumber: zip `absensikaryawan-main__1_.zip`
 
 ---
 
@@ -16,7 +16,7 @@ Dibuat: 2026-12-07 | Update terakhir: 2026-12-07 (tambah folder `supabase/`) | S
 | Role | admin, atasan, karyawan |
 | Fitur | absen selfie + GPS (QR harian akan dihapus, lihat 3.7), cuti, lembur, payroll, laporan PDF/Excel, audit log |
 | Paket penting | `barryvdh/laravel-dompdf`, `maatwebsite/excel` (`simple-qrcode` akan dihapus) |
-| Sudah ditambah | `vercel.json`, `api/index.php`, disk S3 `supabase`, folder `supabase/` (SQL Editor) |
+| Sudah ditambah | `vercel.json`, `api/index.php`, disk `supabase` (REST API), folder `supabase/` (SQL Editor) |
 
 Akun seeder (default, WAJIB diganti setelah deploy): `admin@example.com`, `atasan@example.com`, `karyawan@example.com`, `karyawan2@example.com` — password `password`.
 
@@ -28,7 +28,7 @@ Akun seeder (default, WAJIB diganti setelah deploy): `admin@example.com`, `atasa
 2. **Filesystem Vercel read-only** (kecuali `/tmp`, sementara & tidak dibagi antar instance).
    - Selfie absen disimpan ke `Storage::disk('public')` → `app/Services/AttendanceService.php` baris ~202.
    - Lampiran cuti disimpan ke disk `public` → `app/Http/Controllers/Karyawan/LeaveController.php` baris 44, 112, 114, 143.
-   - Harus pindah ke **Supabase Storage** (S3-compatible).
+   - Harus pindah ke **Supabase Storage** (final: lewat REST API + adapter custom, tanpa paket S3).
 3. **MySQL → PostgreSQL.** Hasil grep: tidak ada raw SQL khas MySQL (`DATE_FORMAT`, `IFNULL`, dst) → aman. Tetap perlu cek manual: `LIKE` (di Postgres case-sensitive), `where('is_active', 1)` (boolean vs integer).
 4. **Fitur QR harian DIHAPUS (keputusan user, 2026-12-07).** Absensi check-in/check-out hanya berdasarkan lokasi device (GPS) + selfie. Alasan teknis: halaman check-in mengisi `qr_token` otomatis lewat hidden input, jadi QR tidak benar-benar di-scan dan tidak menambah keamanan. Dampak: scheduler/cron QR tidak diperlukan lagi. Daftar hapus ada di **Fase 3.7**.
 5. **Face recognition masih dummy** (`FaceRecognitionService::verify` return skor random 70–95). Bukan blocker deploy, tapi catat: absensi "terverifikasi wajah" saat ini palsu.
@@ -45,7 +45,7 @@ Akun seeder (default, WAJIB diganti setelah deploy): `admin@example.com`, `atasa
 Dev lokal  ->  GitHub (repo private)  ->  Vercel (auto-deploy tiap push ke main)
                                               |
                                               +-- PostgreSQL  : Supabase (via Transaction Pooler :6543)
-                                              +-- File upload : Supabase Storage (S3)
+                                              +-- File upload : Supabase Storage (REST API, service_role key)
 ```
 
 Region: Supabase `ap-southeast-1` (Singapore) ↔ Vercel `sin1`.
@@ -82,7 +82,7 @@ Region: Supabase `ap-southeast-1` (Singapore) ↔ Vercel `sin1`.
    - Format user: `postgres.<project-ref>`, host `aws-0-<region>.pooler.supabase.com`.
    - Jangan pakai host direct `db.<ref>.supabase.co` dari Vercel (IPv6 only).
 3. Buat bucket Storage: Storage → New bucket, nama `absensi`. Centang **Public bucket** (keputusan user).
-4. Buat S3 access key: Project Settings → Storage → S3 Connection → New access key. Simpan `Access key ID` & `Secret`.
+4. Ambil **service_role key**: Project Settings → API Keys (tab Legacy: `service_role`, atau secret key baru). RAHASIA, bypass RLS. Dipakai sebagai `SUPABASE_SERVICE_KEY` di Vercel. (S3 access key TIDAK dipakai lagi.)
 
 ### FASE 3 — Perubahan kode (inti pekerjaan)
 
@@ -106,39 +106,31 @@ DB_PASSWORD=
 DB_SSLMODE=require
 
 FILESYSTEM_DISK=supabase
-SUPABASE_S3_KEY=
-SUPABASE_S3_SECRET=
-SUPABASE_S3_REGION=ap-southeast-1
-SUPABASE_S3_BUCKET=absensi
-SUPABASE_S3_ENDPOINT=https://<project-ref>.supabase.co/storage/v1/s3
-SUPABASE_S3_URL=https://<project-ref>.supabase.co/storage/v1/object/public/absensi
+SUPABASE_PROJECT_REF=
+SUPABASE_SERVICE_KEY=
 ```
 
-**3.3 Storage → Supabase (S3)**
-- Install: `composer require league/flysystem-aws-s3-v3 "^3.0"`
-- Tambah disk di `config/filesystems.php`:
+**3.3 Storage → Supabase (REST API, tanpa paket S3)**
+- File baru `app/Support/SupabaseStorageAdapter.php`: adapter Flysystem minimal (write, read, delete, exists, url) lewat HTTP client Laravel ke `https://<ref>.supabase.co/storage/v1/object/<bucket>/<path>`. Header `apikey` = `SUPABASE_SERVICE_KEY` (+ `Authorization: Bearer` bila key berawalan `eyJ`).
+- `app/Providers/AppServiceProvider.php`: `Storage::extend('supabase', ...)` mendaftarkan driver.
+- Disk di `config/filesystems.php`:
   ```php
   'supabase' => [
-      'driver' => 's3',
-      'key' => env('SUPABASE_S3_KEY'),
-      'secret' => env('SUPABASE_S3_SECRET'),
-      'region' => env('SUPABASE_S3_REGION', 'ap-southeast-1'),
-      'bucket' => env('SUPABASE_S3_BUCKET'),
-      'endpoint' => env('SUPABASE_S3_ENDPOINT'),
-      'url' => env('SUPABASE_S3_URL'),
-      'use_path_style_endpoint' => true,
+      'driver' => 'supabase',
+      'project_ref' => env('SUPABASE_PROJECT_REF'),
+      'service_key' => env('SUPABASE_SERVICE_KEY'),
+      'bucket' => env('SUPABASE_S3_BUCKET', 'absensi'),
+      'url' => env('SUPABASE_S3_URL', 'https://'.env('SUPABASE_PROJECT_REF').'.supabase.co/storage/v1/object/public/'.env('SUPABASE_S3_BUCKET', 'absensi')),
       'throw' => true,
+      'report' => false,
   ],
   ```
-- Ganti `'public'` → `'supabase'` di:
+- Alasan tidak pakai S3: `league/flysystem-aws-s3-v3` tidak ada di `composer.lock`, dan sandbox tidak bisa regenerate lock (tanpa PHP/Composer/Packagist). Build Vercel gagal `Required package "league/flysystem-aws-s3-v3" is not present in the lock file`.
+- Disk `supabase` dipakai di (sudah diterapkan):
   - `app/Services/AttendanceService.php` (~202): `Storage::disk('supabase')->put(...)`
   - `app/Http/Controllers/Karyawan/LeaveController.php` baris 44, 112, 114, 143
-- Ganti `Storage::url(...)` → `Storage::disk('supabase')->url(...)` (bucket public) di:
-  - `app/Models/Leave.php` (baris 57)
-  - `resources/views/admin/attendances/show.blade.php` (114, 122)
-  - `resources/views/atasan/leaves/show.blade.php` (86)
-  - `resources/views/karyawan/leave/edit.blade.php` (85)
-  - `resources/views/karyawan/leave/show.blade.php` (101)
+  - `Storage::disk('supabase')->url(...)` di `app/Models/Leave.php` (57), `resources/views/admin/attendances/show.blade.php` (114, 122), `resources/views/atasan/leaves/show.blade.php` (86), `resources/views/karyawan/leave/edit.blade.php` (85), `resources/views/karyawan/leave/show.blade.php` (101)
+- Bucket `absensi` harus ada dan **public**.
 
 **3.4 Kompatibilitas Postgres (cek manual)**
 ```bash
@@ -172,7 +164,9 @@ require __DIR__ . '/../public/index.php';
     { "src": "/(favicon.ico|robots.txt)", "dest": "/public/$1" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],
-  "buildCommand": "npm run build"
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public"
 }
 ```
 > Versi `vercel-php` dan PHP yang didukung: cek terbaru di `github.com/vercel-community/php` sebelum commit (pastikan PHP ≥ 8.2).
@@ -221,7 +215,7 @@ Edit file:
 - `routes/api.php`: hapus grup `qr` (baris 10–13). File ini juga merujuk controller `Api\QrCodeController` yang tidak ada, dan tidak dimuat di `bootstrap/app.php` → aman dihapus
 - `app/Models/Attendance.php`: hapus `'qr_token'` dari `$fillable` (baris 25)
 - `database/migrations/2025_11_21_083826_create_attendances_table.php`: hapus `$table->string('qr_token')->nullable();` (baris 36)
-- `composer.json` + `composer.lock`: jalankan `composer remove simplesoftwareio/simple-qrcode`
+- `composer.json` + `composer.lock`: (rencana awal: `composer remove simplesoftwareio/simple-qrcode`; versi final: paket DIBIARKAN supaya cocok dengan `composer.lock`, tidak dipakai kode)
 - `README.md` / `INSTALLATION.md`: hapus penyebutan QR (opsional)
 
 Setelah hapus, cek sisa referensi:
@@ -237,11 +231,11 @@ Catatan keamanan setelah QR hilang: validasi hanya GPS dari browser (bisa dipals
 Sudah dikerjakan di zip `absensikaryawan-vercel-supabase.zip`:
 - QR dihapus total (7 file hapus, semua referensi dibuang; `grep -i qr` bersih).
 - `config/database.php`: pgsql `sslmode` dari env + `PDO::ATTR_EMULATE_PREPARES => true`.
-- `config/filesystems.php`: disk `supabase` (S3, path-style).
+- `config/filesystems.php`: disk `supabase` (driver custom `supabase`, REST API Supabase Storage lewat `app/Support/SupabaseStorageAdapter.php`, didaftarkan di `AppServiceProvider::boot()`). TANPA `league/flysystem-aws-s3-v3`, jadi `composer.lock` tidak perlu diubah. Env: `SUPABASE_SERVICE_KEY` (ganti `SUPABASE_S3_KEY`/`SECRET`).
 - Selfie & lampiran cuti pindah ke disk `supabase` (`AttendanceService`, `Karyawan/LeaveController`, `Leave.php`, 4 view).
 - `.env.example` diganti ke pgsql + variabel Supabase + catatan variabel Vercel.
 - File baru: `api/index.php`, `vercel.json`, `.vercelignore`.
-- `composer.json`: tambah `league/flysystem-aws-s3-v3 ^3.0`, buang `simple-qrcode`, `platform-check: false`.
+- `composer.json`: dikembalikan sesuai `composer.lock` lama (`simple-qrcode` tetap ada tapi tidak dipakai, tidak ada paket S3), `platform-check: false`. Alasan: Vercel build gagal `Required package "league/flysystem-aws-s3-v3" is not present in the lock file`, dan sandbox tidak bisa regenerate lock.
 
 Perubahan tambahan di luar rencana awal (tolong dicek):
 1. **Check-out sekarang juga wajib di dalam radius kantor** (sebelumnya GPS check-out dihitung tapi tidak ditolak). Sesuai keputusan "absen berdasarkan lokasi device". Kalau karyawan boleh check-out dari luar kantor, hapus blok `if (!$gpsValidation['valid'])` di `checkOut()`.
@@ -249,19 +243,11 @@ Perubahan tambahan di luar rencana awal (tolong dicek):
 
 3. **Bug timezone diperbaiki:** `config/app.php` hardcode `'timezone' => 'UTC'` sehingga `APP_TIMEZONE` diabaikan; jam check-in dan hitungan telat meleset 7 jam dari WIB. Sekarang `env('APP_TIMEZONE', 'Asia/Jakarta')`.
 4. **`trustProxies(at: '*')`** di `bootstrap/app.php`: di belakang proxy Vercel, tanpa ini URL/asset dibuat `http://` (mixed content).
-5. **Env Vercel disederhanakan jadi 6** (Fase 6): default non-rahasia dipindah ke `api/index.php` dan `config/*`; `DB_USERNAME`, endpoint dan URL Storage diturunkan dari `SUPABASE_PROJECT_REF`.
+5. **Env Vercel disederhanakan jadi 5** (Fase 6): default non-rahasia dipindah ke `api/index.php` dan `config/*`; `DB_USERNAME`, endpoint dan URL Storage diturunkan dari `SUPABASE_PROJECT_REF`.
 
-WAJIB di lokal sebelum push GitHub (sandbox tidak punya PHP/Composer, `composer.lock` belum sinkron):
-```bash
-composer remove simplesoftwareio/simple-qrcode
-composer require league/flysystem-aws-s3-v3:^3.0
-composer install
-npm install && npm run build
-php artisan route:list      # cek tidak ada error / route qr
-```
-Tanpa langkah ini, build Vercel memasang paket dari lock lama: `simple-qrcode` ikut, `flysystem-aws-s3` tidak ada → upload selfie error.
+Composer: TIDAK wajib lagi sinkron `composer.lock` (disk Supabase pakai REST API, bukan paket S3). Opsional lokal: `composer install`, `npm install && npm run build`, `php artisan route:list`.
 
-Belum dites sama sekali (perlu PHP): jalankan `php artisan migrate:fresh --seed` di DB Supabase, login 3 role, absen masuk/keluar, upload lampiran cuti.
+Belum dites jalan (perlu PHP): login 3 role, absen masuk/keluar, upload lampiran cuti, tampil selfie. Adapter `SupabaseStorageAdapter` baru lolos cek sintaks.
 
 ### FASE 4 — Migrasi & seed database
 Ada 2 cara. Pilih SATU, jangan dua-duanya (DB harus kosong).
@@ -315,8 +301,8 @@ Laravel konek sebagai role `postgres` (bypass RLS) sehingga aplikasi tetap jalan
 
 ### FASE 6 — Vercel
 1. vercel.com → Add New → Project → import repo GitHub.
-2. Framework Preset: **Other**. Build command: `npm run build`. Output dir: kosongkan.
-3. Environment Variables, **hanya 6** (centang Production + Preview; tandai Sensitive bila ada):
+2. `vercel.json` sudah mengatur `framework: null`, `buildCommand: npm run build`, `outputDirectory: public`. Kalau dashboard menampilkan preset **Vite**, ganti ke **Other** (preset Vite mencari folder `dist` → error `STATIC_BUILD_NO_OUT_DIR`).
+3. Environment Variables, **hanya 5** (centang Production + Preview; tandai Sensitive bila ada):
 
 | Key | Nilai |
 |---|---|
@@ -324,8 +310,7 @@ Laravel konek sebagai role `postgres` (bypass RLS) sehingga aplikasi tetap jalan
 | `DB_HOST` | host Transaction pooler, `aws-0-REGION.pooler.supabase.com` |
 | `DB_PASSWORD` | password DB Supabase |
 | `SUPABASE_PROJECT_REF` | project ref Supabase |
-| `SUPABASE_S3_KEY` | Access Key ID S3 |
-| `SUPABASE_S3_SECRET` | Secret S3 |
+| `SUPABASE_SERVICE_KEY` | service_role key (Project Settings → API Keys). RAHASIA |
 
 Sisanya otomatis dari kode: `DB_USERNAME` = `postgres.<ref>`, port 6543, `sslmode=require`, endpoint & URL Storage dari ref, bucket `absensi`, `APP_ENV=production`, `APP_DEBUG=false`, log ke stderr, `QUEUE_CONNECTION=sync`, path tulis `/tmp`. Env di dashboard Vercel selalu menang bila ingin menimpa (`api/index.php`, `config/database.php`, `config/filesystems.php`).
 
@@ -347,24 +332,38 @@ Sisanya otomatis dari kode: `DB_USERNAME` = `postgres.<ref>`, port 6543, `sslmod
 
 ---
 
-## 5. Checklist file yang berubah (semua sudah diterapkan di zip, kecuali `composer.lock`)
+## 5. Checklist file yang berubah (semua sudah diterapkan di zip)
 
 | File | Aksi |
 |---|---|
 | `config/database.php` | edit (opsi pgsql) |
 | `config/filesystems.php` | edit (disk `supabase`) |
 | `.env.example` | edit (pgsql + supabase) |
-| `composer.json` / `composer.lock` | edit (`league/flysystem-aws-s3-v3`, opsional `platform-check`) |
+| `composer.json` | edit (`platform-check: false`; require sama dengan `composer.lock` lama). `composer.lock` TIDAK diubah |
+| `app/Support/SupabaseStorageAdapter.php`, `app/Providers/AppServiceProvider.php` | **baru** / edit (driver disk `supabase`) |
 | `app/Services/AttendanceService.php` | edit (disk selfie) |
 | `app/Http/Controllers/Karyawan/LeaveController.php` | edit (disk lampiran) |
 | `app/Models/Leave.php` | edit (`Storage::url`) |
 | 4 view blade (lihat 3.3) | edit (`Storage::url`) |
 | `api/index.php` | **baru** |
-| `vercel.json` | **baru** |
+| `vercel.json` | **baru** (`framework: null`, `outputDirectory: public`) |
 | `.vercelignore` | **baru** (opsional; berisi `tests`, `node_modules`, `storage/logs`, `.git`, `supabase/`) |
 | `supabase/01_schema.sql`, `supabase/02_seed.sql`, `supabase/README.md` | **baru** (skema + seed + RLS untuk SQL Editor) |
 | 7 file QR (model, service, controller admin, command, view, config, migration `qr_codes`) | **hapus** (lihat 3.7) |
 | `AttendanceService`, `Karyawan/AttendanceController`, `check-in.blade.php`, sidebar admin, `admin/dashboard.blade.php`, `routes/web.php`, `routes/api.php`, `Attendance.php`, migration `attendances`, `composer.json` | edit (buang referensi QR, lihat 3.7) |
+
+---
+
+## 5b. Riwayat error deploy Vercel & fix
+
+| Error | Penyebab | Fix |
+|---|---|---|
+| `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist"` | Preset dashboard = Vite | `vercel.json`: `framework: null`, `outputDirectory: public` (atau preset Other) |
+| `Required package "league/flysystem-aws-s3-v3" is not present in the lock file` (Exited with 4) | `composer.json` diedit, `composer.lock` tidak sinkron | Buang paket S3, disk `supabase` pakai adapter REST custom, `composer.json` cocok dengan lock |
+
+Env Vercel final (5): `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_KEY`. `APP_KEY` bisa dibuat di Console browser: `'base64:' + btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))`.
+
+Risiko tersisa belum teruji: extension PHP `gd`/`zip` di `vercel-php` (Excel/PDF), adapter Supabase (baru lolos cek sintaks), cold start.
 
 ---
 
@@ -390,14 +389,14 @@ Sisanya otomatis dari kode: `DB_USERNAME` = `postgres.<ref>`, port 6543, `sslmod
 | 2026-12-07 | Keputusan: hapus fitur QR; absen hanya GPS + selfie. Daftar hapus di Fase 3.7 | direncanakan, kode belum diubah |
 | 2026-12-07 | Fase 0 persiapan lokal (panduan diberikan, dikerjakan user di lokal) | menunggu user |
 | 2026-12-07 | Fase 1 GitHub (panduan diberikan; user buat repo private + push) | menunggu user |
-| 2026-12-07 | Fase 2 Supabase (panduan diberikan; project, bucket `absensi` public, S3 key) | menunggu user |
+| 2026-12-07 | Fase 2 Supabase (panduan diberikan; project, bucket `absensi` public, service_role key) | menunggu user |
 | 2026-12-07 | Fase 3 perubahan kode (3.1–3.7, 3.5, 3.6) | selesai di zip, belum dites |
 | 2026-12-07 | Keputusan: tetap Vercel | selesai |
-| | Fase 3.8 sinkron `composer.lock` (di lokal) | **belum, wajib** |
+| 2026-12-07 | Build Vercel gagal: lock tidak ada `flysystem-aws-s3-v3`. Fix: buang paket itu, disk `supabase` pindah ke adapter REST custom, `composer.json` cocok dengan lock lama | selesai di zip, user push ulang |
 | 2026-12-07 | Fase 4 migrate + seed (panduan diberikan; hasil cek migration: 12 file, kompatibel Postgres) | menunggu user |
 | 2026-12-07 | Dibuat `supabase/01_schema.sql` + `02_seed.sql` (setara 12 migration + seeder + RLS + isi tabel `migrations`). Dites di Postgres 16 lokal: OK. Folder ditambah ke zip + `.vercelignore`. Fase 4 kini punya Cara A (SQL Editor) dan Cara B (artisan) | selesai, user tinggal jalankan |
 | 2026-12-07 | Fase 5 RLS (panduan diberikan; SQL + tes anon key; Cara A sudah termasuk di `01_schema.sql`) | menunggu user |
-| 2026-12-07 | Fase 6 Vercel (env disederhanakan jadi 6; panduan diberikan) | menunggu user |
+| 2026-12-07 | Fase 6 Vercel (env disederhanakan jadi 5; panduan diberikan) | menunggu user |
 | | Fase 7 verifikasi | belum |
 | | Fase 8 pasca-live | belum |
 
@@ -407,5 +406,5 @@ Sisanya otomatis dari kode: `DB_USERNAME` = `postgres.<ref>`, port 6543, `sslmod
 
 2. Fitur QR dihapus total. Absen check-in/check-out hanya berdasarkan lokasi device (GPS) + selfie (pilihan user, 2026-12-07).
 
-**Masih terbuka:** tidak ada. Siap lanjut Fase 3.8 lalu 0–2, 4–8.
+**Masih terbuka:** tidak ada. Lanjut: pastikan SQL `supabase/` sudah jalan, push perubahan ke GitHub, isi 5 env, deploy, lalu Fase 7–8.
 3. Tetap Vercel (keputusan user, 2026-12-07). Cadangan pindah host PHP hanya bila build Vercel gagal terus.
