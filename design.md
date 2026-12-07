@@ -46,7 +46,18 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 5. Halaman lama (Breeze: `bg-white dark:bg-gray-800 rounded-lg shadow`) masih jalan lewat **COMPAT LAYER** di bawah `app.css`. Halaman baru JANGAN bergantung layer itu; konversi halaman lama ke class `glass-*` bertahap, lalu hapus aturan compat yang tidak terpakai.
 6. Jangan tambah font, warna aksen, atau radius baru tanpa ubah file ini.
 
-## 3. Larangan
+## 3. Dropdown, select, date/time picker
+
+| Elemen | Aturan |
+|---|---|
+| `<select>` (single) | Otomatis jadi dropdown glass oleh `resources/js/glass-select.js`: tombol `.glass-input.gs-btn` + panel `.gs-panel.glass-panel` (sudut 1.25rem, opsi `.gs-opt` hover/aktif aksen `#4a90e2`). `<select>` asli tetap ada tersembunyi, jadi `name`, `required`, `old()`, `x-model`, event `change` jalan normal. Tidak perlu ubah view |
+| Keyboard | Panah buka/pindah, Enter/Spasi pilih, Esc tutup, ketik huruf lompat ke opsi. Panel buka ke atas bila ruang bawah kurang |
+| Pengecualian | `<select multiple>`, atribut `data-native`, atau di dalam `[data-native-selects]` tetap native |
+| Dropdown custom lain (menu user, dll) | `glass-panel rounded-2xl`, item `hover:bg-primary/10`, tutup lewat klik luar (`@click.away`) |
+| Date/time/month input | Tetap native browser. Popup kalender/jam ikut tema lewat `color-scheme` (`html` light, `html.dark` dark) dan `accent-color: #4a90e2`. Bentuk popup diatur browser, tidak bisa di-CSS; kalau butuh kalender glass penuh, buat komponen baru dan catat di sini |
+| Menambah select baru | Tulis `<select>` biasa dengan class lebar (`w-full`, `mt-1`, dst; class layout disalin ke pembungkus). Jangan bikin dropdown buatan sendiri |
+
+## 4. Larangan
 
 - Tidak ada drop shadow tebal; kedalaman = blur + rim + shadow difus.
 - Tidak ada warna solid putih/abu opak untuk kartu. Selalu translusen.

@@ -411,6 +411,8 @@ Risiko tersisa belum teruji: extension PHP `gd`/`zip` di `vercel-php` (Excel/PDF
 3. Tetap Vercel (keputusan user, 2026-12-07). Cadangan pindah host PHP hanya bila build Vercel gagal terus.
 | 2026-12-07 | Redesign UI Liquid Glass sesuai zip `stitch_website_ui_kit_design`; dibuat `design.md` (aturan UI ke depan). Detail di Bagian 8 | selesai di zip, `npm run build` lolos, belum dites di browser/PHP |
 
+| 2026-12-07 | Dropdown glass: `<select>` otomatis jadi dropdown glass (`glass-select.js`), popup date/time ikut tema (`color-scheme`). Detail 8.5 | selesai di zip, smoke test jsdom OK, belum dites di browser |
+
 ---
 
 ## 8. Redesign UI — Liquid Glass (2026-12-07)
@@ -461,3 +463,17 @@ Controller, route, model, migration, `supabase/`: **tidak diubah**.
 - [ ] `welcome.blade.php`: sesuaikan atau arahkan langsung ke login.
 - [ ] Kontras teks di light mode pada halaman lewat compat (cek manual).
 - [ ] Setelah merge, jalankan lokal: `npm install && npm run build`. Vercel menjalankan `npm run build` otomatis.
+
+### 8.5 Dropdown & picker (update)
+
+Temuan: di halaman Reports, `<select>` dan popup kalender masih tampilan native putih.
+
+| File | Aksi |
+|---|---|
+| `resources/js/glass-select.js` | **baru**: ganti semua `<select>` single jadi dropdown glass; select asli tetap tersembunyi (form/validasi/`old()`/Alpine aman). Keyboard + flip ke atas + dukung `optgroup`, `disabled`, reset form |
+| `resources/js/app.js` | panggil `initGlassSelects` + observer untuk select yang muncul belakangan |
+| `resources/css/app.css` | bagian "Dropdown, date/time picker": `.gs-*`, `color-scheme` light/dark, `accent-color`, ikon kalender |
+| `design.md` | bagian 3 |
+
+Batas: popup kalender/jam adalah UI browser, hanya bisa digelapkan (`color-scheme`), tidak bisa di-style bentuknya. Kalender glass penuh = komponen baru (belum dibuat).
+Belum dites di browser: buka halaman Reports, klik select Format, cek dropdown di modal/tabel yang `overflow-hidden` (panel bisa terpotong; bila ya, pindahkan `overflow-hidden` dari kartu atau pakai `data-native` di select itu).
