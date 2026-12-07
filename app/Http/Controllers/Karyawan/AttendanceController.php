@@ -7,6 +7,7 @@ use App\Services\AttendanceService;
 use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class AttendanceController extends Controller
 {
@@ -44,10 +45,23 @@ class AttendanceController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'photo_data' => 'required|string', // Base64 encoded image from camera
-            'address' => 'nullable|string',
+            'address' => 'nullable|string|max:1000',
         ]);
 
-        $result = $this->attendanceService->checkIn(auth()->user(), $request->all());
+        try {
+            $result = $this->attendanceService->checkIn(auth()->user(), $request->all());
+        } catch (\Throwable $e) {
+            // Tulis penyebab asli ke log (Vercel > Logs), jangan tampilkan detail ke user
+            Log::error('Attendance checkIn gagal: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'exception' => get_class($e),
+                'file' => $e->getFile() . ':' . $e->getLine(),
+            ]);
+
+            return back()
+                ->withInput($request->except('photo_data'))
+                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.');
+        }
 
         if ($result['success']) {
             return redirect()
@@ -88,10 +102,23 @@ class AttendanceController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'photo_data' => 'required|string', // Base64 encoded image from camera
-            'address' => 'nullable|string',
+            'address' => 'nullable|string|max:1000',
         ]);
 
-        $result = $this->attendanceService->checkOut(auth()->user(), $request->all());
+        try {
+            $result = $this->attendanceService->checkOut(auth()->user(), $request->all());
+        } catch (\Throwable $e) {
+            // Tulis penyebab asli ke log (Vercel > Logs), jangan tampilkan detail ke user
+            Log::error('Attendance checkOut gagal: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'exception' => get_class($e),
+                'file' => $e->getFile() . ':' . $e->getLine(),
+            ]);
+
+            return back()
+                ->withInput($request->except('photo_data'))
+                ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.');
+        }
 
         if ($result['success']) {
             return redirect()

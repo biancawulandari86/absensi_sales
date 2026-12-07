@@ -413,6 +413,8 @@ Risiko tersisa belum teruji: extension PHP `gd`/`zip` di `vercel-php` (Excel/PDF
 
 | 2026-12-07 | Dropdown glass: `<select>` otomatis jadi dropdown glass (`glass-select.js`), popup date/time ikut tema (`color-scheme`). Detail 8.5 | selesai di zip, smoke test jsdom OK, belum dites di browser |
 
+| 2026-12-07 | Laporan user: HP bisa kamera + GPS tapi submit absen = HTTP 500 di Vercel. Hardening check-in/out (lihat 8.6); penyebab pasti menunggu log Vercel | selesai di zip, belum dites |
+
 ---
 
 ## 8. Redesign UI — Liquid Glass (2026-12-07)
@@ -477,3 +479,15 @@ Temuan: di halaman Reports, `<select>` dan popup kalender masih tampilan native 
 
 Batas: popup kalender/jam adalah UI browser, hanya bisa digelapkan (`color-scheme`), tidak bisa di-style bentuknya. Kalender glass penuh = komponen baru (belum dibuat).
 Belum dites di browser: buka halaman Reports, klik select Format, cek dropdown di modal/tabel yang `overflow-hidden` (panel bisa terpotong; bila ya, pindahkan `overflow-hidden` dari kartu atau pakai `data-native` di select itu).
+
+### 8.6 Bug: HTTP 500 saat submit absen (2026-12-07)
+
+Gejala: dari HP, kamera dan GPS aktif, submit check-in -> halaman `500 | SERVER ERROR` (Vercel). Penyebab pasti BELUM diketahui (butuh Vercel > Project > Logs). Kandidat, urut kemungkinan:
+
+1. `check_in_address` / `check_out_address` adalah `varchar(255)`, sedangkan `display_name` Nominatim sering >255 karakter -> error Postgres `value too long for type character varying(255)`. **Diperbaiki:** dipotong 255 di `AttendanceService`.
+2. Upload selfie ke Supabase gagal (key/bucket/ref salah) -> `UnableToWriteFile`. Bila log berisi `Unable to write file`, cek env `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_KEY`, bucket `absensi` ada dan public.
+3. Data foto bukan JPEG (prefix `data:image/png`) -> base64 rusak. **Diperbaiki:** prefix data URL apa pun dibuang, decode strict, error jelas bila rusak.
+4. Lain: koneksi DB pooler, tabel `settings`/`office_locations` kosong.
+
+Perubahan kode: `app/Services/AttendanceService.php` (potong alamat, parse base64 strict), `app/Http/Controllers/Karyawan/AttendanceController.php` (try/catch di `checkIn` dan `checkOut`: error asli ditulis ke log via `Log::error('Attendance checkIn gagal: ...')` dengan file:baris, user melihat pesan umum, bukan 500). Validasi `address` jadi `max:1000`.
+Cara diagnosa: submit absen lagi, buka Vercel > Logs, cari `Attendance checkIn gagal`. Pesan itu menunjuk penyebab sebenarnya.

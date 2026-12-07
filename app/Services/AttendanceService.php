@@ -85,7 +85,7 @@ class AttendanceService
                 'check_in_longitude' => $data['longitude'],
                 'check_in_photo' => $photoPath ?? null,
                 'check_in_face_score' => $faceScore,
-                'check_in_address' => $data['address'] ?? null,
+                'check_in_address' => isset($data['address']) ? mb_substr((string) $data['address'], 0, 255) : null,
                 'late_duration' => $lateDuration,
                 'status' => 'valid',
             ]
@@ -166,7 +166,7 @@ class AttendanceService
             'check_out_longitude' => $data['longitude'],
             'check_out_photo' => $photoPath ?? null,
             'check_out_face_score' => $faceScore,
-            'check_out_address' => $data['address'] ?? null,
+            'check_out_address' => isset($data['address']) ? mb_substr((string) $data['address'], 0, 255) : null,
             'work_duration' => $workDuration,
             'early_leave_duration' => $earlyLeaveDuration,
         ]);
@@ -187,11 +187,15 @@ class AttendanceService
      */
     protected function storePhotoFromBase64(string $base64Data, string $type, int $userId): string
     {
-        // Remove data:image/jpeg;base64, prefix
-        $image = str_replace('data:image/jpeg;base64,', '', $base64Data);
+        // Buang prefix data URL apa pun (jpeg/png/webp)
+        $image = preg_replace('#^data:image/\w+;base64,#i', '', $base64Data);
         $image = str_replace(' ', '+', $image);
-        $imageData = base64_decode($image);
-        
+        $imageData = base64_decode($image, true);
+
+        if ($imageData === false || $imageData === '') {
+            throw new \RuntimeException('Data foto tidak valid');
+        }
+
         // Generate unique filename
         $filename = $type . '_' . $userId . '_' . time() . '.jpg';
         $path = 'attendance/' . $type . '/' . $filename;
