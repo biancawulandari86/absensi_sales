@@ -374,6 +374,7 @@ html.dark .act-delete { color: #fca5a5; }
 html.dark .glass-map { border-color: rgba(255,255,255,0.14); background: rgba(255,255,255,0.04); }
 .glass-map.gm-sm { height: 15rem; }
 .glass-map.gm-lg { height: 28rem; }
+html.dark .glass-map .gm-tiles { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
 .glass-map .leaflet-control-zoom { border: 0; box-shadow: none; }
 .glass-map .leaflet-control-zoom a {
     background: rgba(255,255,255,0.75); color: #0f172a; border: 1px solid rgba(148,163,184,0.45);

@@ -6,13 +6,12 @@ import 'leaflet/dist/leaflet.css';
  *   data-map="route"  data-points='[{lat,lng,label,type,title,time,sub}]'  [data-road="1"] [data-distance-target="#id"]
  *   data-map="pick"   data-lat-input="#id" data-lng-input="#id"  [data-lat= data-lng=]   (klik/drag pin = isi input)
  *   data-map="ab"     [data-b-lat data-b-lng data-b-label] + el._setB(lat,lng,title)/_clearB(); titik A dari event window 'geo' {lat,lng}; garis A -> B
- * Tile: CARTO (dark/light mengikuti tema). Rute jalan: OSRM publik (demo, fair use); gagal = garis lurus putus-putus.
+ * Tile: OSM (dark = filter CSS). Rute jalan: OSRM publik (demo, fair use); gagal = garis lurus putus-putus.
  */
-const TILES = {
-    dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-};
-const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+// Tile OSM standar (CARTO publik sekarang minta API key). Dark = filter CSS pada tile (class gm-tiles-dark).
+// Override: VITE_MAP_TILE_URL (mis. MapTiler/Stadia/Thunderforest + key), pakai {z}/{x}/{y}.
+const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const isDark = () => document.documentElement.classList.contains('dark');
 const maps = new Set();
@@ -43,7 +42,7 @@ function popupNode(p) {
 
 function baseMap(el, opts = {}) {
     const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, ...opts });
-    const tiles = L.tileLayer(isDark() ? TILES.dark : TILES.light, { attribution: ATTR, maxZoom: 19, subdomains: 'abcd' }).addTo(map);
+    const tiles = L.tileLayer(TILE_URL, { attribution: ATTR, maxZoom: 19, className: 'gm-tiles' }).addTo(map);
     el._tiles = tiles;
     el._map = map;
     maps.add(el);
@@ -59,8 +58,7 @@ function baseMap(el, opts = {}) {
 // Ganti tile saat tema berubah
 new MutationObserver(() => {
     maps.forEach((el) => {
-        if (!document.body.contains(el)) { maps.delete(el); return; }
-        el._tiles && el._tiles.setUrl(isDark() ? TILES.dark : TILES.light);
+        if (!document.body.contains(el)) maps.delete(el);
     });
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 

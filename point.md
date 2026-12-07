@@ -43,12 +43,16 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 2. Service `DashboardInsights` (Postgres only). Dashboard atasan ditulis ulang glass. Detail `handover.md` bagian 11.
 3. BELUM dites jalan (sandbox tanpa PHP). Dashboard karyawan masih kelas lama.
 
+## FIX TILE PETA (2026-12-07)
+1. Tile CARTO publik kini tampil "API KEY REQUIRED". Ganti ke OSM standar (`resources/js/route-map.js`), dark mode = filter CSS `.gm-tiles` (`resources/css/app.css`). Opsional `VITE_MAP_TILE_URL`.
+2. Rebuild `npm run build`, commit `public/build` bila dipakai, push.
+
 ## Belum / berikutnya
 - SEMUA fitur pivot BELUM dites jalan (sandbox tanpa composer install). Hanya `php -l`, cek direktif Blade, tes GD stamp + Geo, `npm run build` lolos. Prioritas tes: kamera + GPS di HP, simpan foto ke Supabase, peta tampil, `03_sales.sql` jalan tanpa error.
 - Cek GD aktif di `vercel-php` (cap server vs cadangan browser).
 - Face recognition dummy acak masih aktif untuk absen kerja (setting `face_recognition_enabled`); pertimbangkan matikan.
 - Customer: admin SUDAH bisa tambah/edit/hapus/pindah pemilik (2026-12-07, form `resources/views/customers/_form`). Tinggal import CSV. Laporan PDF/Excel + payroll belum pakai data kunjungan (target/insentif).
-- OSRM + tile CARTO publik: cek ketentuan bila trafik besar; produksi pakai OSRM sendiri.
+- OSRM + tile OSM publik: cek ketentuan bila trafik besar; produksi pakai OSRM sendiri + provider tile (set `VITE_MAP_TILE_URL`).
 - Fix dari catatan lama: view `admin/leaves/show` dan `admin/overtimes/show` belum ada (klik View = 500).
 - Setelah absen sukses di HP: `APP_DEBUG` kembalikan false.
 - Konversi halaman lama ke class `glass-*`, hapus compat bertahap. Tes visual semua halaman.

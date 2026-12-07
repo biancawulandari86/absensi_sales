@@ -78,7 +78,7 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Elemen | Aturan |
 |---|---|
 | Peta | Selalu lewat `<x-route-map :route|:points>` (peta rute) atau elemen `data-map="pick|ab"` (lihat header `resources/js/route-map.js`). Jangan init Leaflet manual di view. Kontainer `.glass-map` (`gm-sm` 15rem, default 22rem, `gm-lg` 28rem), sudut 1.5rem, rim glass, `isolation: isolate` supaya z-index Leaflet tidak menimpa dropdown/picker (z 1000) |
-| Tile | CARTO `dark_all`/`light_all`, otomatis ganti mengikuti tema (observer class `dark`). Atribusi OSM + CARTO wajib tetap tampil |
+| Tile | OSM standar (`tile.openstreetmap.org`); dark = filter CSS `.gm-tiles` di `html.dark`. Override `VITE_MAP_TILE_URL`. Atribusi OSM wajib tampil |
 | Pin | Huruf A, B, C (urut waktu). Warna: hijau `gm-start` = mulai/posisi sales, biru-indigo `gm-visit` = customer/kunjungan, oranye-merah `gm-off` = off-location, ungu `gm-end` = selesai |
 | Rute | Garis lurus putus-putus dulu, lalu diganti rute jalan OSRM publik (demo, fair use). Gagal = tetap garis lurus. Teks jarak ditulis ke elemen `distance-id` |
 | Kamera | Selalu `<x-capture-form>` (GPS + kamera live + cap). Tidak boleh ada `<input type=file>` untuk foto absen/kunjungan |

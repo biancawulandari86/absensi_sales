@@ -618,7 +618,7 @@ Permintaan user: project sebelumnya = absensi 1 kantor. Diubah jadi absensi sale
 ### 9.3 Peta Leaflet
 - `leaflet` ditambah ke `package.json` (npm). `resources/js/route-map.js`: mode `route` (rute harian A,B,C...), `pick` (pilih titik customer: klik/geser pin + cari alamat Nominatim + lokasi saya), `ab` (A = posisi sales dari event `geo`, B = customer pilihan, jarak + tombol buka Google Maps).
 - Rute jalan lewat OSRM publik `router.project-osrm.org` (demo, tidak untuk trafik tinggi; produksi: host OSRM sendiri atau OpenRouteService). Gagal/timeout 8 dtk = garis lurus.
-- Tile CARTO dark/light mengikuti tema.
+- Tile OSM standar; dark pakai filter CSS (CARTO publik minta API key sejak 2026-12). Override `VITE_MAP_TILE_URL`.
 - Peta tampil di: Karyawan Visits (rute hari X), Admin/Atasan Visits (pilih satu sales + satu tanggal), Admin Attendance detail (rute hari itu), detail kunjungan (A check-in, B check-out, C titik customer), form kunjungan (A -> B), form customer (pilih titik).
 
 ### 9.4 File
@@ -656,7 +656,7 @@ Bug lama ikut diperbaiki: `admin/attendances/show` memakai kolom `check_in_lat/c
 - [ ] Admin SUDAH bisa tambah/edit/hapus/pindah-pemilik customer (form `customers/_form`, pilih sales atau Pool). Belum ada import customer CSV.
 - [ ] Laporan PDF/Excel belum memuat kunjungan; payroll belum memakai data kunjungan (target/insentif sales).
 - [ ] Dashboard admin/atasan belum ada widget kunjungan; halaman lama masih lewat compat layer.
-- [ ] Tile CARTO dan OSRM publik: cek ketentuan pemakaian bila trafik besar.
+- [ ] Tile OSM + OSRM publik: cek ketentuan pemakaian bila trafik besar; produksi pakai provider tile berbayar/self-host.
 
 | 2026-12-07 | Pivot absensi sales: hapus lokasi kantor, customers + visits, foto bercap server, peta Leaflet. Detail Bagian 9 | selesai di zip, belum dites |
 
