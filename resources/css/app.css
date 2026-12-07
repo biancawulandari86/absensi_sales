@@ -1,3 +1,274 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * LIQUID GLASS DESIGN SYSTEM
+ * Sumber kebenaran: design.md (root project). Ubah token di sana dulu, baru file ini.
+ * Dark = default. Light = class "dark" dicopot dari <html>.
+ */
+
+/* ---------- Canvas ---------- */
+body.glass-app {
+    font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    background: linear-gradient(135deg, #e0eaf5 0%, #cfdceb 45%, #dfe8f3 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #0f172a;
+    overflow-x: hidden;
+    transition: background 0.35s ease, color 0.35s ease;
+}
+html.dark body.glass-app {
+    background: linear-gradient(135deg, #0b1120 0%, #0f172a 45%, #131c31 100%);
+    background-attachment: fixed;
+    color: #f1f5f9;
+}
+.ambient-orb-1, .ambient-orb-2 {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    transition: background 0.35s ease;
+}
+.ambient-orb-1 {
+    top: -10%; left: -5%; width: 45vw; height: 45vw;
+    background: radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 70%);
+}
+.ambient-orb-2 {
+    bottom: -15%; right: -5%; width: 50vw; height: 50vw;
+    background: radial-gradient(circle, rgba(74,144,226,0.18) 0%, rgba(74,144,226,0) 70%);
+}
+html.dark .ambient-orb-1 { background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, rgba(56,189,248,0) 70%); }
+html.dark .ambient-orb-2 { background: radial-gradient(circle, rgba(99,102,241,0.16) 0%, rgba(99,102,241,0) 70%); }
+
+@layer components {
+    /* ---------- Surfaces ---------- */
+    .glass-panel {
+        position: relative;
+        background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.56) 100%);
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        border: 1px solid rgba(148,163,184,0.45);
+        box-shadow:
+            inset 0 1.5px 1px rgba(255,255,255,0.95),
+            0 12px 32px -8px rgba(15,23,42,0.12),
+            0 4px 12px -2px rgba(15,23,42,0.06);
+        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.25s ease;
+    }
+    html.dark .glass-panel {
+        background: linear-gradient(135deg, rgba(30,41,59,0.58) 0%, rgba(15,23,42,0.44) 100%);
+        border: 1px solid rgba(255,255,255,0.16);
+        box-shadow:
+            inset 0 1.5px 1px rgba(255,255,255,0.2),
+            inset 0 -1px 2px rgba(255,255,255,0.04),
+            0 18px 40px -10px rgba(0,0,0,0.45),
+            0 0 24px -6px rgba(56,189,248,0.08);
+    }
+    /* rim iridescent */
+    .liquid-card { overflow: hidden; }
+    .liquid-card::before {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(147,197,253,0.35) 45%, rgba(167,139,250,0.35) 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        pointer-events: none; opacity: 0.7;
+    }
+    html.dark .liquid-card::before {
+        background: linear-gradient(135deg, rgba(255,255,255,0.34) 0%, rgba(56,189,248,0.22) 50%, rgba(129,140,248,0.28) 100%);
+        opacity: 0.85;
+    }
+    .glass-card-hover {
+        transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.35s ease;
+    }
+    .glass-card-hover:hover {
+        background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.68) 100%);
+        transform: translateY(-3px);
+        border-color: rgba(74,144,226,0.55);
+        box-shadow: inset 0 1.5px 1px rgba(255,255,255,1), 0 18px 40px -10px rgba(15,23,42,0.16), 0 0 24px -6px rgba(74,144,226,0.2);
+    }
+    html.dark .glass-card-hover:hover {
+        background: linear-gradient(135deg, rgba(30,41,59,0.74) 0%, rgba(15,23,42,0.56) 100%);
+        border-color: rgba(255,255,255,0.26);
+        box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.28), 0 22px 48px -10px rgba(0,0,0,0.55), 0 0 30px -6px rgba(99,102,241,0.22);
+    }
+    .liquid-pill-btn { border-radius: 9999px; }
+    .liquid-avatar {
+        background: linear-gradient(135deg, #60a5fa 0%, #6366f1 100%);
+        box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.65), 0 6px 18px -4px rgba(99,102,241,0.5);
+    }
+
+    /* ---------- Controls ---------- */
+    .btn-primary {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.6rem 1.25rem; border-radius: 9999px; font-weight: 500; font-size: 0.875rem; color: #fff;
+        background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%);
+        box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.45), 0 8px 22px -6px rgba(74,144,226,0.55);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-glass {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.6rem 1.25rem; border-radius: 9999px; font-weight: 500; font-size: 0.875rem;
+        color: #0f172a;
+    }
+    html.dark .btn-glass { color: #f8fafc; }
+    .glass-input {
+        width: 100%; border-radius: 1rem; padding: 0.7rem 1rem; font-size: 0.875rem;
+        background: rgba(255,255,255,0.7); border: 1px solid rgba(148,163,184,0.5); color: #0f172a;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html.dark .glass-input { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #f8fafc; }
+    .glass-input:focus { outline: none; border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74,144,226,0.25); }
+
+    /* ---------- Sidebar (notch) ---------- */
+    .glass-sidebar-bg {
+        background: rgba(255,255,255,0.42);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        box-shadow: inset -2px 0 12px rgba(255,255,255,0.14), 8px 0 32px rgba(15,23,42,0.08);
+    }
+    html.dark .glass-sidebar-bg {
+        background: rgba(15,23,42,0.58);
+        box-shadow: inset -2px 0 12px rgba(255,255,255,0.05), 8px 0 32px rgba(0,0,0,0.32);
+    }
+    .glass-sidebar-bg::before, .glass-sidebar-bg::after {
+        content: ""; position: absolute; border-radius: 50%; pointer-events: none; filter: blur(22px); z-index: 0;
+        animation: liquidBlobFloat 12s ease-in-out infinite alternate;
+    }
+    .glass-sidebar-bg::before { width: 160px; height: 160px; top: 8%; left: -30px;
+        background: radial-gradient(circle, rgba(56,189,248,0.22) 0%, rgba(74,144,226,0.05) 70%, transparent 100%); }
+    .glass-sidebar-bg::after { width: 190px; height: 190px; bottom: 6%; right: -40px; animation-delay: -6s;
+        background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, rgba(56,189,248,0.04) 70%, transparent 100%); }
+    @keyframes liquidBlobFloat {
+        0%, 100% { transform: translate(0,0) scale(1); }
+        50% { transform: translate(12px,-18px) scale(1.08); }
+    }
+    #sidebar-border-path { stroke: rgba(148,163,184,0.55); transition: stroke 0.35s ease; }
+    html.dark #sidebar-border-path { stroke: rgba(255,255,255,0.12); }
+
+    .glass-sidebar nav a {
+        position: relative; display: flex; align-items: center; gap: 0;
+        padding: 0.625rem 0.875rem; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 400;
+        color: #334155; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    html.dark .glass-sidebar nav a { color: #cbd5e1; }
+    .glass-sidebar nav a svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; color: #475569; transition: all 0.3s; }
+    html.dark .glass-sidebar nav a svg { color: #94a3b8; }
+    .glass-sidebar nav a:not(.glass-nav-active):hover {
+        transform: translateX(4px); background: rgba(74,144,226,0.12); box-shadow: 0 4px 14px rgba(74,144,226,0.12);
+    }
+    .glass-sidebar nav a:not(.glass-nav-active):hover svg { color: #4a90e2; transform: scale(1.1); }
+    .glass-sidebar nav a .nav-label {
+        max-width: 0; opacity: 0; overflow: hidden; margin-left: 0; white-space: nowrap; transition: all 0.25s ease;
+    }
+    .glass-sidebar nav a.glass-nav-active {
+        width: max-content; background: transparent; box-shadow: none; transform: none; font-weight: 500;
+        color: #0f172a; border: 1px solid transparent;
+    }
+    html.dark .glass-sidebar nav a.glass-nav-active { color: #f8fafc; }
+    .glass-sidebar nav a.glass-nav-active svg { color: #4a90e2; }
+    html.dark .glass-sidebar nav a.glass-nav-active svg { color: #60a5fa; }
+    .glass-sidebar nav a.glass-nav-active .nav-label { max-width: 140px; opacity: 1; margin-left: 14px; }
+    .glass-sidebar nav a.glass-nav-active .nav-tooltip { display: none; }
+    .nav-tooltip {
+        position: absolute; left: 100%; margin-left: 1rem; padding: 0.375rem 0.75rem; border-radius: 0.75rem;
+        font-size: 0.75rem; font-weight: 500; white-space: nowrap; pointer-events: none; z-index: 50;
+        opacity: 0; transform: translateX(4px); transition: all 0.2s ease;
+        background: rgba(255,255,255,0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(31,38,135,0.12); color: #0f172a;
+    }
+    html.dark .nav-tooltip {
+        background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.14);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.45); color: #f8fafc;
+    }
+    .glass-sidebar nav a:hover .nav-tooltip { opacity: 1; transform: translateX(0); }
+
+    /* mobile drawer: item selalu tampil label, tanpa notch */
+    .glass-drawer nav a {
+        display: flex; align-items: center; gap: 0.875rem; padding: 0.7rem 1rem; border-radius: 1rem;
+        font-size: 0.9rem; color: #334155;
+    }
+    html.dark .glass-drawer nav a { color: #cbd5e1; }
+    .glass-drawer nav a svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+    .glass-drawer nav a.glass-nav-active { background: rgba(74,144,226,0.16); color: #0f172a; font-weight: 500; }
+    html.dark .glass-drawer nav a.glass-nav-active { color: #f8fafc; }
+    .glass-drawer nav a .nav-label { max-width: none; opacity: 1; }
+    .glass-drawer nav a .nav-tooltip { display: none; }
+
+    /* ---------- SweetAlert ---------- */
+    .glass-swal {
+        border-radius: 1.5rem !important;
+        background: rgba(255,255,255,0.9) !important;
+        backdrop-filter: blur(24px);
+        border: 1px solid rgba(148,163,184,0.45);
+        color: #0f172a !important;
+        font-family: 'Outfit', sans-serif !important;
+    }
+    html.dark .glass-swal {
+        background: rgba(15,23,42,0.88) !important; border-color: rgba(255,255,255,0.16); color: #f8fafc !important;
+    }
+    .glass-swal .swal2-title, .glass-swal .swal2-html-container { color: inherit !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-sidebar-bg::before, .glass-sidebar-bg::after { animation: none; }
+    .glass-sidebar, .glass-sidebar nav a, .glass-card-hover { transition: none !important; }
+}
+@media (max-height: 580px) {
+    #main-sidebar { top: 16px !important; transform: none !important; }
+}
+
+/*
+ * COMPAT LAYER
+ * Halaman lama masih pakai utility bawaan Laravel Breeze (bg-white, dark:bg-gray-800, dll).
+ * Di bawah ini di-remap supaya ikut tampilan glass tanpa edit tiap view.
+ * Halaman BARU: pakai class glass-* di atas, jangan andalkan layer ini (lihat design.md).
+ */
+.glass-app :is(.bg-white, .bg-gray-50):not(button):not(a):not(input):not(select):not(textarea):not(span):not(table):not(thead):not(tbody):not(tr):not(td):not(th) {
+    background: linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.56) 100%);
+    backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(148,163,184,0.45);
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.95), 0 12px 32px -8px rgba(15,23,42,0.12);
+}
+html.dark .glass-app :is(.bg-white, .bg-gray-50, .dark\:bg-gray-800, .dark\:bg-gray-900):not(button):not(a):not(input):not(select):not(textarea):not(span):not(table):not(thead):not(tbody):not(tr):not(td):not(th) {
+    background: linear-gradient(135deg, rgba(30,41,59,0.58) 0%, rgba(15,23,42,0.44) 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.2), 0 18px 40px -10px rgba(0,0,0,0.45);
+}
+/* kartu utama: sudut besar */
+.glass-app :is(.bg-white, .dark\:bg-gray-800).rounded-lg:not(button):not(a):not(input):not(select):not(textarea):not(tbody):not(tr) { border-radius: 1.5rem; }
+/* blok dalam (header tabel, sel info) */
+.glass-app :is(.bg-gray-100, .bg-gray-200):not(button):not(a):not(span) { background: rgba(255,255,255,0.45); }
+html.dark .glass-app :is(.dark\:bg-gray-700, .dark\:bg-gray-600):not(button):not(a):not(span):not(input):not(select):not(textarea) {
+    background: rgba(255,255,255,0.07);
+}
+/* progress track */
+.glass-app .bg-gray-200.rounded-full { background: rgba(148,163,184,0.35); }
+html.dark .glass-app .dark\:bg-gray-700.rounded-full { background: rgba(255,255,255,0.1); }
+/* tabel */
+.glass-app :is(thead, tbody, tr, td, th) { background-color: transparent; }
+html.dark .glass-app :is(thead, tbody, tr, td, th) { background-color: transparent; }
+html.dark .glass-app tbody tr:hover { background-color: rgba(74,144,226,0.1); }
+.glass-app table { border-collapse: separate; border-spacing: 0; }
+.glass-app thead { background: transparent !important; }
+.glass-app tbody tr { transition: background 0.2s ease; }
+.glass-app tbody tr:hover { background: rgba(74,144,226,0.08); }
+html.dark .glass-app .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .glass-app .dark\:divide-gray-700 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,0.1); }
+html.dark .glass-app .border-gray-200, html.dark .glass-app .dark\:border-gray-700 { border-color: rgba(255,255,255,0.12); }
+/* input */
+.glass-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]), select, textarea) {
+    border-radius: 1rem; background-color: rgba(255,255,255,0.7); border-color: rgba(148,163,184,0.5); color: #0f172a;
+}
+html.dark .glass-app :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=submit]), select, textarea) {
+    background-color: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #f8fafc;
+}
+.glass-app :is(input, select, textarea):focus { border-color: #4a90e2; --tw-ring-color: rgba(74,144,226,0.35); box-shadow: 0 0 0 3px rgba(74,144,226,0.25); }
+.glass-app input[type=checkbox], .glass-app input[type=radio] { color: #4a90e2; }
+/* tombol aksi berwarna -> pill + warna primer desain */
+.glass-app :is(a, button).bg-blue-600 {
+    background: linear-gradient(135deg, #4a90e2 0%, #6366f1 100%); border-radius: 9999px;
+    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.4), 0 8px 22px -6px rgba(74,144,226,0.5);
+}
+.glass-app :is(a, button).bg-blue-600:hover { filter: brightness(1.08); }
+.glass-app :is(a, button):is(.bg-green-600, .bg-red-600, .bg-yellow-600, .bg-gray-600, .bg-gray-300, .bg-gray-200):not(.rounded-full) { border-radius: 9999px; }
+.glass-app .text-blue-600 { color: #4a90e2; }
+
+[x-cloak] { display: none !important; }

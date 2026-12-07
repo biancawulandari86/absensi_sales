@@ -1,7 +1,7 @@
 # HANDOVER — Deploy Absensi Karyawan (Supabase + GitHub + Vercel)
 
 Status: **Fase 3 (perubahan kode) SELESAI di zip `absensikaryawan-vercel-supabase.zip`.** Folder `supabase/` (SQL skema + seed) sudah ditambah dan dites di Postgres 16 lokal. Aplikasi belum dites jalan (tidak ada PHP/Composer di sandbox). Lanjut dari Fase 3.8 di bawah.
-Dibuat: 2026-12-07 | Update terakhir: 2026-12-07 (folder `supabase/`, vercel.json fix, disk Supabase via REST) | Sumber: zip `absensikaryawan-main__1_.zip`
+Dibuat: 2026-12-07 | Update terakhir: 2026-12-07 (redesign UI Liquid Glass, lihat Bagian 8 dan `design.md`) | Sumber: zip `absensikaryawan-main__1_.zip`
 
 ---
 
@@ -409,3 +409,55 @@ Risiko tersisa belum teruji: extension PHP `gd`/`zip` di `vercel-php` (Excel/PDF
 
 **Masih terbuka:** tidak ada. Lanjut: pastikan SQL `supabase/` sudah jalan, push perubahan ke GitHub, isi 5 env, deploy, lalu Fase 7–8.
 3. Tetap Vercel (keputusan user, 2026-12-07). Cadangan pindah host PHP hanya bila build Vercel gagal terus.
+| 2026-12-07 | Redesign UI Liquid Glass sesuai zip `stitch_website_ui_kit_design`; dibuat `design.md` (aturan UI ke depan). Detail di Bagian 8 | selesai di zip, `npm run build` lolos, belum dites di browser/PHP |
+
+---
+
+## 8. Redesign UI — Liquid Glass (2026-12-07)
+
+**Aturan ke depan:** semua perubahan/penambahan UI ikut **`design.md`** (root project). Ubah `design.md` dulu kalau mau ubah desain.
+
+Sumber desain: zip `stitch_website_ui_kit_design` = `admin_dashboard_liquid_glass_ui_kit` (acuan utama layout), `liquid_glass_ui_kit` (kit komponen), `minimal_glassmorphism/DESIGN.md` (token). Konflik antar sumber diputuskan di `design.md` Bagian 0.
+
+### 8.1 File berubah
+
+| File | Aksi |
+|---|---|
+| `design.md` | **baru**: design system + cara bikin halaman + salinan spesifikasi zip |
+| `tailwind.config.js` | `darkMode: 'class'`, font `Outfit`, warna `primary #4a90e2` |
+| `resources/css/app.css` | tulis ulang: canvas, `glass-panel`, `liquid-card`, tombol/input, sidebar notch, drawer, SweetAlert, **COMPAT LAYER** untuk halaman lama |
+| `resources/js/sidebar-notch.js` | **baru**: gambar path notch sidebar; dipanggil dari `resources/js/app.js` |
+| `resources/js/app.js` | import + panggil `initSidebarNotch` |
+| `resources/views/layouts/app.blade.php` | tulis ulang: sidebar glass fixed (desktop) + drawer (mobile), header 3 kolom, pill toggle tema + avatar, Outfit via bunny fonts, popup SweetAlert pakai `glass-swal`. Logika Swal flash/`confirmDelete` tetap |
+| `resources/views/layouts/guest.blade.php` | glass: login/register/lupa password |
+| `resources/views/layouts/sidebar/{admin,atasan,karyawan}.blade.php` | label dibungkus `nav-label` + `nav-tooltip` (rute dan ikon tidak berubah) |
+| `resources/views/components/nav-link.blade.php` | tulis ulang (atribut `data-nav-item`, class `glass-nav-active`) |
+| `resources/views/components/{primary-button,secondary-button,danger-button,text-input,input-label,modal}.blade.php` | pakai class glass |
+| `resources/views/admin/dashboard.blade.php` | tulis ulang sesuai desain; semua variabel controller dipakai sama; slot `sidebar` mati (tidak dipakai layout) dibuang |
+
+Controller, route, model, migration, `supabase/`: **tidak diubah**.
+
+### 8.2 Perilaku baru yang perlu diketahui
+
+1. **Dark jadi default** (sebelumnya light). Pilihan user disimpan di `localStorage.darkMode`; nilai `'false'` = light.
+2. **Bug lama diperbaiki:** `tailwind.config.js` tidak punya `darkMode`, jadi default `media` (ikut OS) dan toggle di header tidak berfungsi benar. Sekarang `class`.
+3. **Sidebar:** ikon saja; item aktif menampilkan label dan "menjorok" lewat notch SVG. Navigasi tetap full page load (notch langsung di item aktif, tanpa animasi antar halaman). Halaman tanpa item aktif (mis. Profile) = sidebar polos.
+4. **Mobile (<768px):** sidebar jadi drawer lewat tombol hamburger di header (sebelumnya sidebar `w-64` fixed menutupi layar).
+5. Font berubah dari Inter/Figtree ke **Outfit**.
+6. Dropdown user kini menampilkan nama + email; link Profile dan Logout tetap.
+
+### 8.3 Cakupan: sudah vs belum
+
+- **Sudah glass penuh (class `glass-*`):** layout app, layout guest, header, sidebar, drawer, dashboard admin, komponen tombol/input/label/modal.
+- **Lewat compat layer (otomatis ikut tema, belum dikonversi manual):** semua halaman lain di `admin/*`, `atasan/*`, `karyawan/*`, `profile/*`, `auth/*`, dashboard atasan dan karyawan. Compat memetakan `bg-white`, `dark:bg-gray-800/700`, input, tabel, tombol `bg-blue-600` dsb ke tampilan glass. Hasil bisa kurang rapi di halaman tertentu (kartu bersarang, warna badge lama `bg-*-100`).
+- **Tidak disentuh:** `welcome.blade.php` (landing, CSS sendiri), PDF (`reports/*-pdf`, `pdf/salary-slip`; sengaja, harus tetap putih untuk cetak), halaman email.
+
+### 8.4 Yang belum dites / TODO
+
+- [ ] Belum dilihat di browser (sandbox tanpa PHP). Hanya `npm run build` lolos (CSS 63 kB, JS 82 kB). Cek visual: dashboard admin, login, 1 halaman tabel, form check-in (kamera/GPS), mobile drawer.
+- [ ] Cek posisi notch sidebar di berbagai tinggi layar (<580px tinggi: sidebar pindah ke atas, notch tetap dihitung dari posisi link).
+- [ ] Konversi bertahap halaman lama ke class `glass-*`, lalu hapus aturan compat yang tidak terpakai (`app.css` bagian COMPAT LAYER).
+- [ ] Dashboard atasan dan karyawan: samakan dengan pola `admin/dashboard.blade.php`.
+- [ ] `welcome.blade.php`: sesuaikan atau arahkan langsung ke login.
+- [ ] Kontras teks di light mode pada halaman lewat compat (cek manual).
+- [ ] Setelah merge, jalankan lokal: `npm install && npm run build`. Vercel menjalankan `npm run build` otomatis.
