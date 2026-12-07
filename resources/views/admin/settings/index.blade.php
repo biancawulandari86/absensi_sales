@@ -49,17 +49,17 @@
                 </div>
             </div>
 
-            <!-- GPS & Location Settings -->
+            <!-- Visit Settings -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">GPS & Location Settings</h3>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Visit Settings</h3>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">GPS Radius (meters)</label>
-                        <input type="number" name="gps_radius" value="{{ $settings['gps_radius']->value ?? 100 }}" 
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Customer Radius (meters)</label>
+                        <input type="number" name="visit_radius" value="{{ $settings['visit_radius']->value ?? 300 }}" 
                                min="0"
                                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Maximum distance allowed from office location (currently: {{ $settings['gps_radius']->value ?? 100 }}m)</p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Kunjungan di luar jarak ini dari titik customer ditandai "off-location" (tidak ditolak). Isi 0 untuk mematikan penandaan. Saat ini: {{ $settings['visit_radius']->value ?? 300 }} m</p>
                     </div>
                 </div>
             </div>

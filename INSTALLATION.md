@@ -148,6 +148,7 @@ INFO  Running migrations.
 2025_11_21_083753_create_roles_table ............... DONE
 2025_11_21_083823_add_role_id_to_users_table ....... DONE
 2025_11_21_083824_create_office_locations_table .... DONE
+2026_12_07_150000_create_sales_tables ................ DONE   (hapus office_locations, tambah customers + visits)
 2025_11_21_083825_create_qr_codes_table ............ DONE
 2025_11_21_083826_create_attendances_table ......... DONE
 2025_11_21_083826_create_overtimes_table ........... DONE
@@ -159,7 +160,6 @@ INFO  Running migrations.
 INFO  Seeding database.
 Database\Seeders\RoleSeeder ........................ DONE
 Database\Seeders\UserSeeder ........................ DONE
-Database\Seeders\OfficeLocationSeeder .............. DONE
 Database\Seeders\SettingSeeder ..................... DONE
 ```
 
@@ -215,19 +215,10 @@ Atau akses via MAMP/XAMPP:
 
 ## 🔧 Post-Installation Configuration
 
-### 1. Update Office Location
+### 1. Radius kunjungan (opsional)
 
-Login sebagai Admin → Settings → Office Location
-
-Update koordinat kantor Anda:
-- **Latitude**: Koordinat latitude kantor
-- **Longitude**: Koordinat longitude kantor
-- **Radius**: Radius dalam meter (default: 100m)
-
-Cara mendapatkan koordinat:
-1. Buka Google Maps
-2. Klik kanan pada lokasi kantor
-3. Copy koordinat yang muncul (format: -6.200000, 106.816666)
+Lokasi kantor sudah dihapus (absensi sales). Login sebagai Admin → Settings → Visit Settings → **Customer Radius** (default 300 m).
+Kunjungan di luar radius dari titik customer ditandai off-location, tidak ditolak.
 
 ### 2. Update System Settings
 
@@ -523,7 +514,7 @@ Jika mengalami masalah saat instalasi:
 - [ ] `php artisan storage:link` executed
 - [ ] Permissions set correctly
 - [ ] Can login with default credentials
-- [ ] Office location updated
+- [ ] Customer radius (visit_radius) dicek
 - [ ] System settings configured
 
 Selamat! Sistem Absensi Karyawan sudah siap digunakan! 🎉

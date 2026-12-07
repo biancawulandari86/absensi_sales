@@ -26,12 +26,15 @@
                    class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
             <select name="user_id" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
                 <option value="">All Employees</option>
-                <!-- Add user options here -->
+                @foreach($employees as $emp)
+                    <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}</option>
+                @endforeach
             </select>
             <select name="status" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
                 <option value="">All Status</option>
-                <option value="present">Present</option>
-                <option value="late">Late</option>
+                <option value="valid" @selected(request('status') === 'valid')>Valid</option>
+                <option value="invalid" @selected(request('status') === 'invalid')>Invalid</option>
+                <option value="pending" @selected(request('status') === 'pending')>Pending</option>
             </select>
             <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
                 Filter

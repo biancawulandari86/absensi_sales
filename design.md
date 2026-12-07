@@ -73,6 +73,18 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 - Tidak pakai CAPS-semua untuk label (kecuali sudah ada di tombol bawaan lama).
 - Motion hanya: blob sidebar (12s, mati bila `prefers-reduced-motion`), hover angkat kartu, transisi tema 0.35s.
 
+## 5. Peta Leaflet + kamera capture (absensi sales)
+
+| Elemen | Aturan |
+|---|---|
+| Peta | Selalu lewat `<x-route-map :route|:points>` (peta rute) atau elemen `data-map="pick|ab"` (lihat header `resources/js/route-map.js`). Jangan init Leaflet manual di view. Kontainer `.glass-map` (`gm-sm` 15rem, default 22rem, `gm-lg` 28rem), sudut 1.5rem, rim glass, `isolation: isolate` supaya z-index Leaflet tidak menimpa dropdown/picker (z 1000) |
+| Tile | CARTO `dark_all`/`light_all`, otomatis ganti mengikuti tema (observer class `dark`). Atribusi OSM + CARTO wajib tetap tampil |
+| Pin | Huruf A, B, C (urut waktu). Warna: hijau `gm-start` = mulai/posisi sales, biru-indigo `gm-visit` = customer/kunjungan, oranye-merah `gm-off` = off-location, ungu `gm-end` = selesai |
+| Rute | Garis lurus putus-putus dulu, lalu diganti rute jalan OSRM publik (demo, fair use). Gagal = tetap garis lurus. Teks jarak ditulis ke elemen `distance-id` |
+| Kamera | Selalu `<x-capture-form>` (GPS + kamera live + cap). Tidak boleh ada `<input type=file>` untuk foto absen/kunjungan |
+| Cap foto | Server mencap jam server + koordinat + nama (`PhotoStampService`); browser hanya cadangan bila GD tidak ada |
+| Badge | `badge` + warna status (`bg-{warna}-400/20 text-{warna}-700 dark:text-{warna}-300 border-{warna}-400/30`): sky = berjalan, emerald = selesai, amber = off-location/telat |
+
 ---
 
 # Lampiran A — Spesifikasi asli dari zip (`DESIGN.md`)

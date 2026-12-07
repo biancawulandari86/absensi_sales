@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Overtime;
 use App\Models\Leave;
+use App\Models\Visit;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -55,7 +56,15 @@ class DashboardController extends Controller
             ->take(7)
             ->get();
 
+        // Kunjungan sales
+        $visitStats = [
+            'today' => Visit::where('user_id', $user->id)->whereDate('visit_date', $today)->count(),
+            'month' => Visit::where('user_id', $user->id)->whereBetween('visit_date', [$monthStart, $monthEnd])->count(),
+            'ongoing' => Visit::with('customer')->where('user_id', $user->id)->where('status', 'ongoing')->first(),
+        ];
+
         return view('karyawan.dashboard', compact(
+            'visitStats',
             'todayAttendance',
             'monthlyStats',
             'pendingOvertimes',

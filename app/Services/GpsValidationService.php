@@ -2,44 +2,30 @@
 
 namespace App\Services;
 
-use App\Models\OfficeLocation;
+use App\Support\Geo;
 
+/**
+ * Absensi sales: tidak ada lokasi kantor / radius kantor.
+ * Yang divalidasi hanya koordinat masuk akal. Radius dipakai per-customer (lihat VisitService).
+ */
 class GpsValidationService
 {
-    /**
-     * Validate if coordinates are within office radius
-     */
-    public function validateLocation(float $latitude, float $longitude): array
-    {
-        $office = OfficeLocation::where('is_active', true)->first();
+    /** Akurasi terburuk (meter) yang masih diterima. Lebih buruk dari ini = tolak, minta ulang. */
+    public const MAX_ACCURACY = 150;
 
-        if (!$office) {
+    public function validateCoordinates(float $latitude, float $longitude, ?float $accuracy = null): array
+    {
+        if (!Geo::validCoordinates($latitude, $longitude)) {
+            return ['valid' => false, 'message' => 'Koordinat GPS tidak valid. Aktifkan GPS lalu ambil lokasi lagi.'];
+        }
+
+        if ($accuracy !== null && $accuracy > self::MAX_ACCURACY) {
             return [
                 'valid' => false,
-                'message' => 'No active office location found',
-                'distance' => null,
+                'message' => 'Akurasi GPS terlalu rendah (+/-' . round($accuracy) . ' m). Pindah ke area terbuka lalu ambil lokasi lagi.',
             ];
         }
 
-        $distance = $office->calculateDistance($latitude, $longitude);
-        $isWithin = $office->isWithinRadius($latitude, $longitude);
-
-        return [
-            'valid' => $isWithin,
-            'message' => $isWithin 
-                ? 'Location valid' 
-                : 'You are outside office radius',
-            'distance' => round($distance, 2),
-            'radius' => $office->radius,
-            'office_name' => $office->name,
-        ];
-    }
-
-    /**
-     * Get active office location
-     */
-    public function getActiveOffice(): ?OfficeLocation
-    {
-        return OfficeLocation::where('is_active', true)->first();
+        return ['valid' => true, 'message' => 'Location valid'];
     }
 }

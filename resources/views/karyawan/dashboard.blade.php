@@ -86,6 +86,31 @@
         </div>
     </div>
 
+    <!-- Kunjungan sales -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Hari Ini</h3>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $visitStats['today'] }}</p>
+            <a href="{{ route('karyawan.visits.index') }}" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">Lihat rute &amp; daftar</a>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Bulan Ini</h3>
+            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $visitStats['month'] }}</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total</p>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Berjalan</h3>
+            @if($visitStats['ongoing'])
+                <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ $visitStats['ongoing']->customer->label }}</p>
+                <a href="{{ route('karyawan.visits.check-out', $visitStats['ongoing']) }}" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">Check-out kunjungan</a>
+            @elseif($todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out)
+                <a href="{{ route('karyawan.visits.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Mulai Kunjungan</a>
+            @else
+                <p class="text-sm text-gray-500 dark:text-gray-400">-</p>
+            @endif
+        </div>
+    </div>
+
     <!-- Recent Attendance -->
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
         <div class="p-6 border-b border-gray-200 dark:border-gray-700">

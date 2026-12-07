@@ -61,6 +61,16 @@ class User extends Authenticatable
         return $this->hasMany(Attendance::class);
     }
 
+    public function customers()
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    public function visits()
+    {
+        return $this->hasMany(Visit::class);
+    }
+
     /**
      * Get all overtimes of the user
      */

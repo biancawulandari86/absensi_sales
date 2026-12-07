@@ -35,9 +35,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // User management
     Route::resource('users', App\Http\Controllers\Admin\UserController::class);
     
-    // Office locations
-    Route::resource('office-locations', App\Http\Controllers\Admin\OfficeLocationController::class);
-    
+    // Sales: customers + visits (lokasi kantor dihapus)
+    Route::resource('customers', App\Http\Controllers\Admin\CustomerController::class);
+    Route::get('/visits', [App\Http\Controllers\Admin\VisitController::class, 'index'])->name('visits.index');
+    Route::get('/visits/{visit}', [App\Http\Controllers\Admin\VisitController::class, 'show'])->name('visits.show');
+
     // Attendance management
     Route::get('/attendances', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendances.index');
     Route::get('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'show'])->name('attendances.show');
@@ -82,6 +84,14 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     Route::get('/team-attendance', [App\Http\Controllers\Atasan\TeamAttendanceController::class, 'index'])->name('team-attendance.index');
     Route::get('/team-attendance/{user}', [App\Http\Controllers\Atasan\TeamAttendanceController::class, 'show'])->name('team-attendance.show');
     
+    // Kunjungan tim
+    Route::get('/visits', [App\Http\Controllers\Atasan\VisitController::class, 'index'])->name('visits.index');
+    Route::get('/visits/{visit}', [App\Http\Controllers\Atasan\VisitController::class, 'show'])->name('visits.show');
+
+    // Customer milik bawahan (read-only)
+    Route::get('/customers', [App\Http\Controllers\Atasan\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customers/{customer}', [App\Http\Controllers\Atasan\CustomerController::class, 'show'])->name('customers.show');
+
     // Approvals
     Route::get('/approvals', [App\Http\Controllers\Atasan\ApprovalController::class, 'index'])->name('approvals.index');
     
@@ -114,6 +124,15 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::post('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOut'])->name('attendance.check-out.submit');
     Route::get('/attendance/history', [App\Http\Controllers\Karyawan\AttendanceController::class, 'history'])->name('attendance.history');
     
+    // Customers + kunjungan (sales)
+    Route::resource('customers', App\Http\Controllers\Karyawan\CustomerController::class);
+    Route::get('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'index'])->name('visits.index');
+    Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
+    Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');
+    Route::get('/visits/{visit}', [App\Http\Controllers\Karyawan\VisitController::class, 'show'])->name('visits.show');
+    Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
+    Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
+
     // Overtime
     Route::resource('overtimes', App\Http\Controllers\Karyawan\OvertimeController::class);
     

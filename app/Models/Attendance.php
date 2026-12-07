@@ -27,6 +27,10 @@ class Attendance extends Model
         'work_duration',
         'late_duration',
         'early_leave_duration',
+        'check_in_accuracy',
+        'check_out_accuracy',
+        'check_in_photo_hash',
+        'check_out_photo_hash',
     ];
 
     protected $casts = [
@@ -38,6 +42,11 @@ class Attendance extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function visits(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Visit::class);
     }
 
     public function isValid(): bool

@@ -168,7 +168,6 @@ absensikaryawan/
 - RoleSeeder (Admin, Atasan, Karyawan)
 - UserSeeder (default users for each role)
 - SettingSeeder (system settings)
-- OfficeLocationSeeder (default office location)
 
 ## 🔧 Configuration
 
@@ -182,11 +181,12 @@ Edit di Admin Dashboard → Settings atau langsung di database `settings` table:
 - **Payroll**: `late_penalty_per_minute`, `overtime_rate_per_hour`, `leave_deduction_per_day`
 - **Company Info**: `company_name`, `company_address`
 
-### Office Location
+### Absensi Sales (tanpa lokasi kantor)
 
-Edit di Admin Dashboard → Settings → Office Location:
-- Latitude & Longitude (koordinat kantor)
-- Radius (dalam meter)
+Lokasi kantor SUDAH DIHAPUS. Check-in/out kerja hanya butuh GPS + foto kamera live (dicap timestamp + koordinat di server).
+Sales mencatat kunjungan ke customer (check-in/out kunjungan + foto + GPS) dan rute harian tampil di peta Leaflet.
+Setting `visit_radius` (Admin → Settings): jarak dari titik customer; di luar itu kunjungan ditandai off-location (tidak ditolak).
+Detail: `handover.md` Bagian 9.
 
 ## 📱 Usage
 

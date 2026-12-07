@@ -4,8 +4,11 @@ import Alpine from 'alpinejs';
 import { initSidebarNotch } from './sidebar-notch';
 import { initGlassSelects } from './glass-select';
 import { initGlassPickers } from './glass-picker';
+import { initMaps } from './route-map';
+import { registerCapture } from './capture-form';
 
 window.Alpine = Alpine;
+registerCapture(Alpine);
 
 Alpine.start();
 
@@ -13,8 +16,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initSidebarNotch();
     initGlassSelects();
     initGlassPickers();
+    initMaps();
     // select/picker yang muncul belakangan (Alpine x-if / x-for)
-    new MutationObserver(() => { initGlassSelects(); initGlassPickers(); }).observe(document.body, { childList: true, subtree: true });
+    let raf = 0;
+    new MutationObserver(() => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; initGlassSelects(); initGlassPickers(); initMaps(); });
+    }).observe(document.body, { childList: true, subtree: true });
 
     // input angka: tanpa panah naik/turun (CSS) dan scroll mouse tidak mengubah nilai
     document.addEventListener('wheel', (e) => {

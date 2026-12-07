@@ -47,6 +47,8 @@
             </article>
         </section>
 
+        <x-visit-insights :insight="$insight" prefix="admin" />
+
         <!-- Attendance + recent -->
         <section aria-label="Attendance Overview" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 glass-panel liquid-card rounded-3xl p-6">

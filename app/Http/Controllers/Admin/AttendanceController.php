@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\User;
+use App\Services\RouteBuilder;
 use Illuminate\Http\Request;
 
 class AttendanceController extends Controller
 {
+    public function __construct(protected RouteBuilder $routeBuilder) {}
+
     public function index(Request $request)
     {
         $query = Attendance::with('user');
@@ -29,12 +33,17 @@ class AttendanceController extends Controller
 
         $attendances = $query->orderBy('date', 'desc')->paginate(20);
 
-        return view('admin.attendances.index', compact('attendances'));
+        // Dropdown Employee di filter (sebelumnya kosong)
+        $employees = User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))->orderBy('name')->get(['id', 'name', 'employee_id']);
+
+        return view('admin.attendances.index', compact('attendances', 'employees'));
     }
 
     public function show(Attendance $attendance)
     {
         $attendance->load('user');
-        return view('admin.attendances.show', compact('attendance'));
+        $route = $this->routeBuilder->forDay($attendance->user_id, $attendance->date);
+
+        return view('admin.attendances.show', compact('attendance', 'route'));
     }
 }

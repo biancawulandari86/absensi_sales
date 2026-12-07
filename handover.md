@@ -593,3 +593,126 @@ Belum: Edit user masih halaman terpisah (`admin/users/edit`), bukan popup. Chip 
 Belum dites (sandbox tanpa PHP); `npm run build` lolos.
 
 | 2026-12-07 | Users: Add New User popup, chip View/Edit/Delete berwarna, delete pakai SweetAlert, fix focus trap modal. Detail 8.12 | selesai di zip, belum dites |
+
+---
+
+## 9. PIVOT: Absensi SALES (2026-12-07)
+
+Permintaan user: project sebelumnya = absensi 1 kantor. Diubah jadi absensi sales: lokasi kantor dihapus; check-in/check-out; timestamp tercetak di foto (tidak bisa diubah); data customer yang dikunjungi; peta titik A ke titik B pakai Leaflet.
+
+### 9.1 Keputusan (asumsi, bisa diubah)
+1. Role tetap `admin/atasan/karyawan` (karyawan = sales). Tidak ganti nama role.
+2. Dua level absen: (a) check-in/out KERJA harian (tetap tabel `attendances`), (b) check-in/out KUNJUNGAN per customer (tabel baru `visits`). Kunjungan hanya boleh bila sudah check-in kerja dan belum check-out kerja; satu kunjungan berjalan sekali waktu; check-out kerja ditolak bila ada kunjungan berjalan.
+3. Tanpa lokasi kantor, tanpa validasi radius kantor. Validasi GPS = koordinat masuk akal + akurasi <= 150 m (`GpsValidationService::MAX_ACCURACY`).
+4. Radius customer (`settings.visit_radius`, default 300 m) hanya MENANDAI kunjungan `is_off_location`, tidak menolak.
+5. Customer dimiliki sales (`customers.user_id`); `user_id` NULL = pool bersama. Sales hanya lihat/ubah miliknya + pool. Admin kelola semua (tambah/edit/hapus, pilih sales pemilik atau Pool). Atasan lihat kunjungan bawahan (`supervisor_id`).
+6. Customer yang punya riwayat kunjungan tidak bisa dihapus (FK RESTRICT); nonaktifkan lewat Edit.
+
+### 9.2 Foto bertimestamp "tidak bisa diubah"
+- Kamera live saja (`getUserMedia`), tidak ada input file/galeri.
+- Server mencap baris teks (jenis, tanggal-jam SERVER + WIB, nama, koordinat +/-akurasi, alamat, nama customer) langsung ke piksel foto dengan GD (`app/Services/PhotoStampService.php`, font `resources/fonts/stamp.ttf` = DejaVu Sans Bold). Jam HP tidak dipakai (browser menghitung jam server dari `serverEpoch` + `performance.now()`).
+- Browser kirim foto mentah (`photo_data`) + foto bercap (`photo_stamped`). Server cap ulang yang mentah. Bila ekstensi GD tidak ada (runtime `vercel-php` belum dicek), pakai `photo_stamped` dari browser (sumber cap `client`, lebih lemah).
+- SHA-256 foto akhir disimpan (`*_photo_hash`) dan tampil di halaman detail untuk audit. Nama file di bucket diberi suffix acak (bucket public, sebelumnya mudah ditebak).
+- Batas jujur: GPS browser tetap bisa dipalsukan (fake GPS) dan tidak ada verifikasi bahwa kamera benar-benar live selain tidak adanya input file. Cap server mencegah ubah teks/waktu setelah upload, tidak mencegah foto layar.
+
+### 9.3 Peta Leaflet
+- `leaflet` ditambah ke `package.json` (npm). `resources/js/route-map.js`: mode `route` (rute harian A,B,C...), `pick` (pilih titik customer: klik/geser pin + cari alamat Nominatim + lokasi saya), `ab` (A = posisi sales dari event `geo`, B = customer pilihan, jarak + tombol buka Google Maps).
+- Rute jalan lewat OSRM publik `router.project-osrm.org` (demo, tidak untuk trafik tinggi; produksi: host OSRM sendiri atau OpenRouteService). Gagal/timeout 8 dtk = garis lurus.
+- Tile CARTO dark/light mengikuti tema.
+- Peta tampil di: Karyawan Visits (rute hari X), Admin/Atasan Visits (pilih satu sales + satu tanggal), Admin Attendance detail (rute hari itu), detail kunjungan (A check-in, B check-out, C titik customer), form kunjungan (A -> B), form customer (pilih titik).
+
+### 9.4 File
+| File | Aksi |
+|---|---|
+| `database/migrations/2026_12_07_150000_create_sales_tables.php` | **baru**: drop `office_locations`; attendances + `check_*_accuracy`, `check_*_photo_hash`; tabel `customers`, `visits` |
+| `supabase/03_sales.sql` | **baru**: SQL setara untuk DB Supabase yang SUDAH jalan (jalankan sekali di SQL Editor); + setting `visit_radius`, RLS, catat di `migrations` |
+| `app/Models/Customer.php`, `Visit.php` | baru; `User` + relasi `customers()`/`visits()`; `Attendance` fillable baru |
+| `app/Support/Geo.php` | baru: Haversine, validasi koordinat, format jarak |
+| `app/Services/PhotoStampService.php` | baru: cap GD + hash |
+| `app/Services/VisitService.php`, `RouteBuilder.php` | baru: logika kunjungan, susun titik rute harian |
+| `app/Services/AttendanceService.php`, `GpsValidationService.php` | tulis ulang: tanpa kantor, cap foto, hash, akurasi; check-out ditolak bila kunjungan berjalan |
+| `Karyawan/{Customer,Visit}Controller`, `Admin/{Customer,Visit}Controller`, `Atasan/VisitController` | baru |
+| `Karyawan/AttendanceController`, `Admin/AttendanceController`, `Admin/SettingController`, `Karyawan/DashboardController` | edit (validasi `accuracy`/`photo_stamped`; dropdown Employee admin; setting `visit_radius`; stat kunjungan) |
+| `routes/web.php` | hapus `office-locations`; tambah customers/visits 3 role |
+| `resources/js/route-map.js`, `capture-form.js`, `app.js`, `app.css` | baru/edit (peta, kamera+GPS Alpine `captureForm`, style `.glass-map`, `.gm-pin`, `.badge`) |
+| `resources/views/components/{route-map,capture-form}.blade.php` | baru |
+| `resources/views/karyawan/{customers,visits}/*`, `visits/{manage,detail}`, `admin/customers/*` | baru (glass penuh) |
+| `karyawan/attendance/{index,check-in,check-out}`, `admin/attendances/show`, sidebar 3 role, `karyawan/dashboard` | ditulis ulang / ditambah |
+| HAPUS | `OfficeLocation` model, `OfficeLocationController`, `OfficeLocationSeeder`, route `office-locations`, bagian GPS di Settings |
+| `design.md` bagian 5, `README.md`, `INSTALLATION.md` | update |
+
+Bug lama ikut diperbaiki: `admin/attendances/show` memakai kolom `check_in_lat/check_in_location` yang tidak ada; dropdown Employee + opsi status filter Attendance admin kosong/salah (`present/late` padahal enum `valid/invalid/pending`).
+
+### 9.5 Cara deploy perubahan ini
+1. Supabase SQL Editor: jalankan `supabase/03_sales.sql` (sekali). DB baru dari nol: `01` + `02` + `03`.
+2. `git push`; Vercel build jalankan `npm run build` (ada dependency baru `leaflet`, `package-lock.json` ikut diubah, commit keduanya).
+3. Login sales -> Customers -> tambah customer + titik -> Attendance check-in -> Visits -> Mulai Kunjungan.
+4. Cek di Vercel log: apakah GD aktif (sumber cap `server`)? Cara: buka detail foto, bila teks cap bergaya DejaVu besar di bawah = server.
+
+### 9.6 Belum dites / TODO
+- [ ] SEMUA belum dijalankan (sandbox tanpa composer install; hanya `php -l` semua file, cek keseimbangan direktif Blade, tes `PhotoStampService` GD, tes `Geo`, `npm run build` lolos). Tes di browser/HP: kamera + GPS, form kunjungan A->B, peta rute, pilih titik customer.
+- [ ] Cek ekstensi GD di `vercel-php`; bila tidak ada, cap server tidak jalan (cadangan cap browser).
+- [ ] Face recognition masih dummy (acak 70-95) dan MASIH aktif untuk absen kerja bila setting `face_recognition_enabled` true; foto kunjungan tidak memakainya.
+- [ ] Admin SUDAH bisa tambah/edit/hapus/pindah-pemilik customer (form `customers/_form`, pilih sales atau Pool). Belum ada import customer CSV.
+- [ ] Laporan PDF/Excel belum memuat kunjungan; payroll belum memakai data kunjungan (target/insentif sales).
+- [ ] Dashboard admin/atasan belum ada widget kunjungan; halaman lama masih lewat compat layer.
+- [ ] Tile CARTO dan OSRM publik: cek ketentuan pemakaian bila trafik besar.
+
+| 2026-12-07 | Pivot absensi sales: hapus lokasi kantor, customers + visits, foto bercap server, peta Leaflet. Detail Bagian 9 | selesai di zip, belum dites |
+
+## 10. Atasan: customer tim + rekap kunjungan per sales (2026-12-07)
+
+Permintaan: atasan bisa lihat data customer milik sales + laporan kunjungan per sales, sesuai setingan atasannya (tiap atasan beda sales).
+
+### 10.1 Keputusan
+1. Scope = `users.supervisor_id` (sudah ada). Admin atur pemetaan di Users -> field Supervisor (sales A -> atasan X, sales B -> atasan Y). Tidak ada tabel/migrasi baru, tidak perlu SQL Supabase.
+2. Atasan lihat customer yang `user_id`-nya bawahan langsung. Customer pool (`user_id` NULL) dan milik sales atasan lain TIDAK tampil; akses langsung via URL = 403.
+3. Customer read-only untuk atasan (tanpa tambah/edit/hapus). Admin tetap kelola.
+4. Rekap kunjungan per sales (total, selesai, berjalan, customer unik, off-location, total durasi) tampil di halaman Visits admin + Team Visits atasan; mengikuti filter (sales/customer/tanggal/status). Tanpa filter tanggal = semua periode.
+
+### 10.2 File
+| File | Aksi |
+|---|---|
+| `app/Http/Controllers/Atasan/CustomerController.php` | baru: index (cari, filter sales, status) + show, scope bawahan |
+| `resources/views/atasan/customers/{index,show}.blade.php` | baru (turunan admin, tanpa aksi edit) |
+| `routes/web.php` | + `atasan.customers.index/show` |
+| `resources/views/layouts/sidebar/atasan.blade.php` | + menu Team Customers |
+| `app/Models/Visit.php` | + `summaryPerUser($query)` (SQL `count(*) filter (where ...)`, khusus Postgres) |
+| `Atasan/VisitController`, `Admin/VisitController` | kirim `$summary` ke view |
+| `resources/views/visits/manage.blade.php` | + kartu Rekap per sales |
+
+### 10.3 TODO
+- [ ] Belum dites jalan (sandbox tanpa PHP). Tes: 2 atasan, tiap atasan 1-2 sales berbeda; cek tiap atasan hanya lihat sales/customer sendiri; buka URL customer atasan lain = 403.
+- [ ] Sales tanpa supervisor tidak terlihat oleh atasan manapun (hanya admin).
+- [ ] Laporan PDF/Excel kunjungan per sales (belum).
+- [ ] Widget kunjungan di dashboard atasan (belum).
+
+| 2026-12-07 | Atasan: customer tim (read-only) + rekap kunjungan per sales, scope supervisor_id. Detail Bagian 10 | selesai di zip, belum dites |
+
+## 11. Dashboard admin + atasan: ranking kunjungan + kalender (2026-12-07)
+
+Permintaan: ubah layout dashboard (kalender 1 bulan), kunjungan terbanyak per sales dengan filter minggu/bulan.
+
+### 11.1 Isi
+1. Komponen `x-visit-insights` (`resources/views/components/visit-insights.blade.php`) dipakai dashboard Admin (semua sales) dan Atasan (bawahan saja, `supervisor_id`).
+2. Filter periode: toggle Minggu | Bulan + panah periode sebelumnya/berikutnya (`?period=week|month&offset=0,-1,..`, maks mundur 24, tidak bisa ke masa depan). Minggu = Senin-Minggu.
+3. KPI kunjungan: total, sales aktif / total tim, customer dikunjungi (dijumlah per sales), off-location.
+4. Ranking kunjungan terbanyak per sales (bar, medali 1-3, selesai/customer/off-location). Klik baris -> Visits terfilter sales + rentang periode.
+5. Kalender 1 bulan (bulan dari awal periode), heatmap jumlah kunjungan per hari, tooltip kunjungan/sales/check-in kerja, hari ini diberi ring. Klik tanggal -> Visits `?date=`.
+6. Dashboard atasan ditulis ulang glass penuh (sebelumnya kelas `bg-white dark:bg-gray-800` lama + slot sidebar usang). Absensi tim hari ini kini daftar semua bawahan (belum check-in = Belum).
+
+### 11.2 File
+| File | Aksi |
+|---|---|
+| `app/Services/DashboardInsights.php` | baru: `build($team, $period, $offset)`, `allSales()`. SQL `count(*) filter (where ...)` khusus Postgres |
+| `Admin/DashboardController`, `Atasan/DashboardController` | edit: kirim `$insight` |
+| `resources/views/components/visit-insights.blade.php` | baru |
+| `resources/views/atasan/dashboard.blade.php` | tulis ulang |
+| `resources/views/admin/dashboard.blade.php` | + `<x-visit-insights>` setelah KPI |
+
+### 11.3 TODO
+- [ ] Belum dites jalan (sandbox tanpa PHP). Cek: filter minggu/bulan, panah periode, kalender, klik tanggal/sales, dark + light mode, mobile.
+- [ ] Dashboard karyawan masih kelas lama.
+- [ ] Nama bulan English (locale `en`); set `APP_LOCALE=id` bila mau Indonesia (cek dampak teks lain).
+
+| 2026-12-07 | Dashboard admin+atasan: ranking kunjungan minggu/bulan + kalender heatmap. Detail Bagian 11 | selesai di zip, belum dites |

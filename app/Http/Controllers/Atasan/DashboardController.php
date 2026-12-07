@@ -7,12 +7,16 @@ use App\Models\Overtime;
 use App\Models\Leave;
 use App\Models\Attendance;
 use App\Models\User;
+use App\Services\DashboardInsights;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, DashboardInsights $insights)
     {
+        $request->validate(['period' => 'nullable|in:week,month', 'offset' => 'nullable|integer']);
+
         $user = auth()->user();
         
         // Get subordinates
@@ -57,7 +61,11 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $team = User::where('supervisor_id', $user->id)->orderBy('name')->get(['id', 'name', 'employee_id']);
+        $insight = $insights->build($team, $request->input('period', 'week'), (int) $request->input('offset', 0));
+
         return view('atasan.dashboard', compact(
+            'insight',
             'subordinates',
             'pendingOvertimes',
             'pendingLeaves',

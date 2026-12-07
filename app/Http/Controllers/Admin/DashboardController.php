@@ -8,12 +8,16 @@ use App\Models\Attendance;
 use App\Models\Overtime;
 use App\Models\Leave;
 use App\Models\Payroll;
+use App\Services\DashboardInsights;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, DashboardInsights $insights)
     {
+        $request->validate(['period' => 'nullable|in:week,month', 'offset' => 'nullable|integer']);
+
         $today = Carbon::today();
         $thisMonth = Carbon::now()->format('Y-m');
 
@@ -60,7 +64,10 @@ class DashboardController extends Controller
             ];
         }
 
+        $insight = $insights->build(DashboardInsights::allSales(), $request->input('period', 'week'), (int) $request->input('offset', 0));
+
         return view('admin.dashboard', compact(
+            'insight',
             'totalUsers',
             'totalKaryawan',
             'todayAttendances',

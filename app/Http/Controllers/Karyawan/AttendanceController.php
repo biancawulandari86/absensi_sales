@@ -44,7 +44,9 @@ class AttendanceController extends Controller
         $request->validate([
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'photo_data' => 'required|string', // Base64 encoded image from camera
+            'accuracy' => 'nullable|numeric|min:0',
+            'photo_data' => 'required|string|max:3500000', // Base64 foto mentah dari kamera live
+            'photo_stamped' => 'nullable|string|max:3500000', // Foto bercap dari browser (cadangan bila GD server tidak ada)
             'address' => 'nullable|string|max:1000',
         ]);
 
@@ -59,7 +61,7 @@ class AttendanceController extends Controller
             ]);
 
             return back()
-                ->withInput($request->except('photo_data'))
+                ->withInput($request->except('photo_data', 'photo_stamped'))
                 ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.' . (config('app.debug') ? ' [' . class_basename($e) . ': ' . \Illuminate\Support\Str::limit($e->getMessage(), 300) . ']' : ''));
         }
 
@@ -101,7 +103,9 @@ class AttendanceController extends Controller
         $request->validate([
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'photo_data' => 'required|string', // Base64 encoded image from camera
+            'accuracy' => 'nullable|numeric|min:0',
+            'photo_data' => 'required|string|max:3500000', // Base64 foto mentah dari kamera live
+            'photo_stamped' => 'nullable|string|max:3500000', // Foto bercap dari browser (cadangan bila GD server tidak ada)
             'address' => 'nullable|string|max:1000',
         ]);
 
@@ -116,7 +120,7 @@ class AttendanceController extends Controller
             ]);
 
             return back()
-                ->withInput($request->except('photo_data'))
+                ->withInput($request->except('photo_data', 'photo_stamped'))
                 ->with('error', 'Absen gagal diproses. Coba lagi. Jika berulang, hubungi admin.' . (config('app.debug') ? ' [' . class_basename($e) . ': ' . \Illuminate\Support\Str::limit($e->getMessage(), 300) . ']' : ''));
         }
 

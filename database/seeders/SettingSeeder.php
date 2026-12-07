@@ -64,6 +64,14 @@ class SettingSeeder extends Seeder
                 'description' => 'Leave deduction per day (IDR)',
             ],
             
+            // Kunjungan sales
+            [
+                'key' => 'visit_radius',
+                'value' => '300',
+                'type' => 'integer',
+                'description' => 'Radius (meter) dari titik customer; di luar itu kunjungan ditandai off-location',
+            ],
+
             // Company info
             [
                 'key' => 'company_name',
