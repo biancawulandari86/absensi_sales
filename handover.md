@@ -360,6 +360,7 @@ Sisanya otomatis dari kode: `DB_USERNAME` = `postgres.<ref>`, port 6543, `sslmod
 |---|---|---|
 | `[STATIC_BUILD_NO_OUT_DIR] No Output Directory named "dist"` | Preset dashboard = Vite | `vercel.json`: `framework: null`, `outputDirectory: public` (atau preset Other) |
 | `Required package "league/flysystem-aws-s3-v3" is not present in the lock file` (Exited with 4) | `composer.json` diedit, `composer.lock` tidak sinkron | Buang paket S3, disk `supabase` pakai adapter REST custom, `composer.json` cocok dengan lock |
+| Deploy Ready tapi HTTP 500 | `bootstrap/cache` read-only di Vercel (Laravel gagal tulis `packages.php`/`services.php`), penyebab lain bisa APP_KEY/DB | `api/index.php`: `APP_PACKAGES_CACHE`, `APP_SERVICES_CACHE`, `APP_CONFIG_CACHE`, `APP_ROUTES_CACHE`, `APP_EVENTS_CACHE` → `/tmp/*.php`. Cek Vercel → Logs untuk error asli |
 
 Env Vercel final (5): `APP_KEY`, `DB_HOST`, `DB_PASSWORD`, `SUPABASE_PROJECT_REF`, `SUPABASE_SERVICE_KEY`. `APP_KEY` bisa dibuat di Console browser: `'base64:' + btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))`.
 

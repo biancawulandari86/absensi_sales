@@ -12,6 +12,12 @@ $defaults = [
     // Vercel: filesystem read-only, hanya /tmp yang bisa ditulis.
     'LARAVEL_STORAGE_PATH' => '/tmp/storage',
     'VIEW_COMPILED_PATH' => '/tmp',
+    // bootstrap/cache read-only di Vercel: cache Laravel ditulis ke /tmp.
+    'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+    'APP_SERVICES_CACHE' => '/tmp/services.php',
+    'APP_CONFIG_CACHE' => '/tmp/config.php',
+    'APP_ROUTES_CACHE' => '/tmp/routes.php',
+    'APP_EVENTS_CACHE' => '/tmp/events.php',
 ];
 
 foreach ($defaults as $key => $value) {
