@@ -8,13 +8,30 @@ use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $leaves = Leave::with('user', 'approver')
-            ->orderBy('start_date', 'desc')
-            ->paginate(15);
+        $request->validate([
+            'status' => 'nullable|in:pending,approved,rejected',
+            'type' => 'nullable|in:sick,annual,unpaid,other',
+            'user_id' => 'nullable|integer',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+        ]);
 
-        return view('admin.leaves.index', compact('leaves'));
+        $leaves = Leave::with('user', 'approver')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
+            ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->user_id))
+            // cuti yang beririsan dengan rentang tanggal
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('end_date', '>=', $request->from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('start_date', '<=', $request->to))
+            ->orderBy('start_date', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        $employees = \App\Models\User::orderBy('name')->get(['id', 'name', 'employee_id']);
+
+        return view('admin.leaves.index', compact('leaves', 'employees'));
     }
 
     public function show(Leave $leave)

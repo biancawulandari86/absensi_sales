@@ -8,13 +8,27 @@ use Illuminate\Http\Request;
 
 class OvertimeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $overtimes = Overtime::with('user', 'approver')
-            ->orderBy('date', 'desc')
-            ->paginate(15);
+        $request->validate([
+            'status' => 'nullable|in:pending,approved,rejected',
+            'user_id' => 'nullable|integer',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+        ]);
 
-        return view('admin.overtimes.index', compact('overtimes'));
+        $overtimes = Overtime::with('user', 'approver')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->user_id))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('date', '>=', $request->from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('date', '<=', $request->to))
+            ->orderBy('date', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        $employees = \App\Models\User::orderBy('name')->get(['id', 'name', 'employee_id']);
+
+        return view('admin.overtimes.index', compact('overtimes', 'employees'));
     }
 
     public function show(Overtime $overtime)

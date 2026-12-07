@@ -19,9 +19,10 @@
 
     <div class="mb-6 flex items-center justify-between">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Users</h2>
-        <a href="{{ route('admin.users.create') }}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+        <button type="button" x-on:click.prevent="$dispatch('open-modal', 'create-user')" class="btn-primary">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             Add New User
-        </a>
+        </button>
     </div>
 
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
@@ -63,16 +64,28 @@
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                             {{ $user->position }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                            <a href="{{ route('admin.users.show', $user) }}" class="text-blue-600 dark:text-blue-400 hover:underline">View</a>
-                            <a href="{{ route('admin.users.edit', $user) }}" class="text-yellow-600 dark:text-yellow-400 hover:underline">Edit</a>
-                            @if($user->id !== auth()->id())
-                                <form action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 dark:text-red-400 hover:underline" onclick="return confirm('Are you sure?')">Delete</button>
-                                </form>
-                            @endif
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('admin.users.show', $user) }}" class="act-btn act-view" title="View">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    View
+                                </a>
+                                <a href="{{ route('admin.users.edit', $user) }}" class="act-btn act-edit" title="Edit">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                    Edit
+                                </a>
+                                @if($user->id !== auth()->id())
+                                    <form id="del-user-{{ $user->id }}" action="{{ route('admin.users.destroy', $user) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="button" class="act-btn act-delete" title="Delete"
+                                                onclick="confirmDelete('del-user-{{ $user->id }}', 'Delete {{ e($user->name) }}?', 'User ini akan dihapus dan tidak bisa dikembalikan.')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+                                            Delete
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -89,4 +102,86 @@
     <div class="mt-6">
         {{ $users->links() }}
     </div>
+
+    {{-- Popup: Add New User (design.md bagian 3). Error validasi membuka popup lagi lewat old('_form'). --}}
+    <x-modal name="create-user" :show="old('_form') === 'create-user'" maxWidth="2xl">
+        <form action="{{ route('admin.users.store') }}" method="POST" class="p-6">
+            @csrf
+            <input type="hidden" name="_form" value="create-user">
+
+            <div class="flex items-start justify-between mb-5">
+                <div>
+                    <h3 class="text-xl font-semibold text-slate-900 dark:text-white">Add New User</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Isi data akun karyawan baru.</p>
+                </div>
+                <button type="button" x-on:click="$dispatch('close')" aria-label="Close" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center hover:text-primary transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Full Name *</label>
+                        <input type="text" name="name" value="{{ old('name') }}" required class="w-full glass-input">
+                        @error('name')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Email *</label>
+                        <input type="email" name="email" value="{{ old('email') }}" required class="w-full glass-input">
+                        @error('email')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Password *</label>
+                        <input type="password" name="password" required class="w-full glass-input">
+                        @error('password')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Phone</label>
+                        <input type="text" name="phone" value="{{ old('phone') }}" class="w-full glass-input">
+                        @error('phone')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Employee ID *</label>
+                        <input type="text" name="employee_id" value="{{ old('employee_id') }}" required class="w-full glass-input">
+                        @error('employee_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Position *</label>
+                        <input type="text" name="position" value="{{ old('position') }}" required class="w-full glass-input">
+                        @error('position')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Base Salary (Rp) *</label>
+                        <input type="number" name="base_salary" value="{{ old('base_salary') }}" required class="w-full glass-input">
+                        @error('base_salary')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Role *</label>
+                        <select name="role_id" required class="w-full glass-input">
+                            <option value="">Select Role</option>
+                            @foreach($roles as $role)
+                                <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ ucfirst($role->name) }}</option>
+                            @endforeach
+                        </select>
+                        @error('role_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Supervisor (Optional)</label>
+                        <select name="supervisor_id" class="w-full glass-input">
+                            <option value="">No Supervisor</option>
+                            @foreach($supervisors as $supervisor)
+                                <option value="{{ $supervisor->id }}" @selected(old('supervisor_id') == $supervisor->id)>{{ $supervisor->name }} ({{ $supervisor->employee_id }})</option>
+                            @endforeach
+                        </select>
+                        @error('supervisor_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" x-on:click="$dispatch('close')" class="btn-glass">Cancel</button>
+                <button type="submit" class="btn-primary">Create User</button>
+            </div>
+        </form>
+    </x-modal>
 </x-app-layout>

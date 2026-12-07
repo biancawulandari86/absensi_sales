@@ -8,17 +8,32 @@ use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $request->validate([
+            'status' => 'nullable|in:pending,approved,rejected',
+            'type' => 'nullable|in:sick,annual,unpaid,other',
+            'user_id' => 'nullable|integer',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+        ]);
+
         $user = auth()->user();
-        $subordinateIds = \App\Models\User::where('supervisor_id', $user->id)->pluck('id');
+        $employees = \App\Models\User::where('supervisor_id', $user->id)->orderBy('name')->get(['id', 'name', 'employee_id']);
+        $subordinateIds = $employees->pluck('id');
 
         $leaves = Leave::whereIn('user_id', $subordinateIds)
             ->with('user')
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
+            ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->user_id)) // tetap dibatasi bawahan
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('end_date', '>=', $request->from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('start_date', '<=', $request->to))
             ->orderBy('start_date', 'desc')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('atasan.leave.index', compact('leaves'));
+        return view('atasan.leaves.index', compact('leaves', 'employees'));
     }
 
     public function show(Leave $leave)
@@ -28,7 +43,7 @@ class LeaveController extends Controller
             abort(403);
         }
 
-        return view('atasan.leave.show', compact('leave'));
+        return view('atasan.leaves.show', compact('leave'));
     }
 
     public function approve(Request $request, Leave $leave)

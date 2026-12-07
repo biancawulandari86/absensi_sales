@@ -19,25 +19,7 @@
 
     <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Leave Requests</h2>
 
-    <!-- Filter Tabs -->
-    <div class="mb-6 flex gap-4">
-        <a href="{{ route('atasan.leaves.index') }}" 
-           class="px-4 py-2 rounded-lg {{ !request('status') ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">
-            All
-        </a>
-        <a href="{{ route('atasan.leaves.index', ['status' => 'pending']) }}" 
-           class="px-4 py-2 rounded-lg {{ request('status') === 'pending' ? 'bg-yellow-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">
-            Pending
-        </a>
-        <a href="{{ route('atasan.leaves.index', ['status' => 'approved']) }}" 
-           class="px-4 py-2 rounded-lg {{ request('status') === 'approved' ? 'bg-green-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">
-            Approved
-        </a>
-        <a href="{{ route('atasan.leaves.index', ['status' => 'rejected']) }}" 
-           class="px-4 py-2 rounded-lg {{ request('status') === 'rejected' ? 'bg-red-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300' }}">
-            Rejected
-        </a>
-    </div>
+    <x-request-filter :employees="$employees" :show-type="true" />
 
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <table class="w-full">

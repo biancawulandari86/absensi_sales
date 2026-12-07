@@ -13,7 +13,14 @@ class UserController extends Controller
     public function index()
     {
         $users = User::with('role')->paginate(15);
-        return view('admin.users.index', compact('users'));
+
+        // untuk popup Add New User
+        $roles = Role::all();
+        $supervisors = User::whereHas('role', function ($q) {
+            $q->where('name', 'atasan');
+        })->get();
+
+        return view('admin.users.index', compact('users', 'roles', 'supervisors'));
     }
 
     public function create()

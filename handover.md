@@ -533,3 +533,63 @@ Tes: `npm run build` lolos (CSS 67.8 kB, JS 94 kB). Smoke test jsdom OK: pilih t
 Batas: belum ada `min`/`max`/`step` (view saat ini tidak pakai). Teks picker Inggris (sama dengan UI). Halaman yang pakai filter GET (`date`, `period`, `month`) tetap kirim nilai sama.
 
 | 2026-12-07 | Hapus brand "Laravel", picker date/time/month glass, input angka tanpa spinner. Detail 8.8 | selesai di zip, build lolos, belum dites di browser |
+
+### 8.9 Fix: dropdown/kalender/jam ketimpa kartu dan posisi jauh (2026-12-07)
+
+Gejala (screenshot Settings + Attendance): popup jam tertutup kartu di bawahnya; popup kalender muncul jauh dari input; dropdown filter juga bisa ketimpa.
+Penyebab: kartu `glass-panel` punya `backdrop-filter` (dan `liquid-card` transform). Itu membuat stacking context baru + containing block untuk `position: fixed`/`absolute`. Akibatnya (1) `z-index` panel tidak pernah menang atas kartu sesudahnya, (2) `fixed` dihitung relatif ke kartu, bukan layar, jadi koordinat meleset.
+Fix: panel dropdown dan picker dipindah ke `<body>` saat dibuka (portal), `position: fixed`, `z-index: 1000`, posisi dihitung dari `getBoundingClientRect()` tombol, flip ke atas bila ruang bawah kurang, ikut reposisi saat scroll/resize. Klik di dalam panel tidak dianggap klik luar. Hanya satu popup terbuka sekali waktu.
+
+| File | Aksi |
+|---|---|
+| `resources/js/glass-picker.js` | panel di-portal ke body, klik luar cek `.gp, .gp-panel`, scroll listener abaikan scroll di dalam panel |
+| `resources/js/glass-select.js` | sama: portal, `place()`, hapus `closeAll` + class `gs-up` |
+| `resources/css/app.css` | `.gs-panel` `fixed`, `z-index: 1000`, `width: max-content`; `.gp-panel` z-index 1000; hapus `.gs-gs-up` |
+
+Aturan baru (masuk `design.md`): popup apa pun (dropdown, picker, tooltip besar) di dalam `glass-panel` WAJIB di-portal ke `<body>`. Jangan pakai `absolute`/`z-index` di dalam kartu.
+Tes: `npm run build` lolos, jsdom OK (panel parent = BODY, pilih nilai, klik luar tutup, satu terbuka). Belum dites di browser/HP.
+
+| 2026-12-07 | Fix popup ketimpa/posisi jauh: portal ke body untuk select + picker. Detail 8.9 | selesai di zip, belum dites di browser |
+
+### 8.10 Hapus label role di kiri atas (2026-12-07)
+Permintaan user: tulisan "Administrator" di kiri atas dihapus supaya bersih. `resources/views/layouts/app.blade.php`: blok role dihapus di header desktop dan drawer mobile. Kolom kiri header tetap ada (grid 3 kolom) supaya judul halaman tetap di tengah; di mobile isinya tombol hamburger. Role tidak tampil lagi di layout (dropdown avatar hanya nama + email); judul halaman seperti "Admin Dashboard" tetap menunjukkan konteks. Mau role muncul lagi: tambah `{{ auth()->user()->getRoleName() }}` di dropdown avatar. `design.md` bagian 3 diupdate.
+
+| 2026-12-07 | Hapus label role "Administrator" di header/drawer. Detail 8.10 | selesai di zip |
+
+### 8.11 Filter Leave Requests + Overtime Requests (2026-12-07)
+
+Permintaan user: halaman Leave Request dan Overtime Request diberi filter. Berlaku untuk admin DAN atasan (4 halaman).
+
+Filter (form GET, glass, komponen `<x-request-filter>`): Status (pending/approved/rejected), Employee, Type (khusus Leave: annual/sick/unpaid/other), From, To, tombol Filter + Reset (Reset muncul bila ada filter aktif). Pagination `withQueryString()` supaya filter tidak hilang di halaman 2.
+Semantik tanggal: Overtime = `date` antara From-To. Leave = cuti yang beririsan dengan rentang (`end_date >= from` dan `start_date <= to`).
+Atasan: dropdown Employee dan data tetap dibatasi bawahan (`supervisor_id`), filter `user_id` tidak bisa menembus batas itu.
+Validasi input filter (`in:` status/type, `date`); nilai invalid = redirect back + error.
+
+| File | Aksi |
+|---|---|
+| `resources/views/components/request-filter.blade.php` | **baru**: komponen filter (props `employees`, `showType`) |
+| `app/Http/Controllers/Admin/{Leave,Overtime}Controller.php` | `index(Request)`: validasi + filter + `$employees` |
+| `app/Http/Controllers/Atasan/{Leave,Overtime}Controller.php` | sama, dibatasi bawahan |
+| `resources/views/{admin,atasan}/{leaves,overtimes}/index.blade.php` | pasang `<x-request-filter>`; tab status lama (atasan, tidak berfungsi karena controller mengabaikan `status`) dibuang |
+
+Bug lama ditemukan dan diperbaiki: controller atasan me-render `atasan.leave.index/show` dan `atasan.overtime.index/show` (singular) padahal foldernya `atasan/leaves` dan `atasan/overtimes` (plural) -> View not found/500. Sekarang pakai nama plural.
+
+TEMUAN BELUM DIKERJAKAN: `resources/views/admin/leaves/show.blade.php` dan `admin/overtimes/show.blade.php` TIDAK ADA, padahal route `admin.leaves.show` / `admin.overtimes.show` dan link "View" di tabel memanggilnya -> klik View di admin = 500. Perlu dibuat (bisa salin dari `atasan/leaves/show` dan `atasan/overtimes/show`, ganti route ke `admin.*`). Juga: filter Attendance admin punya dropdown Employee kosong (`<!-- Add user options here -->`).
+Belum dites (sandbox tanpa PHP); `npm run build` lolos.
+
+| 2026-12-07 | Filter Leave/Overtime (admin + atasan), komponen `request-filter`, fix nama view atasan. Detail 8.11 | selesai di zip, belum dites |
+
+### 8.12 Users: Add New User jadi popup + tombol aksi berwarna (2026-12-07)
+
+Permintaan user (screenshot halaman Users): Add New User jadi pop up; kolom Actions dibuat seperti card/chip supaya View, Edit, Delete kelihatan bedanya.
+
+- **Add New User = popup** (`<x-modal name="create-user">`) di `admin/users/index.blade.php`. Form sama dengan halaman create (nama, email, password, phone, employee ID, position, base salary, role, supervisor), style glass, dropdown pakai glass select. Submit POST ke `admin.users.store` (controller `store` tidak diubah). Bila validasi gagal, Laravel redirect back ke index dengan `old()` + error, dan popup terbuka lagi lewat hidden `_form=create-user` + `:show="old('_form') === 'create-user'"`. Tutup: tombol X, Cancel, klik luar, Esc.
+- `UserController@index` sekarang juga kirim `$roles` dan `$supervisors` ke view. Route/halaman `admin.users.create` TETAP ada (fallback), tidak dihapus.
+- **Actions**: chip dengan ikon + warna beda. View = biru, Edit = kuning, Delete = merah (kelas `act-btn act-view|act-edit|act-delete` di `app.css`, terbaca di light dan dark). Delete tidak lagi pakai `confirm()` browser; pakai `confirmDelete()` (SweetAlert glass, sudah ada di layout) dengan form id `del-user-{id}`. Admin tidak bisa hapus akun sendiri (tetap).
+- `components/modal.blade.php`: focus trap Tab sekarang melewati elemen tersembunyi (`aria-hidden="true"` / `tabindex=-1`), supaya Tab tidak masuk ke `<select>` asli yang disembunyikan glass-select.
+- `design.md` poin 8: aturan chip aksi + form tambah data singkat = popup.
+
+Belum: Edit user masih halaman terpisah (`admin/users/edit`), bukan popup. Chip `act-btn` baru dipasang di halaman Users; halaman tabel lain (Leaves, Overtimes, Attendances, dll) belum.
+Belum dites (sandbox tanpa PHP); `npm run build` lolos.
+
+| 2026-12-07 | Users: Add New User popup, chip View/Edit/Delete berwarna, delete pakai SweetAlert, fix focus trap modal. Detail 8.12 | selesai di zip, belum dites |

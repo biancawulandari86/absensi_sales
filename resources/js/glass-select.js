@@ -4,6 +4,7 @@
  * <select> asli tetap ada (tersembunyi) sehingga submit form, required, old(), x-model, event change tetap jalan.
  * Lewati: <select multiple>, <select data-native>, select di dalam [data-native-selects], dan select milik SweetAlert (.swal2-container).
  */
+let current = null; // dropdown yang sedang terbuka
 const KEEP = /^(w-|mt-|mb-|ml-|mr-|mx-|my-|block$|inline|flex-1|grow|min-w|max-w|col-span|self-)/;
 
 function enhance(select) {
@@ -91,20 +92,35 @@ function enhance(select) {
 
     function open() {
         if (select.disabled) return;
-        closeAll(wrap);
+        if (current && current !== ctl) current.close();
+        // panel dipindah ke <body> (portal): lolos dari stacking context kartu (backdrop-filter/transform) dan overflow-hidden
+        document.body.appendChild(panel);
         panel.hidden = false;
         wrap.classList.add('is-open');
         btn.setAttribute('aria-expanded', 'true');
-        const r = btn.getBoundingClientRect();
-        wrap.classList.toggle('gs-up', window.innerHeight - r.bottom < 260 && r.top > 260);
+        place();
+        current = ctl;
         setActive(Math.max(0, items.findIndex((b) => b.classList.contains('is-selected'))));
+    }
+
+    function place() {
+        const r = btn.getBoundingClientRect();
+        panel.style.minWidth = r.width + 'px';
+        const ph = panel.offsetHeight;
+        const pw = panel.offsetWidth;
+        const up = window.innerHeight - r.bottom < ph + 12 && r.top > ph + 12;
+        panel.style.top = (up ? Math.max(8, r.top - ph - 6) : r.bottom + 6) + 'px';
+        panel.style.left = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8) + 'px';
     }
 
     function close() {
         panel.hidden = true;
         wrap.classList.remove('is-open');
         btn.setAttribute('aria-expanded', 'false');
+        if (current === ctl) current = null;
     }
+
+    const ctl = { close, place, panel };
 
     function choose(value) {
         select.value = value;
@@ -138,23 +154,17 @@ function enhance(select) {
         }
     });
 
+    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });
     select.addEventListener('change', sync);
     select.form && select.form.addEventListener('reset', () => setTimeout(sync, 0));
     new MutationObserver(build).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
     build();
 }
 
-function closeAll(except) {
-    document.querySelectorAll('.gs.is-open').forEach((w) => {
-        if (w === except) return;
-        w.querySelector('.gs-panel').hidden = true;
-        w.classList.remove('is-open');
-        w.querySelector('.gs-btn').setAttribute('aria-expanded', 'false');
-    });
-}
-
 export function initGlassSelects(root = document) {
     root.querySelectorAll('select').forEach(enhance);
 }
 
-document.addEventListener('click', (e) => { if (!e.target.closest('.gs')) closeAll(null); });
+document.addEventListener('click', (e) => { if (current && !e.target.closest('.gs, .gs-panel')) current.close(); });
+window.addEventListener('resize', () => current && current.place());
+window.addEventListener('scroll', (e) => { if (current && !(e.target.closest && e.target.closest('.gs-panel'))) current.place(); }, true);

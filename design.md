@@ -46,6 +46,10 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 5. Halaman lama (Breeze: `bg-white dark:bg-gray-800 rounded-lg shadow`) masih jalan lewat **COMPAT LAYER** di bawah `app.css`. Halaman baru JANGAN bergantung layer itu; konversi halaman lama ke class `glass-*` bertahap, lalu hapus aturan compat yang tidak terpakai.
 6. Jangan tambah font, warna aksen, atau radius baru tanpa ubah file ini.
 
+7. Filter daftar request (Leave/Overtime): pakai `<x-request-filter :employees="$employees" [:show-type="true"] />`, controller baca `status`, `user_id`, `type`, `from`, `to`. Jangan bikin tab/link filter sendiri.
+
+8. Aksi di tabel: pakai chip `act-btn` + `act-view` (biru), `act-edit` (kuning), `act-delete` (merah) dengan ikon. Hapus selalu lewat `confirmDelete(formId, title, text)` (SweetAlert glass), bukan `confirm()`. Form tambah data singkat (mis. Add New User) = popup `<x-modal>` di halaman index, bukan halaman terpisah; error validasi membuka popup lagi lewat hidden `_form` + `old('_form')`.
+
 ## 3. Dropdown, select, date/time picker
 
 | Elemen | Aturan |
@@ -56,8 +60,10 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Dropdown custom lain (menu user, dll) | `glass-panel rounded-2xl`, item `hover:bg-primary/10`, tutup lewat klik luar (`@click.away`) |
 | Date/time/month input | Otomatis jadi picker glass oleh `resources/js/glass-picker.js` (kalender Senin-Minggu, pilih bulan, kolom jam:menit). Input asli tetap ada tersembunyi (nilai `YYYY-MM-DD`, `HH:MM`, `YYYY-MM`, sama dengan native) jadi `name`, `required`, `old()`, `x-model`, event jalan normal. Panel `position: fixed` (tidak terpotong `overflow-hidden`). Pengecualian: atribut `data-native` atau di dalam `[data-native-selects]`. Tulis `<input type="date">` biasa, jangan bikin picker sendiri. Belum ada dukungan `min`/`max`/`step` |
 | Input angka | Tanpa panah naik/turun (CSS global), scroll mouse tidak mengubah nilai |
-| Brand/nama app | Tidak ditampilkan di header/drawer; hanya role user. Judul tab dari `APP_NAME` (default `Absensi`) |
+| Brand/nama app/role | Tidak ditampilkan di header/drawer (kiri atas kosong, hanya tombol hamburger di mobile). Role tidak ditampilkan di layout (dropdown avatar hanya nama + email). Judul tab dari `APP_NAME` (default `Absensi`) |
 | Menambah select baru | Tulis `<select>` biasa dengan class lebar (`w-full`, `mt-1`, dst; class layout disalin ke pembungkus). Jangan bikin dropdown buatan sendiri |
+
+- Popup apa pun di dalam `glass-panel` (dropdown, picker, menu besar) WAJIB di-portal ke `<body>` dan `position: fixed`. Kartu glass membuat stacking context + containing block (backdrop-filter/transform), jadi `absolute`/`z-index` di dalamnya ketimpa kartu lain dan posisi `fixed` meleset.
 
 ## 4. Larangan
 

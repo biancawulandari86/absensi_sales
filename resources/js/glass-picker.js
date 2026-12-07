@@ -174,6 +174,8 @@ function enhance(input) {
         if (type !== 'time' && v) { const [y, m] = v.split('-').map(Number); view = { y, m: m - 1 }; }
         else if (type !== 'time') view = { y: now.getFullYear(), m: now.getMonth() };
         render();
+        // portal ke <body>: lolos dari stacking context kartu (backdrop-filter/transform), fixed jadi relatif ke viewport
+        document.body.appendChild(panel);
         panel.hidden = false;
         wrap.classList.add('is-open');
         btn.setAttribute('aria-expanded', 'true');
@@ -202,6 +204,6 @@ export function initGlassPickers(root = document) {
     root.querySelectorAll('input[type="date"], input[type="time"], input[type="month"]').forEach(enhance);
 }
 
-document.addEventListener('click', (e) => { if (openCtl && !e.target.closest('.gp')) openCtl.close(); });
+document.addEventListener('click', (e) => { if (openCtl && !e.target.closest('.gp, .gp-panel')) openCtl.close(); });
 window.addEventListener('resize', () => openCtl && openCtl.place());
-window.addEventListener('scroll', () => openCtl && openCtl.place(), true);
+window.addEventListener('scroll', (e) => { if (openCtl && !(e.target.closest && e.target.closest('.gp-panel'))) openCtl.place(); }, true);

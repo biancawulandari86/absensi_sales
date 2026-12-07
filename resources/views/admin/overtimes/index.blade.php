@@ -19,6 +19,8 @@
 
     <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Overtime Requests</h2>
 
+    <x-request-filter :employees="$employees" />
+
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-700">
