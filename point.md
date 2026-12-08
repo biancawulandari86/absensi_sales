@@ -171,3 +171,8 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 2. Sales: kartu status hari ini + tombol aksi berikutnya (Check-in / Mulai kunjungan / Check-out kunjungan / Check-out kerja); kartu Hadir bulan ini, Kunjungan (hari ini + bulan), Sisa cuti per jenis, Pengajuan menunggu; riwayat 7 hari (masuk, pulang, jumlah kunjungan). Dihapus: kartu/badge telat + on time. Semua glass.
 3. Logika status sales dipusatkan di `DashboardInsights::todayStatus()` (dipakai admin + atasan) + komponen `x-team-status`.
 4. Tanpa SQL baru. BELUM dites jalan.
+
+## SIDEBAR GAJI DIHAPUS (2026-12-09, ulang di repo terbaru)
+1. Menu Gaji (tooltip "Pengaturan Gaji") dihapus dari `resources/views/layouts/sidebar/admin.blade.php`. Pengaturan Gaji hanya lewat Settings -> tab Gaji (`/admin/salaries`, `x-settings-tabs`).
+2. Ikon Settings aktif juga di `admin.salaries.*` (selain `admin.settings.*`, `admin.leave-types.*`).
+3. Tanpa SQL baru. Setelah deploy: `php artisan view:clear`. BELUM dites jalan.
