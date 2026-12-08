@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-07 (pivot absensi SALES + atasan customer tim)
+Terakhir diupdate: 2026-12-07 (redesign login pakai zip stitch)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -64,3 +64,8 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 ## Keputusan tetap
 - Font Outfit. Dark default, toggle `localStorage.darkMode`. Aksen `#4a90e2`. Tailwind `darkMode: 'class'`.
 - Sidebar notch (desktop), drawer (mobile). PDF dan `welcome.blade.php` tidak diubah.
+
+## Login redesign (2026-12-07)
+- Login diganti sesuai zip `stitch_website_ui_kit_design__1_`: halaman mandiri, dark terkunci, kartu glass, tombol pill putih, tombol mata password.
+- File: `resources/views/auth/login.blade.php` (tulis ulang), `resources/css/app.css` (blok `Halaman Login`), `design.md` Bagian 6, `handover.md` Bagian 12.
+- Halaman auth lain tidak diubah (masih `guest-layout`). Tinggal tes jalan di Laravel; ubah juga bila mau seragam.

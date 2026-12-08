@@ -720,3 +720,13 @@ Permintaan: ubah layout dashboard (kalender 1 bulan), kunjungan terbanyak per sa
 
 ## Fix upload foto Supabase (2026-12-07)
 - `SupabaseStorageAdapter::http()` selalu kirim `apikey` + `Authorization: Bearer <service key>` (sebelumnya Bearer hanya bila key awalan `eyJ`, key `sb_secret_` gagal 400 InvalidRequest).
+
+## 12. Redesign halaman login (2026-12-07)
+Permintaan: ubah login pakai zip desain `stitch_website_ui_kit_design__1_` (`code.html` + `screen.png`).
+- `resources/views/auth/login.blade.php`: tulis ulang, halaman mandiri (tanpa `<x-guest-layout>`), dark terkunci, font Outfit, tombol mata tampil/sembunyi password (Alpine). Field tetap `email`/`password`/`remember`, route `login` dan `password.request` tidak berubah.
+- `resources/css/app.css`: tambah blok `Halaman Login` (`.login-app`, `.login-card`, `.login-card-glow`, `.login-heading`, `.login-label`, `.login-input`, `.login-btn`).
+- `design.md`: tambah Bagian 6 (aturan login).
+- Halaman auth lain (register, forgot/reset/confirm password) tidak diubah, masih `guest-layout`.
+- Dites: `npm run build` lolos, render statis cocok dengan `screen.png`. Belum dites jalan di Laravel (sandbox tanpa PHP): cek submit login, pesan error validasi, "Remember me", link forgot password, mobile.
+
+| 2026-12-07 | Login pakai desain zip stitch. Detail Bagian 12 | selesai di zip, belum dites jalan |

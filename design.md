@@ -85,6 +85,22 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Cap foto | Server mencap jam server + koordinat + nama (`PhotoStampService`); browser hanya cadangan bila GD tidak ada |
 | Badge | `badge` + warna status (`bg-{warna}-400/20 text-{warna}-700 dark:text-{warna}-300 border-{warna}-400/30`): sky = berjalan, emerald = selesai, amber = off-location/telat |
 
+## 6. Halaman Login (2026-12-07)
+
+Sumber: zip `stitch_website_ui_kit_design__1_` (`code.html`, `screen.png`). Login = halaman mandiri `resources/views/auth/login.blade.php` (tidak pakai `<x-guest-layout>`); halaman auth lain (register, forgot, reset, confirm) tetap pakai guest-layout glass biasa.
+
+| Hal | Aturan |
+|---|---|
+| Tema | Selalu dark, tidak ikut toggle `darkMode`. `<html class="dark">` dikunci, `<body class="login-app">` |
+| Font | Outfit (bukan Inter dari zip, sesuai bagian 0) |
+| Canvas | 2 radial gradient biru-indigo kiri/kanan atas + linear ke `#02020a` (CSS `body.login-app`) |
+| Kartu | `.login-card` (glass, blur 28px, rim putih) + `.login-card-glow` (cahaya atas), `rounded-3xl`, lebar maks 440px |
+| Judul | `.login-heading` (gradient putih-abu) |
+| Label / input | `.login-label` (kecil, uppercase, sesuai zip: pengecualian larangan CAPS bagian 4), `.login-input` |
+| Tombol | `.login-btn` pill putih, teks gelap |
+| Password | Tombol mata (Alpine `show`) ganti `type` password/text |
+| Field Laravel | Tetap `email`, `password`, `remember`; error lewat `<x-input-error>`, status lewat `<x-auth-session-status>` |
+
 ---
 
 # Lampiran A — Spesifikasi asli dari zip (`DESIGN.md`)
