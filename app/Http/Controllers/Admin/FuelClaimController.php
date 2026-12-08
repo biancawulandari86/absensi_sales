@@ -204,6 +204,109 @@ class FuelClaimController extends Controller
         return [$from, $to, $tooLong, $rows];
     }
 
+    /** Rekap total klaim BBM per sales/atasan per minggu atau per bulan. */
+    public function recap(Request $request)
+    {
+        $d = $this->buildRecap($request);
+        $users = User::whereIn('id', FuelClaim::select('user_id'))->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.bbm.recap', $d + ['users' => $users]);
+    }
+
+    /** Unduh rekap (Excel / PDF), filter sama dengan halaman rekap. */
+    public function recapExport(Request $request)
+    {
+        $request->validate(['format' => 'nullable|in:xlsx,pdf']);
+        $d = $this->buildRecap($request);
+
+        if ($d['tooLong']) {
+            return back()->withErrors(['to' => 'Rentang maksimal 366 hari. Persempit periode.']);
+        }
+        if (empty($d['rows'])) {
+            return back()->withErrors(['to' => 'Tidak ada klaim di periode ini.']);
+        }
+
+        $name = 'rekap-bbm-' . $d['period'] . '-' . $d['from'] . '-to-' . $d['to'];
+
+        if ($request->input('format') === 'pdf') {
+            return Pdf::loadView('reports.fuel-recap-pdf', $d)->setPaper('a4', 'portrait')->download($name . '.pdf');
+        }
+
+        $data = array_map(fn ($r) => [
+            $r['label'], $r['user'], $r['role'], $r['claims'], $r['liters'], $r['total'], $r['pending_claims'], $r['pending_total'],
+        ], $d['rows']);
+
+        return Excel::download(new ReportExport(
+            ['Periode', 'Nama', 'Peran', 'Klaim disetujui', 'Liter', 'Total disetujui (Rp)', 'Klaim menunggu', 'Total menunggu (Rp)'],
+            $data
+        ), $name . '.xlsx');
+    }
+
+    /** Kelompokkan klaim per periode (minggu Senin-Minggu / bulan kalender) per pemakai. Ditolak tidak dihitung. */
+    protected function buildRecap(Request $request): array
+    {
+        $request->validate([
+            'period' => 'nullable|in:week,month',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date|after_or_equal:from',
+            'user_id' => 'nullable|integer',
+        ]);
+
+        $period = $request->input('period', 'month');
+        $from = $request->filled('from') ? Carbon::parse($request->from) : Carbon::today()->startOfMonth();
+        $to = $request->filled('to') ? Carbon::parse($request->to) : Carbon::today();
+        $tooLong = $from->diffInDays($to) + 1 > 366;
+
+        $groups = [];
+        if (! $tooLong) {
+            $claims = FuelClaim::with('user.role')
+                ->whereIn('status', ['approved', 'pending'])
+                ->whereDate('claim_date', '>=', $from->toDateString())
+                ->whereDate('claim_date', '<=', $to->toDateString())
+                ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->user_id))
+                ->get();
+
+            foreach ($claims as $c) {
+                $date = Carbon::parse($c->claim_date);
+                $start = $period === 'week' ? $date->copy()->startOfWeek() : $date->copy()->startOfMonth();
+                $key = $start->toDateString() . '|' . $c->user_id;
+                $groups[$key] ??= [
+                    'start' => $start->toDateString(),
+                    'label' => $period === 'week'
+                        ? $start->translatedFormat('d M') . ' - ' . $start->copy()->endOfWeek()->translatedFormat('d M Y')
+                        : $start->translatedFormat('F Y'),
+                    'user' => $c->user?->name ?? '-',
+                    'role' => $c->user?->role?->name === 'atasan' ? 'Atasan' : 'Sales',
+                    'claims' => 0, 'liters' => 0.0, 'total' => 0.0, 'pending_claims' => 0, 'pending_total' => 0.0,
+                ];
+                if ($c->status === 'approved') {
+                    $groups[$key]['claims']++;
+                    $groups[$key]['liters'] += (float) $c->liters;
+                    $groups[$key]['total'] += (float) $c->total_amount;
+                } else {
+                    $groups[$key]['pending_claims']++;
+                    $groups[$key]['pending_total'] += (float) $c->total_amount;
+                }
+            }
+        }
+
+        $rows = array_values($groups);
+        usort($rows, fn ($a, $b) => [$b['start'], $a['user']] <=> [$a['start'], $b['user']]);
+
+        $totals = [
+            'claims' => array_sum(array_column($rows, 'claims')),
+            'liters' => array_sum(array_column($rows, 'liters')),
+            'total' => array_sum(array_column($rows, 'total')),
+            'pending_claims' => array_sum(array_column($rows, 'pending_claims')),
+            'pending_total' => array_sum(array_column($rows, 'pending_total')),
+        ];
+
+        return [
+            'period' => $period, 'from' => $from->toDateString(), 'to' => $to->toDateString(),
+            'tooLong' => $tooLong, 'rows' => $rows, 'totals' => $totals,
+        ];
+    }
+
     public function tolerance(Request $request)
     {
         $data = $request->validate(['fuel_tolerance_pct' => 'required|numeric|min:0|max:100']);

@@ -87,11 +87,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/bbm', [App\Http\Controllers\Admin\FuelClaimController::class, 'index'])->name('bbm.index');
     Route::get('/bbm/audit', [App\Http\Controllers\Admin\FuelClaimController::class, 'audit'])->name('bbm.audit');
     Route::get('/bbm/audit/export', [App\Http\Controllers\Admin\FuelClaimController::class, 'auditExport'])->name('bbm.audit.export');
+    Route::get('/bbm/recap', [App\Http\Controllers\Admin\FuelClaimController::class, 'recap'])->name('bbm.recap');
+    Route::get('/bbm/recap/export', [App\Http\Controllers\Admin\FuelClaimController::class, 'recapExport'])->name('bbm.recap.export');
     Route::post('/bbm/tolerance', [App\Http\Controllers\Admin\FuelClaimController::class, 'tolerance'])->name('bbm.tolerance');
     Route::get('/bbm/{claim}', [App\Http\Controllers\Admin\FuelClaimController::class, 'show'])->name('bbm.show');
     Route::post('/bbm/{claim}/approve', [App\Http\Controllers\Admin\FuelClaimController::class, 'approve'])->name('bbm.approve');
     Route::post('/bbm/{claim}/reject', [App\Http\Controllers\Admin\FuelClaimController::class, 'reject'])->name('bbm.reject');
-    Route::resource('vehicles', App\Http\Controllers\Admin\VehicleController::class)->only(['index', 'store', 'update', 'destroy']);
+    // Master kendaraan: submenu Pengaturan (URL /admin/settings/kendaraan, nama rute tetap admin.vehicles.*)
+    Route::resource('settings/kendaraan', App\Http\Controllers\Admin\VehicleController::class)->names('vehicles')->parameters(['kendaraan' => 'vehicle'])->only(['index', 'store', 'update', 'destroy']);
 
     // Audit logs
     Route::get('/audit-logs', [App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');

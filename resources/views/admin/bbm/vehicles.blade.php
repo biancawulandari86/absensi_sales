@@ -1,6 +1,6 @@
 <x-app-layout>
-    <x-slot name="header">Klaim BBM</x-slot>
-    <x-bbm-tabs />
+    <x-slot name="header">Pengaturan</x-slot>
+    <x-settings-tabs />
     @if($errors->any())
         <x-input-error :messages="$errors->all()" class="mb-4" />
     @endif

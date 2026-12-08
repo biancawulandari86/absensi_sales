@@ -335,3 +335,22 @@ Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BB
 4. Tanpa SQL, tanpa npm build. WAJIB `php artisan view:clear` (+ `route:clear` bila route di-cache). BELUM dites jalan.
 5. Tes: audit periode berisi klaim disetujui -> unduh Excel (kolom benar, angka bukan teks) dan PDF (landscape, flag berwarna). Periode kosong / > 92 hari -> tombol hilang; URL manual -> pesan error. Filter pemakai ikut terbawa.
 6. design.md sudah dicatat (halaman BBM, kartu KPI BBM, panel atasan). Masih belum: tes jalan semua kode BBM, atasan ACC klaim bawahan, lampiran nota bucket privat.
+
+## SUSULAN 4: KENDARAAN PINDAH KE PENGATURAN (2026-12-10)
+1. Master kendaraan jadi submenu Pengaturan (tab: Umum | Jenis Cuti | Kendaraan | Gaji). URL baru `/admin/settings/kendaraan`; nama rute TETAP `admin.vehicles.*` (controller, view, redirect tidak berubah).
+2. Tab Kendaraan dihapus dari submenu Klaim BBM (sisa: Klaim | Audit km vs liter). Sidebar: `admin.vehicles.*` aktif di menu Pengaturan, bukan Klaim BBM.
+3. File: `routes/web.php`, `components/{bbm-tabs,settings-tabs}`, `layouts/sidebar/admin`, `admin/bbm/vehicles.blade.php` (header + tab pakai Pengaturan). Tanpa SQL. WAJIB `php artisan route:clear` + `view:clear`. BELUM dites jalan.
+4. Tes: Pengaturan -> tab Kendaraan (tambah, edit, nonaktif, hapus yang tanpa klaim); sidebar Pengaturan menyala; Klaim BBM hanya 2 tab; bookmark lama `/admin/vehicles` = 404 (URL berubah).
+5. Pertanyaan terbuka: klaim BBM hanya atasan, atau sales tetap boleh? (saat ini sales + atasan).
+
+## SUSULAN 5: REKAP KLAIM BBM MINGGUAN/BULANAN PER ORANG (2026-12-10)
+1. Tab baru "Rekap" di Klaim BBM (Klaim | Rekap | Audit km vs liter): total klaim per sales/atasan per minggu atau per bulan. Route `admin.bbm.recap` (`/admin/bbm/recap`) + `admin.bbm.recap.export` (`?format=xlsx|pdf`).
+2. Filter: Periode (Bulanan default / Mingguan), Dari, Sampai (default bulan berjalan), Pemakai. Maks 366 hari. Satu baris per orang per periode. Minggu = Senin-Minggu, bulan = kalender, dikelompokkan menurut `claim_date` (tanggal nota).
+3. Kolom: Periode, Nama, Peran (Sales/Atasan), Klaim, Liter, Total (hanya disetujui), Menunggu (jumlah + Rp, dihitung terpisah, tidak masuk total). Ditolak tidak dihitung. Kartu ringkasan: total disetujui, total liter, total menunggu. Excel + PDF (portrait, baris total).
+4. File: `Admin/FuelClaimController` (`recap`, `recapExport`, `buildRecap`), `admin/bbm/recap.blade.php`, `reports/fuel-recap-pdf.blade.php`, `components/bbm-tabs`, `routes/web.php`. Tanpa SQL. WAJIB `php artisan route:clear` + `view:clear`. BELUM dites jalan.
+5. Tes: bulanan 1 sales 2 bulan -> 2 baris; mingguan batas Senin; klaim pending muncul di kolom Menunggu bukan Total; ditolak tidak muncul; filter pemakai atasan; unduh Excel/PDF; rentang > 366 hari -> pesan error.
+6. Keputusan default (belum dikonfirmasi user): kalender, satu baris per orang per periode. Pertanyaan terbuka: klaim BBM hanya atasan atau sales tetap boleh?
+
+## KEPUTUSAN (2026-12-10)
+1. Klaim BBM: SEMENTARA sales dan atasan sama-sama boleh klaim (tidak ada perubahan kode). Pertanyaan "hanya atasan?" ditutup untuk saat ini; bisa dibuka lagi nanti.
+2. Bila nanti diubah jadi atasan saja: hapus menu + rute `karyawan.bbm.*` di sisi sales, pemakai kendaraan di admin hanya atasan, dropdown audit/rekap hanya atasan. Klaim lama sales tetap aman.
