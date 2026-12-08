@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Attendance Report</title>
+    <title>Laporan Absensi</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -56,23 +56,23 @@
 <body>
     <div class="header">
         <h1>{{ config('app.name') }}</h1>
-        <p>Attendance Report</p>
+        <p>Laporan Absensi</p>
     </div>
 
     <div class="meta">
-        <strong>Period:</strong> {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}<br>
-        <strong>Generated:</strong> {{ now()->format('d M Y H:i') }}
+        <strong>Periode:</strong> {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}<br>
+        <strong>Dibuat:</strong> {{ now()->translatedFormat('d M Y H:i') }}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Date</th>
-                <th>Employee</th>
-                <th>Check In</th>
-                <th>Check Out</th>
+                <th>Tanggal</th>
+                <th>Karyawan</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
                 <th>Status</th>
-                <th>Late</th>
+                <th>Terlambat</th>
             </tr>
         </thead>
         <tbody>
@@ -101,7 +101,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center;">No attendance records found for this period.</td>
+                    <td colspan="6" style="text-align: center;">Tidak ada data absensi pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

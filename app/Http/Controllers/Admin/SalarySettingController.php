@@ -34,7 +34,7 @@ class SalarySettingController extends Controller
             'fields' => self::FIELDS,
             'startDay' => (int) Setting::get('payroll_start_day', 26),
             'endDay' => (int) Setting::get('payroll_end_day', 25),
-            'range' => $start->format('d M Y') . ' - ' . $end->format('d M Y'),
+            'range' => $start->translatedFormat('d M Y') . ' - ' . $end->translatedFormat('d M Y'),
         ]);
     }
 

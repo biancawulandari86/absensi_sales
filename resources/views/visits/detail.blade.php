@@ -20,7 +20,7 @@
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $visit->user->name }} &middot; {{ $visit->visit_date->format('d M Y') }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $visit->user->name }} &middot; {{ $visit->visit_date->translatedFormat('d M Y') }}</p>
                     <h2 class="text-xl font-semibold text-slate-800 dark:text-white">{{ $cust?->label ?? 'Customer' }}</h2>
                     <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $visit->purpose_label }}</p>
                 </div>
@@ -30,8 +30,11 @@
                     @else
                         <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">Selesai</span>
                     @endif
+                    @if($visit->close_label)
+                        <span class="badge bg-rose-400/20 text-rose-700 dark:text-rose-300 border-rose-400/30">{{ $visit->close_label }}</span>
+                    @endif
                     @if($visit->is_off_location)
-                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Off-location</span>
+                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Di luar lokasi</span>
                     @endif
                 </div>
             </div>
@@ -42,6 +45,14 @@
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Durasi</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $visit->duration_minutes !== null ? $visit->duration_minutes . ' menit' : '-' }}</dd></div>
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Jarak ke titik customer</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $visit->check_in_distance !== null ? \App\Support\Geo::format($visit->check_in_distance) : '-' }}</dd></div>
             </dl>
+
+            @if($visit->close_label)
+                <div class="mt-6 rounded-2xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-800 dark:text-rose-200">
+                    <p class="font-medium">{{ $visit->close_label }}</p>
+                    <p class="mt-1">{{ $visit->close_reason }}</p>
+                    <p class="mt-1 text-xs opacity-80">Tanpa foto dan cek radius. Durasi tidak dihitung.</p>
+                </div>
+            @endif
 
             @if($visit->notes)
                 <div class="mt-6">

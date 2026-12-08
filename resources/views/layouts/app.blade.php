@@ -67,7 +67,7 @@
         <div class="flex-1 flex flex-col min-w-0 md:pl-[128px]">
             <header class="relative z-30 h-16 px-4 md:px-8 grid grid-cols-3 items-center">
                 <div class="flex items-center gap-3">
-                    <button type="button" @click="sideOpen = true" aria-label="Open menu"
+                    <button type="button" @click="sideOpen = true" aria-label="Buka menu"
                             class="md:hidden glass-panel liquid-card w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
                     </button>
@@ -78,12 +78,12 @@
                 <div class="flex items-center justify-end">
                     <div x-data="{ open: false }" class="relative">
                         <div class="glass-panel liquid-card rounded-full p-1 flex items-center gap-2">
-                            <button type="button" @click="darkMode = !darkMode" aria-label="Toggle theme"
+                            <button type="button" @click="darkMode = !darkMode" aria-label="Ganti tema"
                                     class="glass-panel w-9 h-9 rounded-full flex items-center justify-center hover:text-primary transition">
                                 <svg x-show="darkMode" class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
                                 <svg x-show="!darkMode" x-cloak class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                             </button>
-                            <button type="button" @click="open = !open" aria-label="User menu" aria-haspopup="true" :aria-expanded="open"
+                            <button type="button" @click="open = !open" aria-label="Menu user" aria-haspopup="true" :aria-expanded="open"
                                     class="w-9 h-9 rounded-full liquid-avatar text-white flex items-center justify-center text-sm font-medium">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </button>
@@ -95,10 +95,10 @@
                                 <p class="text-sm font-medium truncate">{{ auth()->user()->name }}</p>
                                 <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{ auth()->user()->email }}</p>
                             </div>
-                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm hover:bg-primary/10">Profile</a>
+                            <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-sm hover:bg-primary/10">Profil</a>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-primary/10">Logout</button>
+                                <button type="submit" class="w-full text-left px-4 py-2 text-sm hover:bg-primary/10">Keluar</button>
                             </form>
                         </div>
                     </div>
@@ -113,11 +113,11 @@
 
     <!-- SweetAlert Flash Messages -->
     <script>
-        // Auto-show SweetAlert for flash messages
+        // Tampilkan SweetAlert untuk pesan flash
         @if (session('success'))
             Swal.fire({
                 icon: 'success',
-                title: 'Success!',
+                title: 'Berhasil!',
                 text: '{{ session('success') }}',
                 showConfirmButton: false,
                 timer: 3000,
@@ -131,7 +131,7 @@
         @if (session('error'))
             Swal.fire({
                 icon: 'error',
-                title: 'Error!',
+                title: 'Gagal!',
                 text: '{{ session('error') }}',
                 showConfirmButton: true,
                 confirmButtonColor: '#EF4444',
@@ -142,7 +142,7 @@
         @if (session('warning'))
             Swal.fire({
                 icon: 'warning',
-                title: 'Warning!',
+                title: 'Peringatan!',
                 text: '{{ session('warning') }}',
                 showConfirmButton: true,
                 confirmButtonColor: '#F59E0B',
@@ -153,7 +153,7 @@
         @if (session('info'))
             Swal.fire({
                 icon: 'info',
-                title: 'Information',
+                title: 'Informasi',
                 text: '{{ session('info') }}',
                 showConfirmButton: false,
                 timer: 3000,
@@ -164,8 +164,8 @@
             });
         @endif
 
-        // Global function for delete confirmation
-        function confirmDelete(formId, title = 'Are you sure?', text = 'This action cannot be undone!') {
+        // Fungsi global konfirmasi hapus
+        function confirmDelete(formId, title = 'Yakin?', text = 'Tindakan ini tidak bisa dibatalkan!') {
             Swal.fire({
                 title: title,
                 text: text,
@@ -173,8 +173,8 @@
                 showCancelButton: true,
                 confirmButtonColor: '#EF4444',
                 cancelButtonColor: '#64748b',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal',
                 customClass: { popup: 'glass-swal' }
             }).then((result) => {
                 if (result.isConfirmed) {

@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Sales: customers + visits (lokasi kantor dihapus)
     Route::resource('customers', App\Http\Controllers\Admin\CustomerController::class);
     Route::get('/visits', [App\Http\Controllers\Admin\VisitController::class, 'index'])->name('visits.index');
+    Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Admin\VisitController::class, 'show'])->name('visits.show');
 
     // Attendance management
@@ -75,8 +76,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     
     // Reports
     Route::get('/reports', [App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-    Route::post('/reports/attendance', [App\Http\Controllers\Admin\ReportController::class, 'attendance'])->name('reports.attendance');
-    Route::post('/reports/leave', [App\Http\Controllers\Admin\ReportController::class, 'leave'])->name('reports.leave');
+    Route::match(['get', 'post'], '/reports/attendance', [App\Http\Controllers\Admin\ReportController::class, 'attendance'])->name('reports.attendance');
+    Route::match(['get', 'post'], '/reports/leave', [App\Http\Controllers\Admin\ReportController::class, 'leave'])->name('reports.leave');
     
     // Settings
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
@@ -96,6 +97,7 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     
     // Kunjungan tim
     Route::get('/visits', [App\Http\Controllers\Atasan\VisitController::class, 'index'])->name('visits.index');
+    Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Atasan\VisitController::class, 'show'])->name('visits.show');
 
     // Customer milik bawahan (read-only)
@@ -119,7 +121,8 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
 
     // Reports
     Route::get('/reports', [App\Http\Controllers\Atasan\ReportController::class, 'index'])->name('reports.index');
-    Route::post('/reports/team-attendance', [App\Http\Controllers\Atasan\ReportController::class, 'teamAttendance'])->name('reports.team-attendance');
+    Route::match(['get', 'post'], '/reports/attendance', [App\Http\Controllers\Atasan\ReportController::class, 'attendance'])->name('reports.attendance');
+    Route::match(['get', 'post'], '/reports/leave', [App\Http\Controllers\Atasan\ReportController::class, 'leave'])->name('reports.leave');
 });
 
 // Karyawan routes
@@ -139,9 +142,12 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::get('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'index'])->name('visits.index');
     Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
     Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');
+    Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Karyawan\VisitController::class, 'show'])->name('visits.show');
     Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
     Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
+    Route::get('/visits/{visit}/close', [App\Http\Controllers\Karyawan\VisitController::class, 'closeForm'])->name('visits.close');
+    Route::post('/visits/{visit}/close', [App\Http\Controllers\Karyawan\VisitController::class, 'close'])->name('visits.close.submit');
 
     // Izin / tidak masuk (tabel `leaves`, URL /izin)
     Route::resource('izin', App\Http\Controllers\Karyawan\LeaveController::class)->names('leaves')->parameters(['izin' => 'leave']);

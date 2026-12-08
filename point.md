@@ -176,3 +176,12 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 1. Menu Gaji (tooltip "Pengaturan Gaji") dihapus dari `resources/views/layouts/sidebar/admin.blade.php`. Pengaturan Gaji hanya lewat Settings -> tab Gaji (`/admin/salaries`, `x-settings-tabs`).
 2. Ikon Settings aktif juga di `admin.salaries.*` (selain `admin.settings.*`, `admin.leave-types.*`).
 3. Tanpa SQL baru. Setelah deploy: `php artisan view:clear`. BELUM dites jalan.
+
+## REPORTS JADI TABEL (2026-12-09)
+1. Admin Reports (`/admin/reports`) kini tabel glass, hasil langsung tampil (tanpa wajib download). Tab: Absensi | Izin / Cuti (`?type=attendance|leave`). Filter: Dari, Sampai (default awal bulan s/d hari ini), Karyawan, Status (khusus Izin). Paginasi 25/halaman, kartu ringkasan (total, hadir, izin / total, approved, pending, rejected).
+2. Tombol Download PDF + Download Excel di atas tabel, ikut filter aktif. Route `admin.reports.attendance` + `admin.reports.leave` sekarang GET + POST (query: start_date, end_date, user_id, status, format).
+3. Excel sekarang jalan (sebelumnya "coming soon"): `app/Exports/ReportExport.php` (maatwebsite/excel, FromArray + WithHeadings).
+4. Laporan izin: query diganti ke overlap rentang tanggal (sebelumnya hanya yang mulai/selesai di dalam rentang), ikut cuti. Absensi: izin approved tanpa absen tetap ikut baris.
+5. File: `Admin/ReportController`, `admin/reports/index.blade.php`, `Exports/ReportExport`, `routes/web.php`. Tanpa SQL baru. BELUM dites jalan (sandbox tanpa PHP).
+6. PDF tetap opsional (tombol Download PDF, tabel di halaman jadi tampilan utama). Kolom "Late" di PDF absensi SENGAJA dibiarkan, tidak dibuang (permintaan user).
+7. Laporan atasan: menu sidebar "Laporan Tim" (`/atasan/reports`, `atasan.reports.index|attendance|leave`). `Atasan\ReportController` extends Admin, hanya bawahan langsung (`supervisor_id`); karyawan di luar tim diabaikan (hasil kosong). Route lama `reports.team-attendance` diganti. View dipakai bersama: `admin/reports/index.blade.php` (var `$routeBase`).

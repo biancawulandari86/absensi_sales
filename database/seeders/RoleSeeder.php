@@ -13,16 +13,16 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'admin',
                 'display_name' => 'Administrator',
-                'description' => 'Full access to all system features',
+                'description' => 'Akses penuh ke semua fitur sistem',
             ],
             [
                 'name' => 'atasan',
-                'display_name' => 'Supervisor',
+                'display_name' => 'Atasan',
                 'description' => 'Approve izin tim, lihat kunjungan dan laporan tim',
             ],
             [
                 'name' => 'karyawan',
-                'display_name' => 'Employee',
+                'display_name' => 'Karyawan',
                 'description' => 'Check-in/out, kunjungan customer, ajukan izin',
             ],
         ];

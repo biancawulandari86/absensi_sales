@@ -19,7 +19,7 @@ class Visit extends Model
     ];
 
     protected $fillable = [
-        'user_id', 'customer_id', 'attendance_id', 'visit_date', 'purpose', 'status',
+        'user_id', 'customer_id', 'attendance_id', 'visit_date', 'purpose', 'status', 'close_type', 'close_reason',
         'check_in_at', 'check_in_latitude', 'check_in_longitude', 'check_in_accuracy',
         'check_in_address', 'check_in_photo', 'check_in_photo_hash', 'check_in_distance',
         'check_out_at', 'check_out_latitude', 'check_out_longitude', 'check_out_accuracy',
@@ -67,12 +67,28 @@ class Visit extends Model
                 . "count(*) filter (where status = 'done') as done, "
                 . "count(*) filter (where status = 'ongoing') as ongoing, "
                 . 'count(*) filter (where is_off_location) as off_location, '
+                . 'count(*) filter (where close_type is not null) as forgot_checkout, '
                 . 'count(distinct customer_id) as customers, '
                 . 'coalesce(sum(duration_minutes), 0) as minutes'
             )
             ->groupBy('user_id')
             ->get()
             ->keyBy('user_id');
+    }
+
+    /** Ditutup tanpa check-out normal (tutup manual atau otomatis). */
+    public function wasForceClosed(): bool
+    {
+        return $this->close_type !== null;
+    }
+
+    public function getCloseLabelAttribute(): ?string
+    {
+        return match ($this->close_type) {
+            'manual' => 'Lupa check-out',
+            'auto' => 'Ditutup otomatis',
+            default => null,
+        };
     }
 
     public function isOngoing(): bool

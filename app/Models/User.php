@@ -133,7 +133,7 @@ class User extends Authenticatable
      */
     public function getRoleName(): string
     {
-        return $this->role?->display_name ?? 'Unknown';
+        return $this->role?->display_name ?? 'Tidak diketahui';
     }
 
     /**

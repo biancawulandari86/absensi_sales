@@ -89,13 +89,13 @@ class AttendanceController extends Controller
         if (!$todayAttendance || !$todayAttendance->check_in) {
             return redirect()
                 ->route('karyawan.attendance.index')
-                ->with('error', 'You have not checked in today');
+                ->with('error', 'Anda belum check-in hari ini');
         }
 
         if ($todayAttendance->check_out) {
             return redirect()
                 ->route('karyawan.attendance.index')
-                ->with('error', 'You have already checked out today');
+                ->with('error', 'Anda sudah check-out hari ini');
         }
 
         return view('karyawan.attendance.check-out', compact('todayAttendance'));

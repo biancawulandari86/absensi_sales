@@ -35,7 +35,7 @@ class Payroll extends Model
     public function getRangeLabel(): string
     {
         return $this->period_start && $this->period_end
-            ? $this->period_start->format('d M Y') . ' - ' . $this->period_end->format('d M Y')
+            ? $this->period_start->translatedFormat('d M Y') . ' - ' . $this->period_end->translatedFormat('d M Y')
             : $this->getFormattedPeriod();
     }
 
@@ -71,7 +71,7 @@ class Payroll extends Model
     public function getFormattedPeriod(): string
     {
         $date = \Carbon\Carbon::createFromFormat('Y-m-d', $this->period . '-01');
-        return $date->format('F Y');
+        return $date->translatedFormat('F Y');
     }
 
     public function getFormattedBaseSalary(): string

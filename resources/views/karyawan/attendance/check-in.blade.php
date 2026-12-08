@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Check In Kerja</x-slot>
+    <x-slot name="header">Check-in Kerja</x-slot>
 
     <div class="max-w-2xl mx-auto glass-panel liquid-card rounded-3xl p-6">
         <h2 class="text-base font-medium text-slate-800 dark:text-white mb-1">Mulai kerja hari ini</h2>

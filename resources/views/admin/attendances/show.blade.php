@@ -1,26 +1,26 @@
 <x-app-layout>
-    <x-slot name="header">Attendance Details</x-slot>
+    <x-slot name="header">Detail Absensi</x-slot>
 
     <div class="max-w-5xl mx-auto space-y-6">
-        <a href="{{ route('admin.attendances.index') }}" class="inline-flex items-center gap-1 text-sm text-primary hover:underline">&larr; Back to Attendances</a>
+        <a href="{{ route('admin.attendances.index') }}" class="inline-flex items-center gap-1 text-sm text-primary hover:underline">&larr; Kembali ke Absensi</a>
 
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <p class="text-xs text-slate-500 dark:text-slate-400">{{ $attendance->user->employee_id }} &middot; {{ $attendance->user->position }}</p>
                     <h2 class="text-xl font-semibold text-slate-800 dark:text-white">{{ $attendance->user->name }}</h2>
-                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $attendance->date->format('d F Y') }}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $attendance->date->translatedFormat('d F Y') }}</p>
                 </div>
                 @if($attendance->late_duration > 0)
                     <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Telat {{ $attendance->late_duration }} menit</span>
                 @else
-                    <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">On time</span>
+                    <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">Tepat waktu</span>
                 @endif
             </div>
 
             <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-sm">
-                <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check In</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i:s') : '-' }}</dd></div>
-                <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check Out</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i:s') : '-' }}</dd></div>
+                <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check-in</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i:s') : '-' }}</dd></div>
+                <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check-out</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i:s') : '-' }}</dd></div>
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Durasi kerja</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->work_duration ? floor($attendance->work_duration / 60) . 'j ' . ($attendance->work_duration % 60) . 'm' : '-' }}</dd></div>
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Kunjungan</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $route['visit_count'] }}</dd></div>
             </dl>

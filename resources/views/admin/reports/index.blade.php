@@ -1,83 +1,119 @@
 <x-app-layout>
-    <x-slot name="header">Reports</x-slot>
-    
-    <x-slot name="sidebar">
-        <x-nav-link href="{{ route('admin.dashboard') }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-            </svg>
-            <span>Dashboard</span>
-        </x-nav-link>
+    <x-slot name="header">Laporan</x-slot>
 
-        <x-nav-link href="{{ route('admin.reports.index') }}" :active="true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-            <span>Reports</span>
-        </x-nav-link>
-    </x-slot>
+    @if($errors->any())
+        <x-input-error :messages="$errors->all()" class="mb-4" />
+    @endif
 
-    <div class="max-w-4xl">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Generate Reports</h2>
+    {{-- Tab jenis laporan (pola sama settings-tabs): ganti tab = reset filter jenis, tanggal ikut --}}
+    <div class="flex flex-wrap gap-2 mb-6">
+        @foreach(['attendance' => 'Absensi', 'leave' => 'Izin / Cuti'] as $key => $label)
+            <a href="{{ route($routeBase . '.index', ['type' => $key, 'start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()]) }}"
+               class="{{ $type === $key ? 'btn-primary' : 'btn-glass glass-panel' }}">{{ $label }}</a>
+        @endforeach
+    </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Attendance Report -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Attendance Report</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generate attendance report for a specific date range</p>
-                
-                <form action="{{ route('admin.reports.attendance') }}" method="POST">
-                    @csrf
-                    <div class="space-y-3">
-                        <input type="date" name="start_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <input type="date" name="end_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <select name="format" required
-                                class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                            <option value="pdf">PDF</option>
-                            <option value="excel">Excel</option>
-                        </select>
-                        <button type="submit" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm rounded-lg transition">
-                            Generate
-                        </button>
-                    </div>
-                </form>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-{{ count($summary) }} gap-4 mb-6">
+        @foreach($summary as $label => $value)
+            <div class="glass-panel liquid-card rounded-3xl p-5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $label }}</p>
+                <p class="text-2xl font-semibold text-slate-800 dark:text-white mt-1">{{ $value }}</p>
             </div>
+        @endforeach
+    </div>
 
-            <!-- Laporan Izin -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                    </svg>
+    <form method="GET" action="{{ route($routeBase . '.index') }}" class="glass-panel rounded-3xl p-4 mb-6">
+        <input type="hidden" name="type" value="{{ $type }}">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="lg:col-span-1">
+                <label for="f-start" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Dari</label>
+                <input id="f-start" type="date" name="start_date" value="{{ $startDate->toDateString() }}" class="w-full glass-input">
+            </div>
+            <div class="lg:col-span-1">
+                <label for="f-end" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Sampai</label>
+                <input id="f-end" type="date" name="end_date" value="{{ $endDate->toDateString() }}" class="w-full glass-input">
+            </div>
+            <div class="lg:col-span-2">
+                <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Karyawan</label>
+                <select id="f-user" name="user_id" class="w-full glass-input">
+                    <option value="">Semua karyawan</option>
+                    @foreach($employees as $emp)
+                        <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @if($type === 'leave')
+                <div class="lg:col-span-1">
+                    <label for="f-status" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Status</label>
+                    <select id="f-status" name="status" class="w-full glass-input">
+                        <option value="">Semua</option>
+                        @foreach(['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $val => $text)
+                            <option value="{{ $val }}" @selected(request('status') === $val)>{{ $text }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Laporan Izin</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Laporan izin / tidak masuk untuk rentang tanggal</p>
-                
-                <form action="{{ route('admin.reports.leave') }}" method="POST">
-                    @csrf
-                    <div class="space-y-3">
-                        <input type="date" name="start_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <input type="date" name="end_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <select name="format" required
-                                class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                            <option value="pdf">PDF</option>
-                            <option value="excel">Excel</option>
-                        </select>
-                        <button type="submit" class="w-full px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm rounded-lg transition">
-                            Generate
-                        </button>
-                    </div>
-                </form>
+            @endif
+            <div class="flex items-center gap-2 {{ $type === 'leave' ? 'lg:col-span-1' : 'lg:col-span-2' }}">
+                <button type="submit" class="btn-primary flex-1">Tampilkan</button>
+                @if(request()->hasAny(['user_id', 'status', 'start_date', 'end_date']))
+                    <a href="{{ route($routeBase . '.index', ['type' => $type]) }}" class="btn-glass">Reset</a>
+                @endif
             </div>
         </div>
+    </form>
+
+    @php $exportRoute = $routeBase . ($type === 'leave' ? '.leave' : '.attendance'); @endphp
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p class="text-sm text-slate-500 dark:text-slate-400">
+            Periode {{ $startDate->translatedFormat('d M Y') }} - {{ $endDate->translatedFormat('d M Y') }}
+        </p>
+        <div class="flex gap-2">
+            <a href="{{ route($exportRoute, $query + ['format' => 'pdf']) }}" class="btn-glass glass-panel">Download PDF</a>
+            <a href="{{ route($exportRoute, $query + ['format' => 'excel']) }}" class="btn-primary">Download Excel</a>
+        </div>
     </div>
+
+    <div class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
+        <table class="w-full text-sm text-left whitespace-nowrap">
+            <thead class="text-xs text-slate-500 dark:text-slate-400">
+                @if($type === 'attendance')
+                    <tr>
+                        <th class="py-2 pr-4 font-medium">Karyawan</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Masuk</th><th class="py-2 pr-4 font-medium">Pulang</th><th class="py-2 font-medium">Status</th>
+                    </tr>
+                @else
+                    <tr>
+                        <th class="py-2 pr-4 font-medium">Karyawan</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Jenis</th><th class="py-2 pr-4 font-medium">Hari</th><th class="py-2 pr-4 font-medium">Alasan</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 font-medium">Approver</th>
+                    </tr>
+                @endif
+            </thead>
+            <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
+                @forelse($rows as $row)
+                    @if($type === 'attendance')
+                        <tr>
+                            <td class="py-3 pr-4">{{ $row->user->name }}<span class="block text-xs text-slate-500">{{ $row->user->employee_id }}</span></td>
+                            <td class="py-3 pr-4">{{ $row->date->translatedFormat('d M Y') }}</td>
+                            <td class="py-3 pr-4">{{ $row->check_in ? \Carbon\Carbon::parse($row->check_in)->format('H:i') : '-' }}</td>
+                            <td class="py-3 pr-4">{{ $row->check_out ? \Carbon\Carbon::parse($row->check_out)->format('H:i') : '-' }}</td>
+                            <td class="py-3">
+                                <x-attendance-status :attendance="$row->check_in ? $row : null" :leave="$leaveMap[$row->user_id][$row->date->toDateString()] ?? null" />
+                            </td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td class="py-3 pr-4">{{ $row->user->name }}<span class="block text-xs text-slate-500">{{ $row->user->employee_id }}</span></td>
+                            <td class="py-3 pr-4">{{ $row->start_date->translatedFormat('d M Y') }}{{ $row->end_date->ne($row->start_date) ? ' - ' . $row->end_date->translatedFormat('d M Y') : '' }}</td>
+                            <td class="py-3 pr-4">{{ $row->typeLabel() }}</td>
+                            <td class="py-3 pr-4">{{ $row->days }}</td>
+                            <td class="py-3 pr-4 max-w-xs truncate" title="{{ $row->reason }}">{{ $row->reason ?: '-' }}</td>
+                            <td class="py-3 pr-4"><x-leave-status :status="$row->status" /></td>
+                            <td class="py-3">{{ $row->approver?->name ?? '-' }}</td>
+                        </tr>
+                    @endif
+                @empty
+                    <tr><td colspan="7" class="py-6 text-center text-slate-500">Tidak ada data untuk filter ini.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-6">{{ $rows->links() }}</div>
 </x-app-layout>

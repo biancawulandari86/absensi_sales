@@ -35,7 +35,7 @@ class FaceRecognitionService
             'score' => $score,
             'threshold' => 70,
             'verified' => $score >= 70,
-            'message' => $score >= 70 ? 'Face verified successfully' : 'Face verification failed',
+            'message' => $score >= 70 ? 'Wajah terverifikasi' : 'Verifikasi wajah gagal',
         ];
 
         // Real implementation would be:
@@ -55,7 +55,7 @@ class FaceRecognitionService
 
             return [
                 'success' => false,
-                'message' => 'Face recognition API error',
+                'message' => 'Kesalahan API pengenalan wajah',
             ];
         } catch (\Exception $e) {
             return [

@@ -5,11 +5,11 @@
         @foreach(array_filter([
             'Nama' => $leave->user->name,
             ($leave->isCuti() ? 'Jenis cuti' : 'Jenis izin') => $leave->typeLabel(),
-            'Tanggal' => $leave->start_date->format('d M Y') . ' - ' . $leave->end_date->format('d M Y'),
+            'Tanggal' => $leave->start_date->translatedFormat('d M Y') . ' - ' . $leave->end_date->translatedFormat('d M Y'),
             'Lama' => $leave->days . ' hari',
-            'Diajukan' => $leave->created_at?->format('d M Y H:i'),
+            'Diajukan' => $leave->created_at?->translatedFormat('d M Y H:i'),
             'Diproses oleh' => $leave->approver?->name,
-            'Diproses pada' => $leave->approved_at?->format('d M Y H:i'),
+            'Diproses pada' => $leave->approved_at?->translatedFormat('d M Y H:i'),
             'Alasan' => $leave->reason,
             'Catatan' => $leave->notes,
         ]) as $label => $value)

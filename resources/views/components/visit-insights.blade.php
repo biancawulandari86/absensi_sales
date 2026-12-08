@@ -49,7 +49,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">jumlah per sales dijumlah</p>
         </article>
         <article class="glass-panel liquid-card rounded-3xl p-5">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Off-location</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Di luar lokasi</p>
             <p class="text-3xl font-semibold {{ $i['totals']['off_location'] > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-white' }} mt-1.5">{{ $i['totals']['off_location'] }}</p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">di luar radius customer</p>
         </article>
@@ -76,7 +76,7 @@
                                 <div class="w-full h-2.5 rounded-full bg-slate-300/60 dark:bg-slate-800/60 border border-slate-400/30 dark:border-white/15 overflow-hidden">
                                     <div class="h-full bg-primary rounded-full" style="width: {{ $r->total / $i['max'] * 100 }}%"></div>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $r->done }} selesai &middot; {{ $r->customers }} customer{{ $r->off_location ? ' · ' . $r->off_location . ' off-location' : '' }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $r->done }} selesai &middot; {{ $r->customers }} customer{{ $r->off_location ? ' · ' . $r->off_location . ' di luar lokasi' : '' }}{{ $r->forgot_checkout ? ' · ' . $r->forgot_checkout . ' lupa check-out' : '' }}</p>
                             </div>
                         </div>
                     </a>

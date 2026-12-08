@@ -11,7 +11,7 @@
             @forelse($leaves as $leave)
                 <tr>
                     @unless($owner)<td class="py-3 pr-4">{{ $leave->user->name }}<span class="block text-xs text-slate-500">{{ $leave->user->employee_id }}</span></td>@endunless
-                    <td class="py-3 pr-4">{{ $leave->start_date->format('d M') }} - {{ $leave->end_date->format('d M Y') }}</td>
+                    <td class="py-3 pr-4">{{ $leave->start_date->translatedFormat('d M') }} - {{ $leave->end_date->translatedFormat('d M Y') }}</td>
                     <td class="py-3 pr-4">{{ $leave->days }} hari</td>
                     <td class="py-3 pr-4">{{ $leave->typeLabel() }}</td>
                     <td class="py-3 pr-4"><x-leave-status :status="$leave->status" /></td>

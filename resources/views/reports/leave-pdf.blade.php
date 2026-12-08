@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Leave Report</title>
+    <title>Laporan Izin / Cuti</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -56,22 +56,22 @@
 <body>
     <div class="header">
         <h1>{{ config('app.name') }}</h1>
-        <p>Leave Report</p>
+        <p>Laporan Izin / Cuti</p>
     </div>
 
     <div class="meta">
-        <strong>Period:</strong> {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}<br>
-        <strong>Generated:</strong> {{ now()->format('d M Y H:i') }}
+        <strong>Periode:</strong> {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}<br>
+        <strong>Dibuat:</strong> {{ now()->translatedFormat('d M Y H:i') }}
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Date Range</th>
-                <th>Employee</th>
-                <th>Type</th>
-                <th>Days</th>
-                <th>Reason</th>
+                <th>Rentang Tanggal</th>
+                <th>Karyawan</th>
+                <th>Jenis</th>
+                <th>Hari</th>
+                <th>Alasan</th>
                 <th>Status</th>
                 <th>Approver</th>
             </tr>
@@ -89,18 +89,18 @@
                     <td>{{ $leave->reason }}</td>
                     <td>
                         @if($leave->status === 'approved')
-                            <span class="status-approved">Approved</span>
+                            <span class="status-approved">Disetujui</span>
                         @elseif($leave->status === 'pending')
-                            <span class="status-pending">Pending</span>
+                            <span class="status-pending">Menunggu</span>
                         @else
-                            <span class="status-rejected">{{ ucfirst($leave->status) }}</span>
+                            <span class="status-rejected">Ditolak</span>
                         @endif
                     </td>
                     <td>{{ $leave->approver ? $leave->approver->name : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center;">No leave records found for this period.</td>
+                    <td colspan="7" style="text-align: center;">Tidak ada data izin pada periode ini.</td>
                 </tr>
             @endforelse
         </tbody>

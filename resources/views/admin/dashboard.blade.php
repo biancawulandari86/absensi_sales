@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Admin Dashboard</x-slot>
+    <x-slot name="header">Dasbor Admin</x-slot>
 
     @php
         $rp = fn ($v) => number_format((float) $v, 0, ',', '.');
@@ -39,7 +39,7 @@
                         <a href="{{ $l->isCuti() ? route('admin.cuti.show', $l) : route('admin.leaves.show', $l) }}" class="flex items-center justify-between gap-3 py-2.5 border-b border-slate-300/40 dark:border-white/10 last:border-0 hover:opacity-80">
                             <div class="min-w-0">
                                 <p class="text-sm font-medium text-slate-800 dark:text-white truncate">{{ $l->user->name }}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $l->isCuti() ? 'Cuti' : 'Izin' }}: {{ $l->typeLabel() }} · {{ $l->start_date->format('d M') }} - {{ $l->end_date->format('d M') }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $l->isCuti() ? 'Cuti' : 'Izin' }}: {{ $l->typeLabel() }} · {{ $l->start_date->translatedFormat('d M') }} - {{ $l->end_date->translatedFormat('d M') }}</p>
                             </div>
                             <span class="text-xs text-primary shrink-0">Review</span>
                         </a>

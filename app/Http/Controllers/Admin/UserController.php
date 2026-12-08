@@ -65,7 +65,7 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'User created successfully');
+            ->with('success', 'User berhasil dibuat');
     }
 
     public function show(User $user)
@@ -123,14 +123,14 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'User updated successfully');
+            ->with('success', 'User berhasil diperbarui');
     }
 
     public function destroy(User $user)
     {
         // Prevent deleting own account
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'You cannot delete your own account');
+            return back()->with('error', 'Anda tidak bisa menghapus akun sendiri');
         }
 
         $user->delete();
@@ -139,6 +139,6 @@ class UserController extends Controller
 
         return redirect()
             ->route('admin.users.index')
-            ->with('success', 'User deleted successfully');
+            ->with('success', 'User berhasil dihapus');
     }
 }

@@ -48,7 +48,7 @@
             <div class="flex flex-wrap items-center gap-3 mt-3">
                 <label class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                     <input type="checkbox" name="off" value="1" @checked(request('off')) class="rounded border-slate-400 text-primary focus:ring-primary/50">
-                    Hanya off-location
+                    Hanya di luar lokasi
                 </label>
                 <button type="submit" class="btn-primary">Filter</button>
                 @if(request()->hasAny(['user_id', 'customer_id', 'date', 'from', 'to', 'status', 'off']))
@@ -71,7 +71,8 @@
                                 <th class="py-2 pr-4 font-medium">Selesai</th>
                                 <th class="py-2 pr-4 font-medium">Berjalan</th>
                                 <th class="py-2 pr-4 font-medium">Customer unik</th>
-                                <th class="py-2 pr-4 font-medium">Off-location</th>
+                                <th class="py-2 pr-4 font-medium">Di luar lokasi</th>
+                                <th class="py-2 pr-4 font-medium">Lupa check-out</th>
                                 <th class="py-2 font-medium">Total durasi</th>
                             </tr>
                         </thead>
@@ -85,6 +86,7 @@
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->ongoing }}</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->customers }}</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->off_location }}</td>
+                                    <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->forgot_checkout }}</td>
                                     <td class="py-3 text-slate-600 dark:text-slate-300">{{ intdiv((int) $r->minutes, 60) }}j {{ (int) $r->minutes % 60 }}m</td>
                                 </tr>
                             @endforeach
@@ -99,10 +101,11 @@
         @if($route)
             <div class="glass-panel liquid-card rounded-3xl p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse(request('date'))->format('d M Y') }} &middot; {{ $route['visit_count'] }} kunjungan</h3>
+                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse(request('date'))->translatedFormat('d M Y') }} &middot; {{ $route['visit_count'] }} kunjungan</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
                 </div>
                 <x-route-map :route="$route" size="gm-lg" distance-id="route-distance" />
+                <a href="{{ route($prefix . '.visits.route-report', ['user_id' => request('user_id'), 'date' => request('date')]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, lalu kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
             </div>
         @endif
@@ -125,7 +128,7 @@
                     <tbody class="divide-y divide-slate-300/40 dark:divide-white/10">
                         @forelse($visits as $v)
                             <tr>
-                                <td class="py-3 pr-4 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ $v->visit_date->format('d M Y') }}</td>
+                                <td class="py-3 pr-4 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ $v->visit_date->translatedFormat('d M Y') }}</td>
                                 <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->user->name }}</td>
                                 <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->customer->label }}</td>
                                 <td class="py-3 pr-4 whitespace-nowrap text-slate-600 dark:text-slate-300">
@@ -139,11 +142,14 @@
                                     @else
                                         <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">Selesai</span>
                                     @endif
+                                    @if($v->close_label)
+                                        <span class="badge bg-rose-400/20 text-rose-700 dark:text-rose-300 border-rose-400/30">{{ $v->close_label }}</span>
+                                    @endif
                                     @if($v->is_off_location)
-                                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Off-location</span>
+                                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Di luar lokasi</span>
                                     @endif
                                 </td>
-                                <td class="py-3 text-right"><a href="{{ route($prefix . '.visits.show', $v) }}" class="act-btn act-view">View</a></td>
+                                <td class="py-3 text-right"><a href="{{ route($prefix . '.visits.show', $v) }}" class="act-btn act-view">Lihat</a></td>
                             </tr>
                         @empty
                             <tr><td colspan="7" class="py-6 text-center text-slate-500 dark:text-slate-400">Tidak ada kunjungan.</td></tr>

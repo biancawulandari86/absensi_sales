@@ -29,7 +29,7 @@ class UserSeeder extends Seeder
 
         // Create Atasan User
         User::create([
-            'name' => 'Supervisor One',
+            'name' => 'Atasan Satu',
             'email' => 'atasan@example.com',
             'password' => Hash::make('password'),
             'role_id' => $atasanRole->id,
@@ -43,7 +43,7 @@ class UserSeeder extends Seeder
         $supervisor = User::where('employee_id', 'EMP002')->first();
         
         User::create([
-            'name' => 'Employee One',
+            'name' => 'Karyawan Satu',
             'email' => 'karyawan@example.com',
             'password' => Hash::make('password'),
             'role_id' => $karyawanRole->id,
@@ -55,7 +55,7 @@ class UserSeeder extends Seeder
         ]);
 
         User::create([
-            'name' => 'Employee Two',
+            'name' => 'Karyawan Dua',
             'email' => 'karyawan2@example.com',
             'password' => Hash::make('password'),
             'role_id' => $karyawanRole->id,

@@ -72,7 +72,7 @@ class PayrollController extends Controller
 
         return redirect()
             ->route('admin.payrolls.index', ['period' => $period])
-            ->with('success', "Payroll generated for {$generated} employees");
+            ->with('success', "Payroll dibuat untuk {$generated} karyawan");
     }
 
     public function show(Payroll $payroll)

@@ -7,8 +7,8 @@
  * Panel pakai position: fixed supaya tidak terpotong kartu overflow-hidden.
  */
 const KEEP = /^(w-|mt-|mb-|ml-|mr-|mx-|my-|block$|inline|flex-1|grow|min-w|max-w|col-span|self-)/;
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DOW = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const DOW = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const ICON = {
@@ -71,7 +71,7 @@ function enhance(input) {
 
     function sync() {
         const v = input.value;
-        label.textContent = v ? fmt(type, v) : (type === 'time' ? 'Select time' : type === 'month' ? 'Select month' : 'Select date');
+        label.textContent = v ? fmt(type, v) : (type === 'time' ? 'Pilih jam' : type === 'month' ? 'Pilih bulan' : 'Pilih tanggal');
         label.classList.toggle('gs-placeholder', !v);
         btn.disabled = input.disabled;
     }
@@ -84,7 +84,7 @@ function enhance(input) {
     }
 
     function head(title, prev, next) {
-        return `<div class="gp-head"><button type="button" class="gp-nav" data-act="${prev}" aria-label="Previous">${CHEV_L}</button><div class="gp-title">${title}</div><button type="button" class="gp-nav" data-act="${next}" aria-label="Next">${CHEV_R}</button></div>`;
+        return `<div class="gp-head"><button type="button" class="gp-nav" data-act="${prev}" aria-label="Sebelumnya">${CHEV_L}</button><div class="gp-title">${title}</div><button type="button" class="gp-nav" data-act="${next}" aria-label="Berikutnya">${CHEV_R}</button></div>`;
     }
 
     function render() {
@@ -102,7 +102,7 @@ function enhance(input) {
             }
             panel.innerHTML = head(`${MONTHS[view.m]} ${view.y}`, 'prev', 'next')
                 + `<div class="gp-grid gp-dow">${DOW.map((x) => `<span>${x}</span>`).join('')}</div><div class="gp-grid">${cells}</div>`
-                + `<div class="gp-foot"><button type="button" data-act="clear">Clear</button><button type="button" data-act="today">Today</button></div>`;
+                + `<div class="gp-foot"><button type="button" data-act="clear">Hapus</button><button type="button" data-act="today">Hari ini</button></div>`;
         } else if (type === 'month') {
             const cur = v ? v.slice(0, 7) : '';
             const todayM = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
@@ -113,12 +113,12 @@ function enhance(input) {
             });
             panel.innerHTML = head(String(view.y), 'prev', 'next')
                 + `<div class="gp-grid gp-grid-4">${cells}</div>`
-                + `<div class="gp-foot"><button type="button" data-act="clear">Clear</button><button type="button" data-act="today">This month</button></div>`;
+                + `<div class="gp-foot"><button type="button" data-act="clear">Hapus</button><button type="button" data-act="today">Bulan ini</button></div>`;
         } else {
             const [hh, mm] = (v || '').split(':');
             const col = (n, sel, key) => Array.from({ length: n }, (_, i) => `<button type="button" class="gp-t${pad(i) === sel ? ' is-selected' : ''}" data-${key}="${pad(i)}">${pad(i)}</button>`).join('');
             panel.innerHTML = `<div class="gp-time"><div class="gp-col" data-col="h">${col(24, hh, 'h')}</div><div class="gp-sep">:</div><div class="gp-col" data-col="m">${col(60, mm, 'm')}</div></div>`
-                + `<div class="gp-foot"><button type="button" data-act="clear">Clear</button><button type="button" data-act="now">Now</button><button type="button" data-act="done" class="gp-done">Done</button></div>`;
+                + `<div class="gp-foot"><button type="button" data-act="clear">Hapus</button><button type="button" data-act="now">Sekarang</button><button type="button" data-act="done" class="gp-done">Selesai</button></div>`;
             panel.querySelectorAll('.gp-col').forEach((c) => {
                 const s = c.querySelector('.is-selected');
                 if (s) c.scrollTop = s.offsetTop - c.clientHeight / 2 + s.offsetHeight / 2;

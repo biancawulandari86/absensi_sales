@@ -26,6 +26,6 @@ class GpsValidationService
             ];
         }
 
-        return ['valid' => true, 'message' => 'Location valid'];
+        return ['valid' => true, 'message' => 'Lokasi valid'];
     }
 }

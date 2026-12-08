@@ -19,7 +19,7 @@
                 <div aria-hidden="true" class="login-card-glow"></div>
 
                 <header class="relative z-10 mb-8 text-center">
-                    <h1 id="login-heading" class="login-heading text-2xl sm:text-[26px] font-semibold tracking-tight">Login</h1>
+                    <h1 id="login-heading" class="login-heading text-2xl sm:text-[26px] font-semibold tracking-tight">Masuk</h1>
                 </header>
 
                 <x-auth-session-status class="relative z-10 mb-4" :status="session('status')" />
@@ -30,16 +30,16 @@
                     <!-- Email Address -->
                     <div>
                         <label for="email" class="login-label">Email</label>
-                        <input id="email" class="login-input" type="email" name="email" value="{{ old('email') }}" placeholder="name@example.com" required autofocus autocomplete="username">
+                        <input id="email" class="login-input" type="email" name="email" value="{{ old('email') }}" placeholder="nama@contoh.com" required autofocus autocomplete="username">
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
 
                     <!-- Password -->
                     <div x-data="{ show: false }">
-                        <label for="password" class="login-label">Password</label>
+                        <label for="password" class="login-label">Kata Sandi</label>
                         <div class="relative">
                             <input id="password" class="login-input pr-11" :type="show ? 'text' : 'password'" type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
-                            <button type="button" @click="show = !show" :aria-label="show ? 'Hide password' : 'Show password'" aria-label="Show password"
+                            <button type="button" @click="show = !show" :aria-label="show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'" aria-label="Tampilkan kata sandi"
                                     class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-white transition-colors focus:outline-none">
                                 <svg x-show="!show" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" stroke-linecap="round" stroke-linejoin="round"></path>

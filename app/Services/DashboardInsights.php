@@ -95,6 +95,7 @@ class DashboardInsights
                 'user_id, count(*) as total, '
                 . "count(*) filter (where status = 'done') as done, "
                 . 'count(*) filter (where is_off_location) as off_location, '
+                . 'count(*) filter (where close_type is not null) as forgot_checkout, '
                 . 'count(distinct customer_id) as customers'
             )
             ->groupBy('user_id')
@@ -109,6 +110,7 @@ class DashboardInsights
                 'total' => (int) ($r->total ?? 0),
                 'done' => (int) ($r->done ?? 0),
                 'off_location' => (int) ($r->off_location ?? 0),
+                'forgot_checkout' => (int) ($r->forgot_checkout ?? 0),
                 'customers' => (int) ($r->customers ?? 0),
             ];
         })->sortByDesc('total')->values();

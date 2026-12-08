@@ -21,8 +21,17 @@
                     customers: {{ \Illuminate\Support\Js::from($customerMap) }},
                     cid: '{{ old('customer_id', $selected) }}',
                     origin: null,
+                    radius: {{ (int) $radius }},
                     get c() { return this.customers[this.cid] || null; },
                     get hasPoint() { return this.c && this.c.lat !== null; },
+                    get dist() {
+                        if (!this.hasPoint || !this.origin) return null;
+                        const R = 6371000, r = Math.PI / 180;
+                        const dLat = (this.c.lat - this.origin.lat) * r, dLng = (this.c.lng - this.origin.lng) * r;
+                        const a = Math.sin(dLat / 2) ** 2 + Math.cos(this.origin.lat * r) * Math.cos(this.c.lat * r) * Math.sin(dLng / 2) ** 2;
+                        return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(a))));
+                    },
+                    get inRadius() { return this.radius <= 0 || (this.dist !== null && this.dist <= this.radius); },
                     sync() {
                         const el = document.getElementById('ab-map');
                         if (!el || !el._setB) return;
@@ -45,7 +54,12 @@
                     <div id="ab-map" class="glass-map gm-sm" data-map="ab" data-distance-target="#ab-distance"></div>
                     <a :href="gmaps" target="_blank" rel="noopener" class="btn-glass glass-panel mt-3 w-full text-sm">Buka navigasi di Google Maps</a>
                 </div>
-                <p x-show="cid && !hasPoint" x-cloak class="mb-6 text-xs text-amber-700 dark:text-amber-300">Customer ini belum punya titik lokasi. Kunjungan tetap bisa dicatat, tapi jarak tidak dihitung. Tambahkan titik lewat Edit customer.</p>
+                <p x-show="cid && !hasPoint" x-cloak class="mb-6 text-xs text-amber-700 dark:text-amber-300">Customer ini belum punya titik lokasi, jadi check-in tidak bisa. Tambahkan titik lewat Edit customer.</p>
+                <p x-show="hasPoint && radius > 0" x-cloak class="mb-6 text-xs"
+                   :class="dist === null ? 'text-slate-500 dark:text-slate-400' : (inRadius ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-600 dark:text-red-400')">
+                    <span x-show="dist === null">Ambil lokasi GPS untuk cek jarak. Check-in hanya bisa dalam radius <span x-text="radius"></span> m dari customer.</span>
+                    <span x-show="dist !== null" x-text="inRadius ? 'Jarak ' + dist + ' m. Dalam radius ' + radius + ' m, check-in bisa.' : 'Jarak ' + dist + ' m. Di luar radius ' + radius + ' m, check-in ditolak. Dekati lokasi customer.'"></span>
+                </p>
 
                 <x-capture-form :action="route('karyawan.visits.store')" label="VISIT IN" submit-text="Check-in Kunjungan" facing="environment">
                     <x-slot name="fields">
@@ -54,7 +68,7 @@
                             <select id="customer_id" name="customer_id" x-model="cid" @change="$nextTick(() => sync())" required class="w-full glass-input">
                                 <option value="">Pilih customer</option>
                                 @foreach($customers as $c)
-                                    <option value="{{ $c->id }}" @selected((string) old('customer_id', $selected) === (string) $c->id)>{{ $c->label }}</option>
+                                    <option value="{{ $c->id }}" @selected((string) old('customer_id', $selected) === (string) $c->id) @disabled($radius > 0 && !$c->hasCoordinates())>{{ $c->label }}{{ $radius > 0 && !$c->hasCoordinates() ? ' (belum ada titik lokasi)' : '' }}</option>
                                 @endforeach
                             </select>
                             @error('customer_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror

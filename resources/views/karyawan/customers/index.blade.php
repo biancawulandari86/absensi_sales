@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Customers</x-slot>
+    <x-slot name="header">Customer</x-slot>
 
     <div class="max-w-5xl mx-auto space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -41,9 +41,9 @@
                                 <td class="py-3">
                                     <div class="flex flex-wrap gap-2">
                                         @if($c->is_active)
-                                            <a href="{{ route('karyawan.visits.create', ['customer' => $c->id]) }}" class="act-btn act-view">Visit</a>
+                                            <a href="{{ route('karyawan.visits.create', ['customer' => $c->id]) }}" class="act-btn act-view">Kunjungan</a>
                                         @endif
-                                        <a href="{{ route('karyawan.customers.show', $c) }}" class="act-btn act-view">View</a>
+                                        <a href="{{ route('karyawan.customers.show', $c) }}" class="act-btn act-view">Lihat</a>
                                         @if($c->user_id === auth()->id() || $c->user_id === null)
                                             <a href="{{ route('karyawan.customers.edit', $c) }}" class="act-btn act-edit">Edit</a>
                                         @endif

@@ -23,7 +23,7 @@ class RoleMiddleware
 
         // Check if user has the required role
         if ($user->role?->name !== $role) {
-            abort(403, 'Unauthorized access');
+            abort(403, 'Akses ditolak');
         }
 
         return $next($request);

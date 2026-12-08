@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Settings</x-slot>
+    <x-slot name="header">Pengaturan</x-slot>
     <x-settings-tabs />
     @if($errors->any())
         <x-input-error :messages="$errors->all()" class="mb-4" />

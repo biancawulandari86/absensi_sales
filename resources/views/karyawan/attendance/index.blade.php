@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Attendance</x-slot>
+    <x-slot name="header">Absensi</x-slot>
 
     <div class="max-w-4xl mx-auto space-y-6">
         <div class="glass-panel liquid-card rounded-3xl p-6">
@@ -12,7 +12,7 @@
             @if($todayAttendance)
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Check In</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Check-in</p>
                         <p class="text-3xl font-semibold text-slate-800 dark:text-white">
                             {{ $todayAttendance->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : '-' }}
                         </p>
@@ -26,7 +26,7 @@
                         @endif
                     </div>
                     <div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Check Out</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Check-out</p>
                         <p class="text-3xl font-semibold text-slate-800 dark:text-white">
                             {{ $todayAttendance->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : '-' }}
                         </p>
@@ -46,11 +46,11 @@
 
             <div class="mt-6 flex flex-wrap gap-3">
                 @if($canCheckIn)
-                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary flex-1">Check In</a>
+                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary flex-1">Check-in</a>
                 @endif
                 @if($canCheckOut)
                     <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel flex-1">Kunjungan hari ini</a>
-                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-primary flex-1">Check Out</a>
+                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-primary flex-1">Check-out</a>
                 @endif
                 <a href="{{ route('karyawan.attendance.history') }}" class="btn-glass glass-panel flex-1">Riwayat</a>
             </div>

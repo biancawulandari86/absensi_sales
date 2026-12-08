@@ -871,3 +871,45 @@ Ringkasan sama dengan bagian "MENU CUTI" di point.md.
 - Menu Izin: controller 3 role menyaring `type != annual`; validasi `in:sick,unpaid,other`; `show` cuti dialihkan ke `*.cuti.show`; approve/reject izin untuk cuti = 404.
 - `Leave::typeLabel()` untuk cuti = nama jenis (rekap, PDF izin ikut). `Leave::IZIN_TYPES` untuk form + filter izin.
 - UI mengikuti `design.md` (glass, popup `x-modal`). Belum dites jalan.
+
+## 22. SELURUH UI BAHASA INDONESIA (2026-12-09)
+- Locale default `id` (`config/app.php`: `APP_LOCALE`, `APP_FALLBACK_LOCALE`, `APP_FAKER_LOCALE=id_ID`). Tanggal/bulan pakai `translatedFormat()` (Januari, Mei, Agustus, dst) di view, `Payroll`, `SalarySettingController`.
+- Teks Inggris di view diganti: Absensi, Log Audit, Manajemen User/Payroll, Pengaturan, Laporan, form User (NIK, Jabatan, Peran, Atasan), Payroll Saya, sidebar, PDF absensi/izin, popup SweetAlert (Berhasil/Gagal/Peringatan, "Ya, hapus!"), picker tanggal glass (bulan + hari Indonesia), halaman login.
+- Pesan flash/error service + controller Indonesia: `AttendanceService`, `FaceRecognitionService`, `GpsValidationService`, `UserController`, `PayrollController`, `SettingController`, `OfficeLocationController`, `RoleMiddleware`.
+- Folder baru `lang/`: `id.json` (kunci `__()` bawaan Breeze: login, profil, verifikasi email, pagination) + `id/{auth,pagination,passwords,validation}.php` (pesan validasi + nama atribut Indonesia).
+- Excel laporan izin: status Disetujui/Menunggu/Ditolak.
+- Seeder + `supabase/02_seed.sql`: role Administrator/Atasan/Karyawan, deskripsi setting Indonesia. DB LAMA: nilai `roles.display_name` + `settings.description` tetap Inggris sampai diubah; jalankan SQL di bawah sekali bila mau.
+- Dibiarkan: view overtime lama (sudah tanpa route), `welcome.blade.php`, nama kolom/route internal, cap foto (format `d M Y` jam server).
+- Perlu: `npm run build` (glass-picker.js berubah) + `php artisan view:clear`. BELUM dites jalan.
+
+```sql
+UPDATE roles SET display_name = 'Atasan' WHERE name = 'atasan';
+UPDATE roles SET display_name = 'Karyawan' WHERE name = 'karyawan';
+UPDATE roles SET display_name = 'Administrator', description = 'Akses penuh ke semua fitur sistem' WHERE name = 'admin';
+```
+
+## 23. WAJIB DALAM RADIUS CUSTOMER (2026-12-09)
+- Sebelumnya `visit_radius` hanya menandai off-location. Sekarang check-in DAN check-out kunjungan DITOLAK bila jarak ke titik customer > `settings.visit_radius`. Radius 0 = pembatasan mati.
+- `VisitService::radiusError()` dipanggil di `start()` + `finish()` sebelum foto disimpan. Pesan: "Anda berjarak X m dari lokasi ... hanya bisa dalam radius R m."
+- Customer tanpa titik lokasi: check-in/out ditolak (radius > 0). Di form mulai kunjungan opsi customer tanpa titik disabled "(belum ada titik lokasi)".
+- UI: form mulai kunjungan + check-out kunjungan tampil jarak live (hijau dalam radius, merah di luar) setelah ambil GPS. Cek final tetap di server.
+- Settings: teks radius diubah. Check-in/out KERJA harian (tanpa customer) tidak kena radius.
+- File: `VisitService`, `Karyawan/VisitController` (kirim `$radius`), `karyawan/visits/{create,check-out}.blade.php`, `admin/settings/index.blade.php`. Tanpa SQL baru. BELUM dites jalan.
+
+## 24. KUNJUNGAN LUPA CHECK-OUT (2026-12-09)
+Karena check-out kunjungan wajib dalam radius, sales yang sudah pindah tempat butuh jalan keluar. Tanpa pembatasan jumlah.
+- **Tutup manual**: halaman `karyawan/visits/{visit}/close` (link "Lupa check-out?" di dashboard + halaman Kunjungan). Isi perkiraan jam selesai (min = check-in, max = sekarang) + alasan (min 5 huruf) + catatan opsional. Tanpa foto, tanpa cek radius. `VisitService::forceClose()` -> `status=done`, `close_type=manual`, `check_out_at`=jam isian, `duration_minutes=NULL`.
+- **Tutup otomatis**: check-out kerja TIDAK lagi ditolak bila ada kunjungan berjalan. `AttendanceService::checkOut()` memanggil `VisitService::autoCloseOngoing()` -> `close_type=auto`, `check_out_at` kosong, durasi NULL.
+- Durasi kunjungan tertutup paksa tidak dihitung (total durasi rekap tidak ikut).
+- Tampilan: badge "Lupa check-out" / "Ditutup otomatis" (daftar karyawan + manage atasan/admin + detail dengan kotak alasan). Rekap per sales ada kolom "Lupa check-out"; ranking dashboard atasan tampil "N lupa check-out".
+- DB: kolom `visits.close_type varchar(10)` + `close_reason text`. Migration `2026_12_09_140000_add_close_type_to_visits`; SQL `supabase/10_visit_lupa_checkout.sql` JALANKAN SEKALI.
+- Audit log: `visit_force_close`, `visit_auto_close`. BELUM dites jalan.
+
+## 25. LAPORAN RUTE HARIAN (2026-12-09)
+Satu hari satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja. Peta + rincian per titik + total + PDF.
+- Halaman: `/{admin|atasan|karyawan}/visits/route-report` (`?user_id=&date=`), nama route `*.visits.route-report`. Controller tunggal `VisitRouteReportController` (role dari prefix route). Admin = semua sales, atasan = bawahan langsung (selain itu 403), karyawan = diri sendiri. `&format=pdf` unduh PDF landscape (`reports/route-pdf`).
+- Link masuk: tombol "Laporan rute rinci" di bawah peta rute halaman Kunjungan karyawan + halaman kelola admin/atasan (saat filter sales + tanggal).
+- `App\Services\DailyRouteReport::build()`: jarak per ruas = jarak jalan OSRM dari SERVER (satu request `/route/v1/driving/{lng,lat;...}?overview=false`, ambil `legs[]` distance + duration). Hasil di-cache 30 hari per kumpulan koordinat (Cache `database`, gagal cache diabaikan). OSRM gagal/timeout = garis lurus x `OSRM_FALLBACK_FACTOR` (1.3), ditandai "(est.)".
+- Config `services.osrm`: env `OSRM_URL` (default server demo publik, fair use, tidak dijamin), `OSRM_TIMEOUT` (6 dtk), `OSRM_FALLBACK_FACTOR`. Produksi sebaiknya OSRM sendiri.
+- Kolom: tiba, selesai, di lokasi (durasi), jarak dari titik sebelumnya, tempuh nyata (selesai titik sebelumnya -> tiba), est. mobil (durasi OSRM, tanpa macet). Ringkasan: kunjungan, total km, waktu di lokasi, waktu perjalanan, total di lapangan.
+- Kunjungan lupa check-out / auto-close: waktu di lokasi + tempuh dari/ke titik itu tidak dihitung; jarak tetap dihitung. Tanpa DB baru. BELUM dites jalan (cek OSRM dari hosting).

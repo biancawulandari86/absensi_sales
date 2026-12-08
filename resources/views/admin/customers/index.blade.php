@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Customers</x-slot>
+    <x-slot name="header">Customer</x-slot>
 
     <div class="max-w-6xl mx-auto space-y-6">
         <form method="GET" class="glass-panel rounded-3xl p-4 flex flex-wrap items-end gap-3">
@@ -48,11 +48,11 @@
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $c->visits_count }}</td>
                                 <td class="py-3">
                                     <div class="flex flex-wrap gap-2 justify-end">
-                                        <a href="{{ route('admin.customers.show', $c) }}" class="act-btn act-view">View</a>
+                                        <a href="{{ route('admin.customers.show', $c) }}" class="act-btn act-view">Lihat</a>
                                         <a href="{{ route('admin.customers.edit', $c) }}" class="act-btn act-edit">Edit</a>
                                         <form id="del-customer-{{ $c->id }}" method="POST" action="{{ route('admin.customers.destroy', $c) }}" class="inline">
                                             @csrf @method('DELETE')
-                                            <button type="button" class="act-btn act-delete" onclick="confirmDelete('del-customer-{{ $c->id }}', 'Hapus customer?', 'Customer yang sudah punya kunjungan tidak bisa dihapus.')">Delete</button>
+                                            <button type="button" class="act-btn act-delete" onclick="confirmDelete('del-customer-{{ $c->id }}', 'Hapus customer?', 'Customer yang sudah punya kunjungan tidak bisa dihapus.')">Hapus</button>
                                         </form>
                                     </div>
                                 </td>

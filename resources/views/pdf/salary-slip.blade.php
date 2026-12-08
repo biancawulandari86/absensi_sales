@@ -157,7 +157,7 @@
     </table>
 
     <div class="footer">
-        <p>{{ now()->format('d F Y') }}</p>
+        <p>{{ now()->translatedFormat('d F Y') }}</p>
         <p>Hormat kami,</p>
         <div class="signature">
             <p>HRD</p>

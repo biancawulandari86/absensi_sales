@@ -10,6 +10,7 @@
                 <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->customer->label }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mulai {{ $ongoing->check_in_at->format('H:i') }} &middot; {{ $ongoing->purpose_label }}</p>
                 <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
+                <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
             @elseif($canStart)
                 <p class="text-sm text-slate-600 dark:text-slate-300">Siap kunjungan berikutnya.</p>
                 <a href="{{ route('karyawan.visits.create') }}" class="btn-primary mt-4">Mulai Kunjungan</a>
@@ -22,7 +23,7 @@
                     @endif
                 </p>
                 @if(!$attendance || !$attendance->check_in)
-                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary mt-4">Check In Kerja</a>
+                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary mt-4">Check-in Kerja</a>
                 @endif
             @endif
         </div>
@@ -46,6 +47,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
             </div>
             <x-route-map :route="$route" distance-id="route-distance" />
+            <a href="{{ route('karyawan.visits.route-report', ['date' => $date]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
         </div>
 
@@ -78,12 +80,15 @@
                                     @else
                                         <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">Selesai</span>
                                     @endif
+                                    @if($v->close_label)
+                                        <span class="badge bg-rose-400/20 text-rose-700 dark:text-rose-300 border-rose-400/30">{{ $v->close_label }}</span>
+                                    @endif
                                     @if($v->is_off_location)
-                                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Off-location</span>
+                                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Di luar lokasi</span>
                                     @endif
                                 </td>
                                 <td class="py-3 text-right">
-                                    <a href="{{ route('karyawan.visits.show', $v) }}" class="act-btn act-view">View</a>
+                                    <a href="{{ route('karyawan.visits.show', $v) }}" class="act-btn act-view">Lihat</a>
                                 </td>
                             </tr>
                         @empty

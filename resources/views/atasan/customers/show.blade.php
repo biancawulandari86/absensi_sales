@@ -32,7 +32,7 @@
             <div class="divide-y divide-slate-300/40 dark:divide-white/10">
                 @forelse($visits as $v)
                     <a href="{{ route('atasan.visits.show', $v) }}" class="flex items-center justify-between py-3 hover:opacity-80">
-                        <span class="text-sm text-slate-800 dark:text-white">{{ $v->check_in_at->format('d M Y H:i') }} &middot; {{ $v->user->name }} &middot; {{ $v->purpose_label }}</span>
+                        <span class="text-sm text-slate-800 dark:text-white">{{ $v->check_in_at->translatedFormat('d M Y H:i') }} &middot; {{ $v->user->name }} &middot; {{ $v->purpose_label }}</span>
                         <span class="text-xs text-slate-500 dark:text-slate-400">{{ $v->duration_minutes !== null ? $v->duration_minutes . ' m' : 'berjalan' }}</span>
                     </a>
                 @empty

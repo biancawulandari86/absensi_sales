@@ -58,7 +58,9 @@ class VisitController extends Controller
         $customers = Customer::forSales($user->id)->where('is_active', true)->orderBy('name')->get();
         $selected = $request->integer('customer') ?: null;
 
-        return view('karyawan.visits.create', compact('customers', 'selected'));
+        $radius = (int) \App\Models\Setting::get('visit_radius', 300);
+
+        return view('karyawan.visits.create', compact('customers', 'selected', 'radius'));
     }
 
     public function store(Request $request)
@@ -114,7 +116,9 @@ class VisitController extends Controller
 
         $visit->load('customer');
 
-        return view('karyawan.visits.check-out', compact('visit'));
+        $radius = (int) \App\Models\Setting::get('visit_radius', 300);
+
+        return view('karyawan.visits.check-out', compact('visit', 'radius'));
     }
 
     public function checkOut(Request $request, Visit $visit)
@@ -139,6 +143,38 @@ class VisitController extends Controller
 
         if (!$result['success']) {
             return back()->withInput($request->except('photo_data', 'photo_stamped'))->with('error', $result['message']);
+        }
+
+        return redirect()->route('karyawan.visits.index')->with('success', $result['message']);
+    }
+
+    public function closeForm(Visit $visit)
+    {
+        abort_unless($visit->user_id === auth()->id(), 403);
+
+        if (!$visit->isOngoing()) {
+            return redirect()->route('karyawan.visits.index')->with('error', 'Kunjungan ini sudah selesai.');
+        }
+
+        $visit->load('customer');
+
+        return view('karyawan.visits.close', compact('visit'));
+    }
+
+    public function close(Request $request, Visit $visit)
+    {
+        abort_unless($visit->user_id === auth()->id(), 403);
+
+        $data = $request->validate([
+            'end_at' => 'required|date',
+            'reason' => 'required|string|min:5|max:500',
+            'notes' => 'nullable|string|max:2000',
+        ]);
+
+        $result = $this->visitService->forceClose(auth()->user(), $visit, $data);
+
+        if (!$result['success']) {
+            return back()->withInput()->with('error', $result['message']);
         }
 
         return redirect()->route('karyawan.visits.index')->with('success', $result['message']);

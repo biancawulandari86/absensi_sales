@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Payroll Management</x-slot>
+    <x-slot name="header">Manajemen Payroll</x-slot>
     @php $rp = fn ($v) => number_format((float) $v, 0, ',', '.'); @endphp
 
     @if($errors->any())
@@ -8,7 +8,7 @@
 
     @if(isset($summary))
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            @foreach(['Total Employees' => $summary['total_employees'], 'Total Payroll' => 'Rp ' . $rp($summary['total_payroll']), 'Average Salary' => 'Rp ' . $rp($summary['average_salary'])] as $label => $value)
+            @foreach(['Total Karyawan' => $summary['total_employees'], 'Total Payroll' => 'Rp ' . $rp($summary['total_payroll']), 'Rata-rata Gaji' => 'Rp ' . $rp($summary['average_salary'])] as $label => $value)
                 <div class="glass-panel liquid-card rounded-3xl p-5">
                     <p class="text-xs text-slate-500 dark:text-slate-400">{{ $label }}</p>
                     <p class="text-2xl font-semibold text-slate-800 dark:text-white mt-1">{{ $value }}</p>
@@ -51,27 +51,27 @@
     </form>
 
     <div class="flex justify-end mb-4">
-        <button type="button" class="btn-primary" x-data x-on:click.prevent="$dispatch('open-modal', 'generate-payroll')">Generate Payroll</button>
+        <button type="button" class="btn-primary" x-data x-on:click.prevent="$dispatch('open-modal', 'generate-payroll')">Buat Payroll</button>
     </div>
 
     <div class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
         <table class="w-full text-sm text-left whitespace-nowrap">
             <thead class="text-xs text-slate-500 dark:text-slate-400">
                 <tr>
-                    <th class="py-2 pr-4 font-medium">Employee</th><th class="py-2 pr-4 font-medium">Period</th><th class="py-2 pr-4 font-medium">Base Salary</th><th class="py-2 pr-4 font-medium">Total Salary</th><th class="py-2 font-medium">Actions</th>
+                    <th class="py-2 pr-4 font-medium">Karyawan</th><th class="py-2 pr-4 font-medium">Periode</th><th class="py-2 pr-4 font-medium">Gaji Pokok</th><th class="py-2 pr-4 font-medium">Total Gaji</th><th class="py-2 font-medium">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
                 @forelse($payrolls as $payroll)
                     <tr>
                         <td class="py-3 pr-4">{{ $payroll->user->name }}<span class="block text-xs text-slate-500">{{ $payroll->user->employee_id }}</span></td>
-                        <td class="py-3 pr-4">{{ \Carbon\Carbon::parse($payroll->period . '-01')->format('F Y') }}</td>
+                        <td class="py-3 pr-4">{{ \Carbon\Carbon::parse($payroll->period . '-01')->translatedFormat('F Y') }}</td>
                         <td class="py-3 pr-4">Rp {{ $rp($payroll->base_salary) }}</td>
                         <td class="py-3 pr-4 font-medium text-slate-900 dark:text-white">Rp {{ $rp($payroll->total_salary) }}</td>
                         <td class="py-3">
                             <div class="flex gap-2">
-                                <a href="{{ route('admin.payrolls.show', $payroll) }}" class="act-btn act-view">View</a>
-                                <a href="{{ route('admin.payrolls.download', $payroll) }}" class="act-btn act-edit">Download</a>
+                                <a href="{{ route('admin.payrolls.show', $payroll) }}" class="act-btn act-view">Lihat</a>
+                                <a href="{{ route('admin.payrolls.download', $payroll) }}" class="act-btn act-edit">Unduh</a>
                             </div>
                         </td>
                     </tr>
@@ -86,14 +86,14 @@
     <x-modal name="generate-payroll" maxWidth="md">
         <form action="{{ route('admin.payrolls.generate') }}" method="POST" class="p-6 space-y-4">
             @csrf
-            <h3 class="text-base font-medium text-slate-800 dark:text-white">Generate Payroll</h3>
-            <label class="block text-xs text-slate-500 dark:text-slate-400">Period
+            <h3 class="text-base font-medium text-slate-800 dark:text-white">Buat Payroll</h3>
+            <label class="block text-xs text-slate-500 dark:text-slate-400">Periode
                 <input type="month" name="period" value="{{ $period }}" required class="glass-input w-full mt-1">
             </label>
             <p class="text-xs text-slate-500 dark:text-slate-400">Semua sales dan atasan. Generate ulang menimpa koreksi slip.</p>
             <div class="flex justify-end gap-3">
-                <button type="button" class="btn-glass glass-panel" x-on:click="$dispatch('close')">Cancel</button>
-                <button type="submit" class="btn-primary">Generate</button>
+                <button type="button" class="btn-glass glass-panel" x-on:click="$dispatch('close')">Batal</button>
+                <button type="submit" class="btn-primary">Buat</button>
             </div>
         </form>
     </x-modal>

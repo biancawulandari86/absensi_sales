@@ -9,7 +9,7 @@
         <div class="lg:col-span-1">
             <label for="f-status" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Status</label>
             <select id="f-status" name="status" class="w-full glass-input">
-                <option value="">All Status</option>
+                <option value="">Semua Status</option>
                 @foreach (['pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $val => $text)
                     <option value="{{ $val }}" @selected(request('status') === $val)>{{ $text }}</option>
                 @endforeach
@@ -17,9 +17,9 @@
         </div>
 
         <div class="lg:col-span-1">
-            <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Employee</label>
+            <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Karyawan</label>
             <select id="f-user" name="user_id" class="w-full glass-input">
-                <option value="">All Employees</option>
+                <option value="">Semua Karyawan</option>
                 @foreach ($employees as $emp)
                     <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}</option>
                 @endforeach
@@ -39,7 +39,7 @@
         @endif
 
         <div class="lg:col-span-1">
-            <label for="f-from" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">From</label>
+            <label for="f-from" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Dari</label>
             <input id="f-from" type="date" name="from" value="{{ request('from') }}" class="w-full glass-input">
         </div>
 

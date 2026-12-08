@@ -29,7 +29,7 @@ class AttendanceService
             ->first();
 
         if ($existing && $existing->check_in) {
-            return ['success' => false, 'message' => 'You have already checked in today'];
+            return ['success' => false, 'message' => 'Anda sudah check-in hari ini'];
         }
 
         $gps = $this->gpsService->validateCoordinates(
@@ -48,7 +48,7 @@ class AttendanceService
         if ($this->faceService->isEnabled()) {
             $faceResult = $this->faceService->verify($photoPath, $user->id);
             if (!$faceResult['verified']) {
-                return ['success' => false, 'message' => 'Face verification failed', 'score' => $faceResult['score']];
+                return ['success' => false, 'message' => 'Verifikasi wajah gagal', 'score' => $faceResult['score']];
             }
             $faceScore = $faceResult['score'];
         }
@@ -76,14 +76,14 @@ class AttendanceService
 
         return [
             'success' => true,
-            'message' => 'Check-in successful',
+            'message' => 'Check-in kerja berhasil',
             'attendance' => $attendance,
             'late_duration' => $lateDuration,
         ];
     }
 
     /**
-     * Check-out harian sales (selesai kerja). Ditolak bila masih ada kunjungan berjalan.
+     * Check-out harian sales (selesai kerja). Kunjungan yang masih berjalan ditutup otomatis (close_type 'auto').
      */
     public function checkOut(User $user, array $data): array
     {
@@ -92,16 +92,11 @@ class AttendanceService
             ->first();
 
         if (!$attendance || !$attendance->check_in) {
-            return ['success' => false, 'message' => 'You have not checked in today'];
+            return ['success' => false, 'message' => 'Anda belum check-in hari ini'];
         }
 
         if ($attendance->check_out) {
-            return ['success' => false, 'message' => 'You have already checked out today'];
-        }
-
-        $ongoing = Visit::where('user_id', $user->id)->where('status', 'ongoing')->exists();
-        if ($ongoing) {
-            return ['success' => false, 'message' => 'Masih ada kunjungan berjalan. Check-out kunjungan dulu sebelum pulang.'];
+            return ['success' => false, 'message' => 'Anda sudah check-out hari ini'];
         }
 
         $gps = $this->gpsService->validateCoordinates(
@@ -141,9 +136,11 @@ class AttendanceService
 
         AuditLog::log('check_out', 'Attendance', $attendance->id, $oldValues, $attendance->toArray());
 
+        $autoClosed = app(VisitService::class)->autoCloseOngoing($user);
+
         return [
             'success' => true,
-            'message' => 'Check-out successful',
+            'message' => 'Check-out kerja berhasil' . ($autoClosed ? " ({$autoClosed} kunjungan berjalan ditutup otomatis)" : ''),
             'attendance' => $attendance,
             'work_duration' => $workDuration,
         ];

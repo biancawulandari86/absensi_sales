@@ -15,13 +15,13 @@ class SettingSeeder extends Seeder
                 'key' => 'face_recognition_enabled',
                 'value' => 'true',
                 'type' => 'boolean',
-                'description' => 'Enable face recognition for attendance',
+                'description' => 'Aktifkan pengenalan wajah untuk absensi',
             ],
             [
                 'key' => 'face_recognition_threshold',
                 'value' => '70',
                 'type' => 'integer',
-                'description' => 'Minimum face recognition score (0-100)',
+                'description' => 'Skor minimum pengenalan wajah (0-100)',
             ],
             
             // Kunjungan sales
@@ -29,7 +29,7 @@ class SettingSeeder extends Seeder
                 'key' => 'visit_radius',
                 'value' => '300',
                 'type' => 'integer',
-                'description' => 'Radius (meter) dari titik customer; di luar itu kunjungan ditandai off-location',
+                'description' => 'Radius (meter) dari titik customer; check-in/out kunjungan wajib di dalam radius (0 = nonaktif)',
             ],
 
             // Company info
@@ -37,13 +37,13 @@ class SettingSeeder extends Seeder
                 'key' => 'company_name',
                 'value' => 'PT. Absensi Modern Indonesia',
                 'type' => 'string',
-                'description' => 'Company name',
+                'description' => 'Nama perusahaan',
             ],
             [
                 'key' => 'company_address',
                 'value' => 'Jl. Sudirman No. 123, Jakarta',
                 'type' => 'string',
-                'description' => 'Company address',
+                'description' => 'Alamat perusahaan',
             ],
         ];
 

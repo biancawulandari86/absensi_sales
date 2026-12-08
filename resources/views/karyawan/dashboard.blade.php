@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Dashboard</x-slot>
+    <x-slot name="header">Dasbor</x-slot>
 
     @php
         $in = $todayAttendance?->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : null;
@@ -29,6 +29,7 @@
             <div class="flex flex-wrap gap-3">
                 @if($ongoing)
                     <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary">Check-out kunjungan</a>
+                    <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel">Lupa check-out?</a>
                 @elseif($in && ! $out)
                     <a href="{{ route('karyawan.visits.create') }}" class="btn-primary">Mulai kunjungan</a>
                     <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-glass glass-panel">Check-out kerja</a>
@@ -77,7 +78,7 @@
                 <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
                     @forelse($recent as $a)
                         <tr>
-                            <td class="py-3 pr-4">{{ $a->date->format('d M Y') }}</td>
+                            <td class="py-3 pr-4">{{ $a->date->translatedFormat('d M Y') }}</td>
                             <td class="py-3 pr-4">{{ $a->check_in ? \Carbon\Carbon::parse($a->check_in)->format('H:i') : '-' }}</td>
                             <td class="py-3 pr-4">{{ $a->check_out ? \Carbon\Carbon::parse($a->check_out)->format('H:i') : '-' }}</td>
                             <td class="py-3">{{ $visitsByDate[$a->date->toDateString()] ?? 0 }}</td>
