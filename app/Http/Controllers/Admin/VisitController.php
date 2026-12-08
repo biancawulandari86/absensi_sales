@@ -84,6 +84,6 @@ class VisitController extends Controller
 
     protected function employees()
     {
-        return User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))->orderBy('name')->get(['id', 'name', 'employee_id']);
+        return User::whereHas('role', fn ($q) => $q->whereIn('name', ['karyawan', 'atasan']))->orderBy('name')->get(['id', 'name', 'employee_id']);
     }
 }

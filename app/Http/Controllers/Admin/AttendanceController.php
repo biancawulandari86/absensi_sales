@@ -34,7 +34,7 @@ class AttendanceController extends Controller
         $attendances = $query->orderBy('date', 'desc')->paginate(20);
 
         // Dropdown Employee di filter (sebelumnya kosong)
-        $employees = User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))->orderBy('name')->get(['id', 'name', 'employee_id']);
+        $employees = User::whereHas('role', fn ($q) => $q->whereIn('name', ['karyawan', 'atasan']))->orderBy('name')->get(['id', 'name', 'employee_id']);
 
         // Izin approved: panel tanggal terpilih (default hari ini) + badge di baris tabel
         $izinDate = \Carbon\Carbon::parse($request->input('date') ?: today());

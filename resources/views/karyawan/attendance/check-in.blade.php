@@ -5,7 +5,7 @@
         <h2 class="text-base font-medium text-slate-800 dark:text-white mb-1">Mulai kerja hari ini</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Tidak ada batas lokasi kantor. Lokasi GPS dan foto dicap waktu otomatis, lalu dikunci.</p>
 
-        <x-capture-form :action="route('karyawan.attendance.check-in.submit')" label="CHECK-IN" submit-text="Check In Sekarang" facing="user">
+        <x-capture-form :action="route(my_route_name('attendance.check-in.submit'))" label="CHECK-IN" submit-text="Check In Sekarang" facing="user">
             <x-slot name="fields">
                 <div>
                     <x-input-label for="first_customer_id" value="Kunjungan pertama (opsional)" />

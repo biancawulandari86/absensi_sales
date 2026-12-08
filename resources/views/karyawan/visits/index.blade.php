@@ -10,11 +10,11 @@
                     <p class="text-xs text-slate-500 dark:text-slate-400">Kunjungan berjalan</p>
                     <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->customer->label }}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mulai {{ $ongoing->check_in_at->format('H:i') }} &middot; {{ $ongoing->purpose_label }}</p>
-                    <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
-                    <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
+                    <a href="{{ route(my_route_name('visits.check-out'), $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
+                    <a href="{{ route(my_route_name('visits.close'), $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
                 @else
                     <p class="text-sm text-slate-600 dark:text-slate-300">Siap kunjungan berikutnya.</p>
-                    <a href="{{ route('karyawan.visits.create') }}" class="btn-primary mt-4">Mulai Kunjungan</a>
+                    <a href="{{ route(my_route_name('visits.create')) }}" class="btn-primary mt-4">Mulai Kunjungan</a>
                 @endif
             </div>
         @endif
@@ -67,11 +67,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button type="submit" class="btn-primary">Tampilkan</button>
-                <a href="{{ route('karyawan.visits.index', ['from' => $today, 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Hari ini</a>
-                <a href="{{ route('karyawan.visits.index', ['from' => now()->subDays(6)->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">7 hari</a>
-                <a href="{{ route('karyawan.visits.index', ['from' => now()->startOfMonth()->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Bulan ini</a>
+                <a href="{{ route(my_route_name('visits.index'), ['from' => $today, 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Hari ini</a>
+                <a href="{{ route(my_route_name('visits.index'), ['from' => now()->subDays(6)->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">7 hari</a>
+                <a href="{{ route(my_route_name('visits.index'), ['from' => now()->startOfMonth()->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Bulan ini</a>
                 @if($filtered)
-                    <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel text-sm">Reset</a>
+                    <a href="{{ route(my_route_name('visits.index')) }}" class="btn-glass glass-panel text-sm">Reset</a>
                 @endif
             </div>
         </form>
@@ -89,7 +89,7 @@
             </div>
             @if($single)
                 <x-route-map :route="$route" distance-id="route-distance" />
-                <a href="{{ route('karyawan.visits.route-report', ['date' => $from]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
+                <a href="{{ route(my_route_name('visits.route-report'), ['date' => $from]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
             @else
                 <x-route-map :route="$route" :road="false" :line="false" />
@@ -136,7 +136,7 @@
                                     @endif
                                 </td>
                                 <td class="py-3 text-right">
-                                    <a href="{{ route('karyawan.visits.show', $v) }}" class="act-btn act-view">Lihat</a>
+                                    <a href="{{ route(my_route_name('visits.show'), $v) }}" class="act-btn act-view">Lihat</a>
                                 </td>
                             </tr>
                         @empty

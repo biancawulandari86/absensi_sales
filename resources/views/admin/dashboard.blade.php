@@ -5,7 +5,7 @@
         $rp = fn ($v) => number_format((float) $v, 0, ',', '.');
     @endphp
     <div class="space-y-6">
-        <section aria-label="Ringkasan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <section aria-label="Ringkasan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5">
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Hadir hari ini</p>
                 <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $counts['present'] }} <span class="text-base font-normal text-slate-500">/ {{ $counts['total'] }} sales</span></p>
@@ -20,6 +20,11 @@
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Menunggu persetujuan</p>
                 <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingIzin + $pendingCuti }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $pendingIzin }} izin · {{ $pendingCuti }} cuti</p>
+            </a>
+            <a href="{{ route('admin.bbm.index', ['status' => 'pending']) }}" class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 block">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Klaim BBM menunggu</p>
+                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingBbm }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">perlu review admin</p>
             </a>
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 min-w-0">
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Payroll bulan ini</p>

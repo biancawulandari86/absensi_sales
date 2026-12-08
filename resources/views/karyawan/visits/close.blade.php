@@ -10,7 +10,7 @@
             Pakai ini hanya kalau lupa check-out dan sudah pindah tempat. Tanpa foto dan tanpa cek lokasi. Kunjungan ditandai "Lupa check-out" dan durasinya tidak dihitung. Atasan bisa melihat jumlahnya.
         </div>
 
-        <form method="POST" action="{{ route('karyawan.visits.close.submit', $visit) }}" class="space-y-6">
+        <form method="POST" action="{{ route(my_route_name('visits.close.submit'), $visit) }}" class="space-y-6">
             @csrf
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -39,7 +39,7 @@
             </div>
             <div class="flex gap-3">
                 <button type="submit" class="btn-primary">Tutup Kunjungan</button>
-                <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel">Batal</a>
+                <a href="{{ route(my_route_name('visits.index')) }}" class="btn-glass glass-panel">Batal</a>
             </div>
         </form>
     </div>

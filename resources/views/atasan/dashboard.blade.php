@@ -1,7 +1,43 @@
 <x-app-layout>
     <x-slot name="header">Dasbor Atasan</x-slot>
 
+    @php
+        $in = $myAttendance?->check_in ? \Carbon\Carbon::parse($myAttendance->check_in)->format('H:i') : null;
+        $out = $myAttendance?->check_out ? \Carbon\Carbon::parse($myAttendance->check_out)->format('H:i') : null;
+    @endphp
+
     <div class="space-y-6">
+        {{-- Status kerja atasan sendiri + aksi berikutnya --}}
+        <section aria-label="Status saya hari ini" class="glass-panel liquid-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Saya hari ini, {{ now()->translatedFormat('l d F Y') }}</p>
+                @if($myOngoing)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang kunjungan</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $myOngoing->customer->label }}</p>
+                @elseif($out)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Kerja selesai</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }} · pulang {{ $out }}</p>
+                @elseif($in)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang bekerja</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }}</p>
+                @else
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum check-in</p>
+                @endif
+            </div>
+            <div class="flex flex-wrap gap-3">
+                @if($myOngoing)
+                    <a href="{{ route('atasan.saya.visits.check-out', $myOngoing) }}" class="btn-primary">Check-out kunjungan</a>
+                    <a href="{{ route('atasan.saya.visits.close', $myOngoing) }}" class="btn-glass glass-panel">Lupa check-out?</a>
+                @elseif($in && ! $out)
+                    <a href="{{ route('atasan.saya.visits.create') }}" class="btn-primary">Mulai kunjungan</a>
+                    <a href="{{ route('atasan.saya.attendance.check-out') }}" class="btn-glass glass-panel">Check-out kerja</a>
+                @elseif(! $in)
+                    <a href="{{ route('atasan.saya.attendance.check-in') }}" class="btn-primary">Check-in sekarang</a>
+                @endif
+                <a href="{{ route('atasan.saya.bbm.create') }}" class="btn-glass glass-panel">Klaim BBM</a>
+            </div>
+        </section>
+
         <section aria-label="Ringkasan tim" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Tim saya</p>

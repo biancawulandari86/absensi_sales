@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-09 (check-in kerja pilih customer pertama)
+Terakhir diupdate: 2026-12-10 (klaim BBM + kendaraan + atasan kunjungan)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -269,3 +269,69 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 4. File: `Karyawan/AttendanceController` (checkInForm, checkIn), `karyawan/attendance/check-in.blade.php`. Tanpa SQL baru. WAJIB `php artisan view:clear`. BELUM dites jalan.
 5. Tes: check-in pilih customer -> landing form kunjungan dengan customer terpilih + peta A->B; check-in tanpa pilih -> Absensi; customer tanpa titik lokasi -> pesan di form kunjungan; customer milik sales lain (manipulasi ID) -> diabaikan.
 6. Ide lanjut (belum): simpan rencana di kolom `attendances.first_customer_id` (tampil ke atasan), daftar rencana banyak customer, tandai customer tanpa titik di dropdown.
+
+## MENU KUNJUNGAN ADMIN (2026-12-09) — penjelasan + cek
+1. Menu Kunjungan admin (`/admin/visits`) = daftar SEMUA kunjungan customer semua sales (bukan absensi kerja). Tanpa filter = semua; ada rekap per sales, peta (tanggal saja = peta semua sales berwarna; sales + tanggal = rute), tabel, klik Lihat = detail foto/peta. Atasan: menu Kunjungan Tim, hanya bawahan (`supervisor_id`). Header admin diubah dari "Visits" jadi "Kunjungan".
+2. Kasus user: kunjungan tidak muncul di admin. Kode tidak punya filter bawaan, jadi penyebab paling mungkin: (a) yang dilakukan baru Check-in KERJA (masuk menu Absensi, bukan Kunjungan) — kunjungan baru ada setelah Mulai Kunjungan -> Check-in Kunjungan sukses (pesan "Check-in kunjungan berhasil"); pilih customer di check-in kerja hanya mengarahkan ke form, belum membuat kunjungan; (b) filter nyangkut di URL -> klik Reset; (c) akun atasan dan sales belum punya `supervisor_id`; (d) deploy belum terbaru.
+3. Cek: halaman Kunjungan di akun sales harus menampilkan baris (Berjalan/Selesai). Ada di sales tapi tidak di admin = laporkan URL + filter. Tidak ada di sales = kunjungan belum tersimpan (lihat pesan error / Vercel Logs).
+
+## KLAIM BBM + KENDARAAN + ATASAN KUNJUNGAN (2026-12-10) — baru
+Keputusan user (hasil diskusi):
+1. Klaim BBM = audit/monitoring saja. TIDAK masuk payroll, item operasional BBM di menu Gaji tidak disentuh.
+2. Sales + atasan boleh klaim (atasan biasanya pakai mobil). Admin yang ACC (atasan tidak ACC).
+3. Km resmi = selisih odometer antar klaim disetujui. Km GPS kerja = pembanding. Gabungan A (odometer) + B (GPS).
+4. Master kendaraan: plat, merk, jenis BBM, km/liter, pemakai. Konsumsi km/liter dipakai hitung liter wajar.
+5. Atasan boleh KUNJUNGAN ke customer milik sales bawahannya SAJA. Customer sales atasan lain / pool / sales tanpa supervisor: tidak bisa dikunjungi, tidak bisa dilihat. Atasan jadi bisa check-in/out kerja.
+
+Yang dibuat:
+1. Tabel `vehicles` + `fuel_claims`. SQL `supabase/11_bbm.sql` (WAJIB sekali setelah 10) atau migrasi `2026_12_10_100000_create_fuel_tables`.
+2. Form klaim (sales `/karyawan/bbm`, atasan `/atasan/saya/bbm`): kendaraan, tanggal nota, jenis BBM, liter, total (harga/liter dihitung), odometer, centang isi penuh, foto nota (jpg/png, dikecilkan di browser, maks 4MB), catatan. Odometer harus > klaim sebelumnya (non-ditolak). Klaim kembar ditolak. Hapus hanya saat menunggu.
+3. Admin: menu Klaim BBM dengan tab Klaim | Audit km vs liter | Kendaraan. Review klaim: foto nota, cek km vs liter, Setujui (odometer boleh dikoreksi, dicek urutan terhadap klaim disetujui lain) atau Tolak (alasan wajib). Audit per kendaraan per periode (maks 92 hari) + toleransi % (default 20).
+4. Flag audit: merah = liter nota > wajar + toleransi, odometer < km GPS. Kuning = odometer > km GPS + toleransi (kemungkinan pakai pribadi), liter terlalu sedikit, tanpa data GPS. Info = klaim pertama tanpa pembanding / ada klaim tidak penuh.
+5. Atasan: grup rute `atasan.saya.*` (absensi, kunjungan, BBM) pakai controller sales yang sama lewat helper `my_route_name()`. Menu baru: Absensi Saya, Kunjungan Saya, Klaim BBM. Akses customer: `Customer::scopeVisitableBy` + cek ulang di `VisitService::start`. Laporan rute atasan sendiri: `atasan.saya.visits.route-report`.
+6. File: `app/Support/helpers.php`, `Models/{Vehicle,FuelClaim}`, `Services/FuelAuditService`, `Admin/{FuelClaimController,VehicleController}`, `Karyawan/FuelClaimController`, view `karyawan/bbm/*`, `admin/bbm/*`, komponen `bbm-tabs` + `fuel-flags`. Diubah: `Customer`, `VisitService`, `Karyawan/{Attendance,Visit}Controller` + view absensi/kunjungan, `VisitRouteReportController`, `visits/route-report`, 3 sidebar, `routes/web.php`.
+
+ASUMSI (konfirmasi user):
+- Tiap klaim = isi penuh (full tank) kecuali centang dilepas; liter wajar hanya valid untuk isi penuh.
+- Km GPS dihitung untuk hari (klaim sebelumnya, klaim ini], milik pemakai kendaraan. Km GPS = batas bawah (hanya titik kerja + kunjungan, bukan seluruh pemakaian).
+- Satu kendaraan = satu pemakai; satu pemakai boleh banyak kendaraan.
+- Atasan kunjungan tercatat atas nama atasan; TIDAK tampil di daftar Kunjungan si sales. Tampil di admin.
+- Efek samping: payroll atasan (operasional per hari hadir, potongan absen) kini ikut data absensi atasan karena atasan bisa check-in.
+- Lampiran nota di bucket public (sama seperti lampiran lain).
+
+Risiko: audit menghitung rute lewat OSRM per hari (cache 30 hari hari lampau). Muat pertama untuk periode panjang bisa lambat / kena timeout Vercel; produksi pasang OSRM sendiri atau persempit periode.
+
+WAJIB setelah deploy: jalankan `11_bbm.sql`, `php artisan view:clear`. Tanpa perubahan JS, tanpa `npm run build`. BELUM dites jalan di Laravel (sandbox tanpa composer; hanya `php -l` + keseimbangan Blade).
+
+Tes:
+- Admin tambah kendaraan, pasang ke sales + ke atasan. Pemakai tanpa kendaraan: tombol klaim hilang, pesan jelas.
+- Sales klaim 1 (odometer 10.000), admin setujui. Klaim 2 (odometer 10.300, liter sesuai) setujui = review tanpa flag. Odometer <= 10.000 = ditolak form. Klaim 3 liter berlebih = flag merah.
+- Hari kerja tanpa check-in/kunjungan di rentang = flag kuning "tanpa data GPS".
+- Atasan: check-in kerja, Kunjungan Saya hanya menampilkan customer bawahan; URL kunjungan ke customer sales lain = ditolak; Absensi Tim + Kunjungan Tim tetap hanya bawahan; route-report atasan sendiri jalan; sales tanpa supervisor tidak muncul.
+- Admin Kunjungan menampilkan kunjungan atasan. Sales tidak melihat kunjungan atasan di daftarnya.
+
+Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BBM, preselect jenis BBM dari kendaraan, atasan ACC klaim bawahan, lampiran nota bucket privat, saran konsumsi km/liter dari data riil.
+
+## SUSULAN: ADMIN BISA FILTER ATASAN (2026-12-10)
+1. Dropdown pegawai admin di Kunjungan, Absensi, Laporan rute kini karyawan + atasan (sebelumnya hanya karyawan). Kunjungan, rute, dan absensi atasan bisa difilter/dilihat admin. Peta semua sales ikut menampilkan atasan (warna sendiri).
+2. Dashboard insights admin TIDAK diubah: tetap hanya sales (KPI hadir x / total sales tidak bercampur atasan).
+3. File: `Admin/VisitController`, `Admin/AttendanceController`, `VisitRouteReportController`. Tanpa SQL. BELUM dites jalan.
+4. Tes: admin Kunjungan filter nama atasan; laporan rute admin pilih atasan; Absensi admin filter atasan.
+5. Masih belum: kartu klaim BBM menunggu di dashboard admin, Excel/PDF audit BBM, jenis BBM otomatis dari kendaraan, tombol aksi di dashboard atasan.
+
+## SUSULAN 2: 3 GAP KECIL (2026-12-10)
+1. Filter atasan admin: dicek ulang, sudah ada di kode (Admin/VisitController, Admin/AttendanceController, VisitRouteReportController). Tidak ada perubahan. Controller masih karyawan-only: Admin/CustomerController, Admin/ReportController, Admin/CutiController (sengaja, belum diminta).
+2. Dashboard admin: kartu "Klaim BBM menunggu" (jumlah `fuel_claims.status = pending`), link ke `admin.bbm.index?status=pending`. Grid ringkasan jadi `xl:grid-cols-5`. File: `Admin/DashboardController` (`$pendingBbm`), `admin/dashboard.blade.php`.
+3. Form klaim BBM: jenis BBM otomatis terisi dari kendaraan terpilih (Alpine `fuel` + `$watch('vid')`), tetap bisa diganti manual; old() tetap dihormati. File: `karyawan/bbm/create.blade.php`.
+4. Dashboard atasan: panel "Saya hari ini" (status kerja sendiri) + tombol Check-in sekarang / Mulai kunjungan / Check-out kerja / Check-out kunjungan / Lupa check-out / Klaim BBM, rute `atasan.saya.*`. File: `Atasan/DashboardController` (`$myAttendance`, `$myOngoing`), `atasan/dashboard.blade.php`.
+5. Tanpa SQL, tanpa `npm run build`. WAJIB `php artisan view:clear`. BELUM dites jalan (sandbox tanpa php).
+6. Tes: admin dashboard kartu BBM angka sesuai klaim pending, klik -> daftar terfilter. Form BBM pilih kendaraan -> jenis BBM berubah sesuai kendaraan, ganti manual tetap terkirim. Atasan belum check-in -> tombol Check-in; setelah check-in -> Mulai kunjungan; saat kunjungan berjalan -> Check-out kunjungan.
+7. Masih belum: Excel/PDF audit BBM, design.md catat halaman BBM, tes jalan semua kode BBM (prioritas klaim, review, audit, akses customer atasan, timeout OSRM audit), atasan ACC klaim bawahan, lampiran nota bucket privat.
+
+## SUSULAN 3: UNDUH AUDIT BBM EXCEL/PDF (2026-12-10)
+1. Halaman Audit BBM punya tombol Unduh Excel dan Unduh PDF (tampil hanya bila ada baris dan rentang <= 92 hari). Ikut filter aktif (from, to, user_id).
+2. Route baru `admin.bbm.audit.export` (`GET /admin/bbm/audit/export?format=xlsx|pdf`). Rentang > 92 hari atau tanpa klaim disetujui = kembali dengan pesan error (ditampilkan di atas tabel).
+3. `Admin/FuelClaimController`: logika hitung dipindah ke `buildAudit()` (dipakai `audit` + `auditExport`). Excel pakai `ReportExport` (maatwebsite). PDF pakai dompdf, view `reports/fuel-audit-pdf.blade.php` (A4 landscape). Kolom Excel: Plat, Pemakai, Km/L, Klaim, Total, Km odometer, Km GPS, Liter wajar, Liter nota, Selisih %, Catatan (flag: MERAH/KUNING/INFO).
+4. Tanpa SQL, tanpa npm build. WAJIB `php artisan view:clear` (+ `route:clear` bila route di-cache). BELUM dites jalan.
+5. Tes: audit periode berisi klaim disetujui -> unduh Excel (kolom benar, angka bukan teks) dan PDF (landscape, flag berwarna). Periode kosong / > 92 hari -> tombol hilang; URL manual -> pesan error. Filter pemakai ikut terbawa.
+6. design.md sudah dicatat (halaman BBM, kartu KPI BBM, panel atasan). Masih belum: tes jalan semua kode BBM, atasan ACC klaim bawahan, lampiran nota bucket privat.

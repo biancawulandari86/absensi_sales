@@ -17,6 +17,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Helper my_route_name() / my_route_prefix() (rute sales + atasan "saya")
+        require_once app_path('Support/helpers.php');
+
         // Fix boolean = integer di Postgres saat ATTR_EMULATE_PREPARES aktif (lihat PgsqlConnection)
         Connection::resolverFor('pgsql', function ($connection, $database, $prefix, $config) {
             return new PgsqlConnection($connection, $database, $prefix, $config);

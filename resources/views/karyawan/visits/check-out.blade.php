@@ -29,7 +29,7 @@
                 <span class="text-amber-700 dark:text-amber-300">Customer belum punya titik lokasi, check-out tidak bisa. Tambahkan titik lewat Edit customer.</span>
             @endif
         </p>
-        <x-capture-form :action="route('karyawan.visits.check-out.submit', $visit)" label="VISIT OUT" :extra="$visit->customer->label" submit-text="Selesaikan Kunjungan" facing="environment">
+        <x-capture-form :action="route(my_route_name('visits.check-out.submit'), $visit)" label="VISIT OUT" :extra="$visit->customer->label" submit-text="Selesaikan Kunjungan" facing="environment">
             <x-slot name="after">
                 <div>
                     <x-input-label for="notes" value="Hasil / catatan kunjungan" />

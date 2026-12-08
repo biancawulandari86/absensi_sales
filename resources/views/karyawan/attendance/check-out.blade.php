@@ -8,6 +8,6 @@
             Selesaikan semua kunjungan yang berjalan sebelum check-out.
         </p>
 
-        <x-capture-form :action="route('karyawan.attendance.check-out.submit')" label="CHECK-OUT" submit-text="Check Out Sekarang" facing="user" />
+        <x-capture-form :action="route(my_route_name('attendance.check-out.submit'))" label="CHECK-OUT" submit-text="Check Out Sekarang" facing="user" />
     </div>
 </x-app-layout>

@@ -15,3 +15,5 @@ Alternatif tanpa SQL Editor: `php artisan migrate --force && php artisan db:seed
 - `07_payroll_period.sql`: rentang periode payroll. Jalankan sekali setelah 06.
 - `08_operational_items.sql`: rincian biaya operasional. Jalankan sekali setelah 07.
 - `09_cuti.sql`: jenis cuti + saldo cuti per sales. Jalankan sekali setelah 08.
+- `10_visit_lupa_checkout.sql`: kolom `close_type`, `close_reason` di `visits`. Jalankan sekali setelah 09.
+- `11_bbm.sql`: tabel `vehicles` + `fuel_claims` (klaim BBM). Jalankan sekali setelah 10.

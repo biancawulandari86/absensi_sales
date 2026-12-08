@@ -33,6 +33,13 @@
     <span class="nav-label">Customer</span><span class="nav-tooltip">Customer</span>
 </x-nav-link>
 
+<x-nav-link href="{{ route('admin.bbm.index') }}" :active="request()->routeIs('admin.bbm.*', 'admin.vehicles.*')">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path>
+    </svg>
+    <span class="nav-label">Klaim BBM</span><span class="nav-tooltip">Klaim BBM</span>
+</x-nav-link>
+
 <x-nav-link href="{{ route('admin.leaves.index') }}" :active="request()->routeIs('admin.leaves.*')">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>

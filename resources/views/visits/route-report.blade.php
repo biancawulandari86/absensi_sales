@@ -1,6 +1,6 @@
 @php
     use App\Services\DailyRouteReport as R;
-    $isSelf = $prefix === 'karyawan';
+    $isSelf = in_array($prefix, ['karyawan', 'atasan.saya'], true);
     $km = fn ($m) => $m === null ? '-' : \App\Support\Geo::format($m);
 @endphp
 <x-app-layout>

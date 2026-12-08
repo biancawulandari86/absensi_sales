@@ -69,7 +69,7 @@ class VisitController extends Controller
         $ongoing = Visit::with('customer')->where('user_id', $user->id)->where('status', 'ongoing')->first();
         $canStart = $attendance && $attendance->check_in && !$attendance->check_out && !$ongoing;
 
-        $customers = Customer::forSales($user->id)->orderBy('name')->get();
+        $customers = Customer::visitableBy($user)->orderBy('name')->get();
         $filtered = $request->hasAny(['customer_id', 'purpose', 'status', 'flag']) || $from !== $today || !$single;
 
         return view('karyawan.visits.index', compact('visits', 'route', 'from', 'to', 'single', 'ongoing', 'canStart', 'customers', 'filtered', 'today'));
@@ -81,14 +81,14 @@ class VisitController extends Controller
 
         $attendance = Attendance::where('user_id', $user->id)->whereDate('date', Carbon::today())->first();
         if (!$attendance || !$attendance->check_in || $attendance->check_out) {
-            return redirect()->route('karyawan.attendance.index')->with('error', 'Check-in kerja dulu (dan belum check-out) sebelum mulai kunjungan.');
+            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Check-in kerja dulu (dan belum check-out) sebelum mulai kunjungan.');
         }
 
         if (Visit::where('user_id', $user->id)->where('status', 'ongoing')->exists()) {
-            return redirect()->route('karyawan.visits.index')->with('error', 'Masih ada kunjungan berjalan. Check-out kunjungan itu dulu.');
+            return redirect()->route(my_route_name('visits.index'))->with('error', 'Masih ada kunjungan berjalan. Check-out kunjungan itu dulu.');
         }
 
-        $customers = Customer::forSales($user->id)->where('is_active', true)->orderBy('name')->get();
+        $customers = Customer::visitableBy($user)->where('is_active', true)->orderBy('name')->get();
         $selected = $request->integer('customer') ?: null;
 
         $radius = (int) \App\Models\Setting::get('visit_radius', 300);
@@ -109,7 +109,7 @@ class VisitController extends Controller
             'address' => 'nullable|string|max:1000',
         ]);
 
-        $customer = Customer::forSales(auth()->id())->where('is_active', true)->find($data['customer_id']);
+        $customer = Customer::visitableBy(auth()->user())->where('is_active', true)->find($data['customer_id']);
         if (!$customer) {
             return back()->withInput($request->except('photo_data', 'photo_stamped'))->with('error', 'Customer tidak ditemukan atau tidak aktif.');
         }
@@ -126,7 +126,7 @@ class VisitController extends Controller
 
         $msg = $result['message'] . ($result['off_location'] ? ' (ditandai di luar radius customer)' : '');
 
-        return redirect()->route('karyawan.visits.index')->with('success', $msg);
+        return redirect()->route(my_route_name('visits.index'))->with('success', $msg);
     }
 
     public function show(Visit $visit)
@@ -134,7 +134,7 @@ class VisitController extends Controller
         abort_unless($visit->user_id === auth()->id(), 403);
         $visit->load('customer');
 
-        $prefix = 'karyawan';
+        $prefix = my_route_prefix();
 
         return view('visits.detail', compact('visit', 'prefix'));
     }
@@ -144,7 +144,7 @@ class VisitController extends Controller
         abort_unless($visit->user_id === auth()->id(), 403);
 
         if (!$visit->isOngoing()) {
-            return redirect()->route('karyawan.visits.index')->with('error', 'Kunjungan ini sudah selesai.');
+            return redirect()->route(my_route_name('visits.index'))->with('error', 'Kunjungan ini sudah selesai.');
         }
 
         $visit->load('customer');
@@ -178,7 +178,7 @@ class VisitController extends Controller
             return back()->withInput($request->except('photo_data', 'photo_stamped'))->with('error', $result['message']);
         }
 
-        return redirect()->route('karyawan.visits.index')->with('success', $result['message']);
+        return redirect()->route(my_route_name('visits.index'))->with('success', $result['message']);
     }
 
     public function closeForm(Visit $visit)
@@ -186,7 +186,7 @@ class VisitController extends Controller
         abort_unless($visit->user_id === auth()->id(), 403);
 
         if (!$visit->isOngoing()) {
-            return redirect()->route('karyawan.visits.index')->with('error', 'Kunjungan ini sudah selesai.');
+            return redirect()->route(my_route_name('visits.index'))->with('error', 'Kunjungan ini sudah selesai.');
         }
 
         $visit->load('customer');
@@ -212,7 +212,7 @@ class VisitController extends Controller
             return back()->withInput()->with('error', $result['message']);
         }
 
-        return redirect()->route('karyawan.visits.index')->with('success', $result['message']);
+        return redirect()->route(my_route_name('visits.index'))->with('success', $result['message']);
     }
 
     protected function failed(string $what, \Throwable $e, Request $request)

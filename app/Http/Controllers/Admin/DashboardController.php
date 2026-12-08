@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\FuelClaim;
 use App\Models\Leave;
 use App\Models\Payroll;
 use App\Services\DashboardInsights;
@@ -26,10 +27,12 @@ class DashboardController extends Controller
         $pendingList = Leave::with('user', 'leaveType')->where('status', 'pending')
             ->orderBy('created_at')->take(6)->get();
 
+        $pendingBbm = FuelClaim::where('status', 'pending')->count();
+
         $monthlyPayroll = Payroll::where('period', Carbon::now()->format('Y-m'))->sum('total_salary');
 
         $insight = $insights->build($sales, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        return view('admin.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'monthlyPayroll'));
+        return view('admin.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'pendingBbm', 'monthlyPayroll'));
     }
 }

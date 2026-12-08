@@ -11,8 +11,12 @@
 
     <div class="max-w-2xl mx-auto glass-panel liquid-card rounded-3xl p-6">
         @if($customers->isEmpty())
-            <p class="text-sm text-slate-600 dark:text-slate-300">Belum ada customer aktif.</p>
-            <a href="{{ route('karyawan.customers.create') }}" class="btn-primary mt-4">Tambah Customer</a>
+            @if(auth()->user()->isAtasan())
+                <p class="text-sm text-slate-600 dark:text-slate-300">Belum ada customer aktif milik sales bawahan Anda.</p>
+            @else
+                <p class="text-sm text-slate-600 dark:text-slate-300">Belum ada customer aktif.</p>
+                <a href="{{ route('karyawan.customers.create') }}" class="btn-primary mt-4">Tambah Customer</a>
+            @endif
         @else
             <h2 class="text-base font-medium text-slate-800 dark:text-white mb-1">Check-in di lokasi customer</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Pilih customer, lalu ambil GPS dan foto di lokasi. Foto dicap waktu otomatis.</p>
@@ -61,7 +65,7 @@
                     <span x-show="dist !== null" x-text="inRadius ? 'Jarak ' + dist + ' m. Dalam radius ' + radius + ' m, check-in bisa.' : 'Jarak ' + dist + ' m. Di luar radius ' + radius + ' m, check-in ditolak. Dekati lokasi customer.'"></span>
                 </p>
 
-                <x-capture-form :action="route('karyawan.visits.store')" label="VISIT IN" submit-text="Check-in Kunjungan" facing="environment">
+                <x-capture-form :action="route(my_route_name('visits.store'))" label="VISIT IN" submit-text="Check-in Kunjungan" facing="environment">
                     <x-slot name="fields">
                         <div>
                             <x-input-label for="customer_id" value="Customer" />

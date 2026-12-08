@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Atasan;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\User;
+use App\Models\Visit;
 use App\Services\DashboardInsights;
 use Illuminate\Http\Request;
 
@@ -25,8 +27,12 @@ class DashboardController extends Controller
         $pendingCuti = (clone $pending)->where('type', 'annual')->count();
         $pendingList = (clone $pending)->with('user', 'leaveType')->orderBy('created_at')->take(6)->get();
 
+        // Status kerja atasan sendiri (untuk tombol aksi check-in / kunjungan)
+        $myAttendance = Attendance::where('user_id', auth()->id())->whereDate('date', today())->first();
+        $myOngoing = Visit::with('customer')->where('user_id', auth()->id())->where('status', 'ongoing')->first();
+
         $insight = $insights->build($team, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        return view('atasan.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList'));
+        return view('atasan.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'myAttendance', 'myOngoing'));
     }
 }

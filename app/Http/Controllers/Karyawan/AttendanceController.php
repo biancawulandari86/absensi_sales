@@ -40,7 +40,7 @@ class AttendanceController extends Controller
 
     public function checkInForm()
     {
-        $customers = Customer::forSales(auth()->id())->where('is_active', true)->orderBy('name')->get();
+        $customers = Customer::visitableBy(auth()->user())->where('is_active', true)->orderBy('name')->get();
 
         return view('karyawan.attendance.check-in', compact('customers'));
     }
@@ -75,16 +75,16 @@ class AttendanceController extends Controller
         if ($result['success']) {
             // Sales pilih customer tujuan pertama: langsung ke form mulai kunjungan (customer terpilih)
             if ($request->filled('first_customer_id')) {
-                $customer = Customer::forSales(auth()->id())->where('is_active', true)->find($request->first_customer_id);
+                $customer = Customer::visitableBy(auth()->user())->where('is_active', true)->find($request->first_customer_id);
                 if ($customer) {
                     return redirect()
-                        ->route('karyawan.visits.create', ['customer' => $customer->id])
+                        ->route(my_route_name('visits.create'), ['customer' => $customer->id])
                         ->with('success', $result['message'] . ' Lanjut mulai kunjungan ke ' . $customer->label . '.');
                 }
             }
 
             return redirect()
-                ->route('karyawan.attendance.index')
+                ->route(my_route_name('attendance.index'))
                 ->with('success', $result['message']);
         }
 
@@ -102,13 +102,13 @@ class AttendanceController extends Controller
 
         if (!$todayAttendance || !$todayAttendance->check_in) {
             return redirect()
-                ->route('karyawan.attendance.index')
+                ->route(my_route_name('attendance.index'))
                 ->with('error', 'Anda belum check-in hari ini');
         }
 
         if ($todayAttendance->check_out) {
             return redirect()
-                ->route('karyawan.attendance.index')
+                ->route(my_route_name('attendance.index'))
                 ->with('error', 'Anda sudah check-out hari ini');
         }
 
@@ -143,7 +143,7 @@ class AttendanceController extends Controller
 
         if ($result['success']) {
             return redirect()
-                ->route('karyawan.attendance.index')
+                ->route(my_route_name('attendance.index'))
                 ->with('success', $result['message']);
         }
 

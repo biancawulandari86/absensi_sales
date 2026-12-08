@@ -46,13 +46,13 @@
 
             <div class="mt-6 flex flex-wrap gap-3">
                 @if($canCheckIn)
-                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary flex-1">Check-in</a>
+                    <a href="{{ route(my_route_name('attendance.check-in')) }}" class="btn-primary flex-1">Check-in</a>
                 @endif
                 @if($canCheckOut)
-                    <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel flex-1">Kunjungan hari ini</a>
-                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-primary flex-1">Check-out</a>
+                    <a href="{{ route(my_route_name('visits.index')) }}" class="btn-glass glass-panel flex-1">Kunjungan hari ini</a>
+                    <a href="{{ route(my_route_name('attendance.check-out')) }}" class="btn-primary flex-1">Check-out</a>
                 @endif
-                <a href="{{ route('karyawan.attendance.history') }}" class="btn-glass glass-panel flex-1">Riwayat</a>
+                <a href="{{ route(my_route_name('attendance.history')) }}" class="btn-glass glass-panel flex-1">Riwayat</a>
             </div>
         </div>
     </div>

@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">{{ $prefix === 'admin' ? 'Visits' : 'Kunjungan Tim' }}</x-slot>
+    <x-slot name="header">{{ $prefix === 'admin' ? 'Kunjungan' : 'Kunjungan Tim' }}</x-slot>
 
     <div class="max-w-6xl mx-auto space-y-6">
 

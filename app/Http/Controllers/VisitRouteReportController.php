@@ -15,8 +15,10 @@ class VisitRouteReportController extends Controller
 
     public function __invoke(Request $request)
     {
-        $prefix = explode('.', (string) $request->route()->getName())[0];
-        abort_unless(in_array($prefix, ['admin', 'atasan', 'karyawan'], true), 404);
+        $routeName = (string) $request->route()->getName();
+        // atasan.saya.* = laporan rute atasan sendiri (seperti sales); atasan.* = laporan bawahan
+        $prefix = str_starts_with($routeName, 'atasan.saya.') ? 'atasan.saya' : explode('.', $routeName)[0];
+        abort_unless(in_array($prefix, ['admin', 'atasan', 'atasan.saya', 'karyawan'], true), 404);
 
         $request->validate([
             'user_id' => 'nullable|integer',
@@ -28,12 +30,12 @@ class VisitRouteReportController extends Controller
 
         $employees = collect();
         if ($prefix === 'admin') {
-            $employees = User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))->orderBy('name')->get(['id', 'name', 'employee_id']);
+            $employees = User::whereHas('role', fn ($q) => $q->whereIn('name', ['karyawan', 'atasan']))->orderBy('name')->get(['id', 'name', 'employee_id']);
         } elseif ($prefix === 'atasan') {
             $employees = User::where('supervisor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'employee_id']);
         }
 
-        if ($prefix === 'karyawan') {
+        if (in_array($prefix, ['karyawan', 'atasan.saya'], true)) {
             $sales = auth()->user();
         } else {
             $sales = $request->filled('user_id') ? $employees->firstWhere('id', (int) $request->user_id) : null;

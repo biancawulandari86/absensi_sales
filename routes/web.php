@@ -83,6 +83,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/settings', [App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
     Route::post('/settings', [App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
     
+    // Klaim BBM (review + audit) + master kendaraan
+    Route::get('/bbm', [App\Http\Controllers\Admin\FuelClaimController::class, 'index'])->name('bbm.index');
+    Route::get('/bbm/audit', [App\Http\Controllers\Admin\FuelClaimController::class, 'audit'])->name('bbm.audit');
+    Route::get('/bbm/audit/export', [App\Http\Controllers\Admin\FuelClaimController::class, 'auditExport'])->name('bbm.audit.export');
+    Route::post('/bbm/tolerance', [App\Http\Controllers\Admin\FuelClaimController::class, 'tolerance'])->name('bbm.tolerance');
+    Route::get('/bbm/{claim}', [App\Http\Controllers\Admin\FuelClaimController::class, 'show'])->name('bbm.show');
+    Route::post('/bbm/{claim}/approve', [App\Http\Controllers\Admin\FuelClaimController::class, 'approve'])->name('bbm.approve');
+    Route::post('/bbm/{claim}/reject', [App\Http\Controllers\Admin\FuelClaimController::class, 'reject'])->name('bbm.reject');
+    Route::resource('vehicles', App\Http\Controllers\Admin\VehicleController::class)->only(['index', 'store', 'update', 'destroy']);
+
     // Audit logs
     Route::get('/audit-logs', [App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
 });
@@ -123,6 +133,33 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     Route::get('/reports', [App\Http\Controllers\Atasan\ReportController::class, 'index'])->name('reports.index');
     Route::match(['get', 'post'], '/reports/attendance', [App\Http\Controllers\Atasan\ReportController::class, 'attendance'])->name('reports.attendance');
     Route::match(['get', 'post'], '/reports/leave', [App\Http\Controllers\Atasan\ReportController::class, 'leave'])->name('reports.leave');
+
+    // Absensi + kunjungan + klaim BBM atasan sendiri (atasan.saya.*). Controller sama dengan sales (lihat helper my_route_name).
+    // Kunjungan atasan hanya ke customer milik sales bawahannya (Customer::scopeVisitableBy).
+    Route::prefix('saya')->name('saya.')->group(function () {
+        Route::get('/attendance', [App\Http\Controllers\Karyawan\AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('/attendance/check-in', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkInForm'])->name('attendance.check-in');
+        Route::post('/attendance/check-in', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkIn'])->name('attendance.check-in.submit');
+        Route::get('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
+        Route::post('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOut'])->name('attendance.check-out.submit');
+        Route::get('/attendance/history', [App\Http\Controllers\Karyawan\AttendanceController::class, 'history'])->name('attendance.history');
+
+        Route::get('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'index'])->name('visits.index');
+        Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
+        Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');
+        Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
+        Route::get('/visits/{visit}', [App\Http\Controllers\Karyawan\VisitController::class, 'show'])->name('visits.show');
+        Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
+        Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
+        Route::get('/visits/{visit}/close', [App\Http\Controllers\Karyawan\VisitController::class, 'closeForm'])->name('visits.close');
+        Route::post('/visits/{visit}/close', [App\Http\Controllers\Karyawan\VisitController::class, 'close'])->name('visits.close.submit');
+
+        Route::get('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'index'])->name('bbm.index');
+        Route::get('/bbm/create', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'create'])->name('bbm.create');
+        Route::post('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'store'])->name('bbm.store');
+        Route::get('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'show'])->name('bbm.show');
+        Route::delete('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'destroy'])->name('bbm.destroy');
+    });
 });
 
 // Karyawan routes
@@ -158,6 +195,13 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::post('/cuti', [App\Http\Controllers\Karyawan\CutiController::class, 'store'])->name('cuti.store');
     Route::get('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'show'])->name('cuti.show');
     Route::delete('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'destroy'])->name('cuti.destroy');
+
+    // Klaim BBM (foto nota + odometer, di-ACC admin)
+    Route::get('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'index'])->name('bbm.index');
+    Route::get('/bbm/create', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'create'])->name('bbm.create');
+    Route::post('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'store'])->name('bbm.store');
+    Route::get('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'show'])->name('bbm.show');
+    Route::delete('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'destroy'])->name('bbm.destroy');
 
     // Payroll
     Route::get('/payrolls', [App\Http\Controllers\Karyawan\PayrollController::class, 'index'])->name('payrolls.index');

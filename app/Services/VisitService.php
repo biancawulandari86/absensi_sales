@@ -40,6 +40,14 @@ class VisitService
             return ['success' => false, 'message' => 'Masih ada kunjungan berjalan. Check-out kunjungan itu dulu.'];
         }
 
+        // Atasan hanya boleh mengunjungi customer milik sales bawahannya
+        if ($user->isAtasan()) {
+            $customer->loadMissing('owner');
+            if (!$customer->owner || $customer->owner->supervisor_id !== $user->id) {
+                return ['success' => false, 'message' => 'Customer ini bukan milik sales bawahan Anda.'];
+            }
+        }
+
         $lat = (float) $data['latitude'];
         $lng = (float) $data['longitude'];
         $accuracy = isset($data['accuracy']) ? (float) $data['accuracy'] : null;

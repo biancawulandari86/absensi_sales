@@ -37,6 +37,20 @@ class Customer extends Model
         });
     }
 
+    /**
+     * Customer yang boleh DIKUNJUNGI user.
+     * Sales: milik sendiri + pool. Atasan: HANYA milik sales bawahannya (supervisor_id = atasan); pool, customer atasan lain,
+     * dan customer sales tanpa supervisor tidak termasuk.
+     */
+    public function scopeVisitableBy($query, User $user)
+    {
+        if ($user->isAtasan()) {
+            return $query->whereIn('user_id', User::where('supervisor_id', $user->id)->select('id'));
+        }
+
+        return $query->forSales($user->id);
+    }
+
     public function hasCoordinates(): bool
     {
         return $this->latitude !== null && $this->longitude !== null;
