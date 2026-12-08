@@ -33,16 +33,29 @@ class SalarySettingController extends Controller
         return view('admin.salaries.index', [
             'users' => $this->staff()->get(),
             'fields' => self::FIELDS,
-            'startDay' => (int) Setting::get('payroll_start_day', 1),
+            'startDay' => (int) Setting::get('payroll_start_day', 25),
+            'endDay' => (int) Setting::get('payroll_end_day', 25),
             'range' => $start->format('d M Y') . ' - ' . $end->format('d M Y'),
         ]);
     }
 
     public function updatePeriod(Request $request)
     {
-        $data = $request->validate(['payroll_start_day' => 'required|integer|min:1|max:28']);
-        $old = ['payroll_start_day' => Setting::get('payroll_start_day', 1)];
-        Setting::set('payroll_start_day', $data['payroll_start_day'], 'integer');
+        $data = $request->validate([
+            'payroll_start_day' => 'required|integer|min:1|max:28',
+            'payroll_end_day' => 'required|integer|min:1|max:31',
+        ]);
+        $start = (int) $data['payroll_start_day'];
+        $end = (int) $data['payroll_end_day'];
+
+        // Cegah ada hari yang tidak masuk periode manapun
+        if ($start > 1 && ! in_array($end, [$start - 1, $start], true)) {
+            return back()->withErrors(['payroll_end_day' => 'Tanggal sampai harus ' . ($start - 1) . ' atau ' . $start . '.']);
+        }
+
+        $old = ['payroll_start_day' => Setting::get('payroll_start_day', 25), 'payroll_end_day' => Setting::get('payroll_end_day', 25)];
+        Setting::set('payroll_start_day', $start, 'integer');
+        Setting::set('payroll_end_day', $end, 'integer');
 
         AuditLog::log('payroll_period_updated', 'Setting', null, $old, $data);
 

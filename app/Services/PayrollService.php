@@ -13,17 +13,23 @@ class PayrollService
 {
     /**
      * Rentang tanggal periode. Periode 'Y-m' = bulan tempat periode BERAKHIR.
-     * Mulai 1 = bulan kalender. Mulai 25 = 25 bulan lalu s.d. 24 bulan ini.
+     * Default 25 bulan lalu s.d. 25 bulan ini. Mulai 1 = bulan kalender.
      */
     public static function periodRange(string $period): array
     {
-        $startDay = min(28, max(1, (int) Setting::get('payroll_start_day', 1)));
+        $startDay = min(28, max(1, (int) Setting::get('payroll_start_day', 25)));
         $month = Carbon::createFromFormat('Y-m-d', $period . '-01')->startOfDay();
 
-        $start = $startDay === 1 ? $month->copy() : $month->copy()->subMonth()->day($startDay);
-        $end = $start->copy()->addMonth()->subDay()->endOfDay();
+        if ($startDay === 1) {
+            return [$month, $month->copy()->endOfMonth()];
+        }
 
-        return [$start, $end];
+        $endDay = (int) Setting::get('payroll_end_day', 25);
+
+        return [
+            $month->copy()->subMonth()->day($startDay),
+            $month->copy()->day(min($endDay, $month->daysInMonth))->endOfDay(),
+        ];
     }
 
     /**

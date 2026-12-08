@@ -117,3 +117,10 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 2. Form izin: foto/PDF surat dokter (foto dikecilkan di browser, maks 4MB). Halaman review tampil status potong; atasan/admin cek surat sebelum approve.
 3. Tanpa SQL baru. Payroll lama: generate ulang. BELUM dites jalan di Laravel.
 4. Belum ada kuota cuti per tahun. Lampiran di bucket public (siapa pun yang punya URL bisa buka).
+
+## MENU GAJI JADI TABEL + PERIODE 25-25 (2026-12-08)
+1. Menu Gaji: tabel seperti Users + cari nama/NIK + popup Edit.
+2. Periode: field "mulai" + "sampai" (setting `payroll_start_day`, `payroll_end_day`), default 25 - 25 sesuai permintaan user. Mengganti default 1 dan aturan di catatan periode sebelumnya.
+3. Karena 25-25: tanggal 25 masuk dua periode (operasional/potongan hari itu dobel). Halaman memberi peringatan; ubah "sampai" jadi 24 bila tidak mau.
+4. Mulai 1 = bulan kalender. Tanpa SQL baru. Slip lama: generate ulang. BELUM dites jalan.
+5. Menunggu jawaban user: pindahkan lampiran surat dokter ke bucket privat?
