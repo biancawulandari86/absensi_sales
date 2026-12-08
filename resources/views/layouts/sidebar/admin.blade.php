@@ -33,18 +33,11 @@
     <span class="nav-label">Customers</span><span class="nav-tooltip">Customers</span>
 </x-nav-link>
 
-<x-nav-link href="{{ route('admin.overtimes.index') }}" :active="request()->routeIs('admin.overtimes.*')">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-    </svg>
-    <span class="nav-label">Overtimes</span><span class="nav-tooltip">Overtimes</span>
-</x-nav-link>
-
 <x-nav-link href="{{ route('admin.leaves.index') }}" :active="request()->routeIs('admin.leaves.*')">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
     </svg>
-    <span class="nav-label">Leaves</span><span class="nav-tooltip">Leaves</span>
+    <span class="nav-label">Izin</span><span class="nav-tooltip">Izin</span>
 </x-nav-link>
 
 <x-nav-link href="{{ route('admin.payrolls.index') }}" :active="request()->routeIs('admin.payrolls.*')">
@@ -52,6 +45,13 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
     </svg>
     <span class="nav-label">Payrolls</span><span class="nav-tooltip">Payrolls</span>
+</x-nav-link>
+
+<x-nav-link href="{{ route('admin.salaries.index') }}" :active="request()->routeIs('admin.salaries.*')">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h2m4 0h4M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z"></path>
+    </svg>
+    <span class="nav-label">Gaji</span><span class="nav-tooltip">Pengaturan Gaji</span>
 </x-nav-link>
 
 <x-nav-link href="{{ route('admin.reports.index') }}" :active="request()->routeIs('admin.reports.*')">

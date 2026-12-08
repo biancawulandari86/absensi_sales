@@ -44,19 +44,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/attendances', [App\Http\Controllers\Admin\AttendanceController::class, 'index'])->name('attendances.index');
     Route::get('/attendances/{attendance}', [App\Http\Controllers\Admin\AttendanceController::class, 'show'])->name('attendances.show');
     
-    // Overtime management
-    Route::get('/overtimes', [App\Http\Controllers\Admin\OvertimeController::class, 'index'])->name('overtimes.index');
-    Route::get('/overtimes/{overtime}', [App\Http\Controllers\Admin\OvertimeController::class, 'show'])->name('overtimes.show');
-    Route::post('/overtimes/{overtime}/approve', [App\Http\Controllers\Admin\OvertimeController::class, 'approve'])->name('overtimes.approve');
-    Route::post('/overtimes/{overtime}/reject', [App\Http\Controllers\Admin\OvertimeController::class, 'reject'])->name('overtimes.reject');
-    
-    // Leave management
-    Route::get('/leaves', [App\Http\Controllers\Admin\LeaveController::class, 'index'])->name('leaves.index');
-    Route::get('/leaves/{leave}', [App\Http\Controllers\Admin\LeaveController::class, 'show'])->name('leaves.show');
-    Route::post('/leaves/{leave}/approve', [App\Http\Controllers\Admin\LeaveController::class, 'approve'])->name('leaves.approve');
-    Route::post('/leaves/{leave}/reject', [App\Http\Controllers\Admin\LeaveController::class, 'reject'])->name('leaves.reject');
+    // Izin / tidak masuk
+    Route::get('/izin', [App\Http\Controllers\Admin\LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('/izin/{leave}', [App\Http\Controllers\Admin\LeaveController::class, 'show'])->name('leaves.show');
+    Route::post('/izin/{leave}/approve', [App\Http\Controllers\Admin\LeaveController::class, 'approve'])->name('leaves.approve');
+    Route::post('/izin/{leave}/reject', [App\Http\Controllers\Admin\LeaveController::class, 'reject'])->name('leaves.reject');
     
     // Payroll
+    Route::get('/salaries', [App\Http\Controllers\Admin\SalarySettingController::class, 'index'])->name('salaries.index');
+    Route::put('/salaries/period', [App\Http\Controllers\Admin\SalarySettingController::class, 'updatePeriod'])->name('salaries.period');
+    Route::put('/salaries/{user}', [App\Http\Controllers\Admin\SalarySettingController::class, 'update'])->name('salaries.update');
+    Route::put('/payrolls/{payroll}', [App\Http\Controllers\Admin\PayrollController::class, 'update'])->name('payrolls.update');
     Route::get('/payrolls', [App\Http\Controllers\Admin\PayrollController::class, 'index'])->name('payrolls.index');
     Route::post('/payrolls/generate', [App\Http\Controllers\Admin\PayrollController::class, 'generate'])->name('payrolls.generate');
     Route::get('/payrolls/{payroll}', [App\Http\Controllers\Admin\PayrollController::class, 'show'])->name('payrolls.show');
@@ -65,7 +63,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Reports
     Route::get('/reports', [App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/attendance', [App\Http\Controllers\Admin\ReportController::class, 'attendance'])->name('reports.attendance');
-    Route::post('/reports/overtime', [App\Http\Controllers\Admin\ReportController::class, 'overtime'])->name('reports.overtime');
     Route::post('/reports/leave', [App\Http\Controllers\Admin\ReportController::class, 'leave'])->name('reports.leave');
     
     // Settings
@@ -95,17 +92,11 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     // Approvals
     Route::get('/approvals', [App\Http\Controllers\Atasan\ApprovalController::class, 'index'])->name('approvals.index');
     
-    // Overtime approvals
-    Route::get('/overtimes', [App\Http\Controllers\Atasan\OvertimeController::class, 'index'])->name('overtimes.index');
-    Route::get('/overtimes/{overtime}', [App\Http\Controllers\Atasan\OvertimeController::class, 'show'])->name('overtimes.show');
-    Route::post('/overtimes/{overtime}/approve', [App\Http\Controllers\Atasan\OvertimeController::class, 'approve'])->name('overtimes.approve');
-    Route::post('/overtimes/{overtime}/reject', [App\Http\Controllers\Atasan\OvertimeController::class, 'reject'])->name('overtimes.reject');
-    
-    // Leave approvals
-    Route::get('/leaves', [App\Http\Controllers\Atasan\LeaveController::class, 'index'])->name('leaves.index');
-    Route::get('/leaves/{leave}', [App\Http\Controllers\Atasan\LeaveController::class, 'show'])->name('leaves.show');
-    Route::post('/leaves/{leave}/approve', [App\Http\Controllers\Atasan\LeaveController::class, 'approve'])->name('leaves.approve');
-    Route::post('/leaves/{leave}/reject', [App\Http\Controllers\Atasan\LeaveController::class, 'reject'])->name('leaves.reject');
+    // Persetujuan izin
+    Route::get('/izin', [App\Http\Controllers\Atasan\LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('/izin/{leave}', [App\Http\Controllers\Atasan\LeaveController::class, 'show'])->name('leaves.show');
+    Route::post('/izin/{leave}/approve', [App\Http\Controllers\Atasan\LeaveController::class, 'approve'])->name('leaves.approve');
+    Route::post('/izin/{leave}/reject', [App\Http\Controllers\Atasan\LeaveController::class, 'reject'])->name('leaves.reject');
     
     // Reports
     Route::get('/reports', [App\Http\Controllers\Atasan\ReportController::class, 'index'])->name('reports.index');
@@ -133,11 +124,8 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
     Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
 
-    // Overtime
-    Route::resource('overtimes', App\Http\Controllers\Karyawan\OvertimeController::class);
-    
-    // Leave
-    Route::resource('leaves', App\Http\Controllers\Karyawan\LeaveController::class);
+    // Izin / tidak masuk (tabel `leaves`, URL /izin)
+    Route::resource('izin', App\Http\Controllers\Karyawan\LeaveController::class)->names('leaves')->parameters(['izin' => 'leave']);
     
     // Payroll
     Route::get('/payrolls', [App\Http\Controllers\Karyawan\PayrollController::class, 'index'])->name('payrolls.index');

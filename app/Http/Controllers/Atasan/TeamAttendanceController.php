@@ -23,7 +23,9 @@ class TeamAttendanceController extends Controller
             ->with('user')
             ->get();
 
-        return view('atasan.team-attendance.index', compact('subordinates', 'attendances', 'date'));
+        $leaveMap = \App\Models\Leave::approvedMap($subordinateIds, $date, $date);
+
+        return view('atasan.team-attendance.index', compact('subordinates', 'attendances', 'date', 'leaveMap'));
     }
 
     public function show(User $user, Request $request)
@@ -35,7 +37,7 @@ class TeamAttendanceController extends Controller
 
         $month = $request->get('month', Carbon::now()->format('Y-m'));
 
-        $date = Carbon::createFromFormat('Y-m', $month);
+        $date = Carbon::createFromFormat('Y-m-d', $month . '-01');
         $startDate = $date->copy()->startOfMonth();
         $endDate = $date->copy()->endOfMonth();
 
@@ -44,6 +46,8 @@ class TeamAttendanceController extends Controller
             ->orderBy('date', 'desc')
             ->get();
 
-        return view('atasan.team-attendance.show', compact('user', 'attendances', 'month'));
+        $rows = \App\Models\Leave::recap($attendances, $user->id, $startDate, $endDate);
+
+        return view('atasan.team-attendance.show', compact('user', 'rows', 'month'));
     }
 }

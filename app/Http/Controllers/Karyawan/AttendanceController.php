@@ -27,7 +27,10 @@ class AttendanceController extends Controller
         $canCheckIn = !$todayAttendance || !$todayAttendance->check_in;
         $canCheckOut = $todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out;
 
+        $todayLeave = \App\Models\Leave::approvedMap([$user->id], $today, $today)[$user->id][$today->toDateString()] ?? null;
+
         return view('karyawan.attendance.index', compact(
+            'todayLeave',
             'todayAttendance',
             'canCheckIn',
             'canCheckOut'
@@ -142,6 +145,9 @@ class AttendanceController extends Controller
 
         $attendances = $this->attendanceService->getUserAttendanceHistory($user, $month);
 
-        return view('karyawan.attendance.history', compact('attendances', 'month'));
+        $start = Carbon::createFromFormat('Y-m-d', $month . '-01');
+        $rows = \App\Models\Leave::recap($attendances, $user->id, $start, $start->copy()->endOfMonth());
+
+        return view('karyawan.attendance.history', compact('rows', 'month'));
     }
 }

@@ -83,12 +83,12 @@
                     <td>{{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '-' }}</td>
                     <td>{{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}</td>
                     <td>
-                        @if($attendance->status === 'present')
-                            <span class="status-present">Present</span>
-                        @elseif($attendance->status === 'late')
-                            <span class="status-late">Late</span>
-                        @else
-                            <span class="status-absent">{{ ucfirst($attendance->status) }}</span>
+                        @php $izin = $leaveMap[$attendance->user_id][$attendance->date->toDateString()] ?? null; @endphp
+                        @if($izin)
+                            <span class="status-late">Izin: {{ $izin->typeLabel() }}</span>
+                        @endif
+                        @if($attendance->check_in)
+                            <span class="status-present">Hadir</span>
                         @endif
                     </td>
                     <td>

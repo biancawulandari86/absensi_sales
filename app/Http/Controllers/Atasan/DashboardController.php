@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Atasan;
 
 use App\Http\Controllers\Controller;
-use App\Models\Overtime;
 use App\Models\Leave;
 use App\Models\Attendance;
 use App\Models\User;
@@ -24,10 +23,6 @@ class DashboardController extends Controller
         $subordinateIds = $subordinates->pluck('id');
 
         // Pending approvals
-        $pendingOvertimes = Overtime::whereIn('user_id', $subordinateIds)
-            ->where('status', 'pending')
-            ->count();
-
         $pendingLeaves = Leave::whereIn('user_id', $subordinateIds)
             ->where('status', 'pending')
             ->count();
@@ -39,6 +34,8 @@ class DashboardController extends Controller
             ->with('user')
             ->get();
 
+        $todayLeaves = Leave::approvedMap($subordinateIds, $today, $today);
+
         $teamStats = [
             'total_team' => $subordinates->count(),
             'checked_in' => $todayAttendances->where('check_in', '!=', null)->count(),
@@ -47,13 +44,6 @@ class DashboardController extends Controller
         ];
 
         // Recent approval requests
-        $recentOvertimes = Overtime::whereIn('user_id', $subordinateIds)
-            ->where('status', 'pending')
-            ->with('user')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get();
-
         $recentLeaves = Leave::whereIn('user_id', $subordinateIds)
             ->where('status', 'pending')
             ->with('user')
@@ -65,13 +55,12 @@ class DashboardController extends Controller
         $insight = $insights->build($team, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
         return view('atasan.dashboard', compact(
+            'todayLeaves',
             'insight',
             'subordinates',
-            'pendingOvertimes',
             'pendingLeaves',
             'teamStats',
             'todayAttendances',
-            'recentOvertimes',
             'recentLeaves'
         ));
     }

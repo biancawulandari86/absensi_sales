@@ -5,6 +5,10 @@
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <h2 class="text-base font-medium text-slate-800 dark:text-white mb-4">Absensi hari ini</h2>
 
+            @if($todayLeave)
+                <p class="mb-4"><x-attendance-status :leave="$todayLeave" /></p>
+            @endif
+
             @if($todayAttendance)
                 <div class="grid grid-cols-2 gap-4">
                     <div>

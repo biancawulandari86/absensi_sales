@@ -36,7 +36,13 @@ class AttendanceController extends Controller
         // Dropdown Employee di filter (sebelumnya kosong)
         $employees = User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))->orderBy('name')->get(['id', 'name', 'employee_id']);
 
-        return view('admin.attendances.index', compact('attendances', 'employees'));
+        // Izin approved: panel tanggal terpilih (default hari ini) + badge di baris tabel
+        $izinDate = \Carbon\Carbon::parse($request->input('date') ?: today());
+        $onLeave = \App\Models\Leave::approvedMap($request->filled('user_id') ? [$request->user_id] : null, $izinDate, $izinDate);
+        $dates = $attendances->getCollection()->pluck('date');
+        $rowLeaves = $dates->isEmpty() ? [] : \App\Models\Leave::approvedMap($attendances->getCollection()->pluck('user_id'), $dates->min(), $dates->max());
+
+        return view('admin.attendances.index', compact('attendances', 'employees', 'izinDate', 'onLeave', 'rowLeaves'));
     }
 
     public function show(Attendance $attendance)

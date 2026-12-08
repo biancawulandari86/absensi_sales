@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
-use App\Models\Overtime;
 use App\Models\Leave;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -42,10 +41,6 @@ class DashboardController extends Controller
         ];
 
         // Pending requests
-        $pendingOvertimes = Overtime::where('user_id', $user->id)
-            ->where('status', 'pending')
-            ->count();
-
         $pendingLeaves = Leave::where('user_id', $user->id)
             ->where('status', 'pending')
             ->count();
@@ -67,7 +62,6 @@ class DashboardController extends Controller
             'visitStats',
             'todayAttendance',
             'monthlyStats',
-            'pendingOvertimes',
             'pendingLeaves',
             'recentAttendances'
         ));

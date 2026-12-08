@@ -156,6 +156,11 @@
                         @error('base_salary')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Potongan Absen (Rp/hari)</label>
+                        <input type="number" name="leave_deduction_per_day" value="{{ old('leave_deduction_per_day', 0) }}" min="0" class="w-full glass-input">
+                        @error('leave_deduction_per_day')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
                         <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Role *</label>
                         <select name="role_id" required class="w-full glass-input">
                             <option value="">Select Role</option>

@@ -1,9 +1,9 @@
 @props([
     'employees' => collect(),   // koleksi User (id, name, employee_id)
-    'showType' => false,        // true untuk Leave (filter tipe cuti)
+    'showType' => false,        // true untuk Izin (filter jenis izin)
 ])
 
-{{-- Filter daftar request (Leave/Overtime). Form GET; nilai dibaca dari request(). Lihat design.md bagian 3. --}}
+{{-- Filter daftar pengajuan izin. Form GET; nilai dibaca dari request(). Lihat design.md bagian 3. --}}
 <form method="GET" action="{{ url()->current() }}" class="glass-panel rounded-3xl p-4 mb-6">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
         <div class="lg:col-span-1">
@@ -28,10 +28,10 @@
 
         @if ($showType)
             <div class="lg:col-span-1">
-                <label for="f-type" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Type</label>
+                <label for="f-type" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Jenis</label>
                 <select id="f-type" name="type" class="w-full glass-input">
-                    <option value="">All Types</option>
-                    @foreach (['annual' => 'Annual', 'sick' => 'Sick', 'unpaid' => 'Unpaid', 'other' => 'Other'] as $val => $text)
+                    <option value="">Semua Jenis</option>
+                    @foreach (\App\Models\Leave::TYPES as $val => $text)
                         <option value="{{ $val }}" @selected(request('type') === $val)>{{ $text }}</option>
                     @endforeach
                 </select>

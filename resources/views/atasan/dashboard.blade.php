@@ -21,8 +21,8 @@
             </article>
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Pending approval</p>
-                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingOvertimes + $pendingLeaves }}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">OT: {{ $pendingOvertimes }} | Leave: {{ $pendingLeaves }}</p>
+                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingLeaves }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">izin menunggu persetujuan</p>
             </article>
         </section>
 
@@ -54,13 +54,7 @@
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $a && $a->check_in ? \Carbon\Carbon::parse($a->check_in)->format('H:i') : '-' }}</td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $a && $a->check_out ? \Carbon\Carbon::parse($a->check_out)->format('H:i') : '-' }}</td>
                                 <td class="py-3">
-                                    @if(! $a)
-                                        <span class="badge bg-slate-400/20 text-slate-600 dark:text-slate-300 border-slate-400/30">Belum</span>
-                                    @elseif($a->late_duration > 0)
-                                        <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30">Terlambat {{ $a->late_duration }} m</span>
-                                    @else
-                                        <span class="badge bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">Tepat waktu</span>
-                                    @endif
+                                    <x-attendance-status :attendance="$a" :leave="$todayLeaves[$sub->id][today()->toDateString()] ?? null" />
                                 </td>
                             </tr>
                         @empty
@@ -72,29 +66,10 @@
         </section>
 
         {{-- Approval pending --}}
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6" aria-label="Pending approvals">
+        <section class="grid grid-cols-1 gap-6" aria-label="Pending approvals">
             <div class="glass-panel liquid-card rounded-3xl p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Overtime pending</h3>
-                    <a href="{{ route('atasan.overtimes.index') }}" class="text-xs text-primary hover:underline">Lihat semua</a>
-                </div>
-                <div class="space-y-3">
-                    @forelse($recentOvertimes as $overtime)
-                        <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-300/40 dark:border-white/10 last:border-0">
-                            <div class="min-w-0">
-                                <p class="text-sm text-slate-800 dark:text-white truncate">{{ $overtime->user->name }}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $overtime->date->format('d M Y') }} &middot; {{ $overtime->start_time }} - {{ $overtime->end_time }}</p>
-                            </div>
-                            <a href="{{ route('atasan.overtimes.show', $overtime) }}" class="act-btn act-view">Review</a>
-                        </div>
-                    @empty
-                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center py-4">Tidak ada overtime pending</p>
-                    @endforelse
-                </div>
-            </div>
-            <div class="glass-panel liquid-card rounded-3xl p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Leave pending</h3>
+                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Izin pending</h3>
                     <a href="{{ route('atasan.leaves.index') }}" class="text-xs text-primary hover:underline">Lihat semua</a>
                 </div>
                 <div class="space-y-3">
@@ -102,12 +77,12 @@
                         <div class="flex items-center justify-between gap-3 py-2 border-b border-slate-300/40 dark:border-white/10 last:border-0">
                             <div class="min-w-0">
                                 <p class="text-sm text-slate-800 dark:text-white truncate">{{ $leave->user->name }}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $leave->start_date->format('d M') }} - {{ $leave->end_date->format('d M Y') }} &middot; {{ $leave->days }} hari &middot; {{ ucfirst($leave->type) }}</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ $leave->start_date->format('d M') }} - {{ $leave->end_date->format('d M Y') }} &middot; {{ $leave->days }} hari &middot; {{ $leave->typeLabel() }}</p>
                             </div>
                             <a href="{{ route('atasan.leaves.show', $leave) }}" class="act-btn act-view">Review</a>
                         </div>
                     @empty
-                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center py-4">Tidak ada leave pending</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 text-center py-4">Tidak ada izin pending</p>
                     @endforelse
                 </div>
             </div>

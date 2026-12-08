@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Models\Payroll;
 use App\Models\User;
 use App\Models\Attendance;
-use App\Models\Overtime;
-use App\Models\Leave;
 use App\Models\Setting;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -14,13 +12,26 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class PayrollService
 {
     /**
+     * Rentang tanggal periode. Periode 'Y-m' = bulan tempat periode BERAKHIR.
+     * Mulai 1 = bulan kalender. Mulai 25 = 25 bulan lalu s.d. 24 bulan ini.
+     */
+    public static function periodRange(string $period): array
+    {
+        $startDay = min(28, max(1, (int) Setting::get('payroll_start_day', 1)));
+        $month = Carbon::createFromFormat('Y-m-d', $period . '-01')->startOfDay();
+
+        $start = $startDay === 1 ? $month->copy() : $month->copy()->subMonth()->day($startDay);
+        $end = $start->copy()->addMonth()->subDay()->endOfDay();
+
+        return [$start, $end];
+    }
+
+    /**
      * Calculate payroll for a user in a specific period
      */
     public function calculatePayroll(User $user, string $period): Payroll
     {
-        $date = Carbon::createFromFormat('Y-m', $period);
-        $startDate = $date->copy()->startOfMonth();
-        $endDate = $date->copy()->endOfMonth();
+        [$startDate, $endDate] = self::periodRange($period);
 
         // Get base salary
         $baseSalary = $user->base_salary;
@@ -28,51 +39,52 @@ class PayrollService
         // Calculate total work days in month (excluding weekends)
         $totalWorkDays = $this->calculateWorkDays($startDate, $endDate);
 
-        // Get attendance days
-        $attendanceDays = Attendance::where('user_id', $user->id)
+        // Tanggal yang ada check-in valid
+        $presentDates = Attendance::where('user_id', $user->id)
             ->whereBetween('date', [$startDate, $endDate])
             ->where('status', 'valid')
             ->whereNotNull('check_in')
-            ->count();
+            ->get(['date'])
+            ->map(fn ($a) => $a->date->toDateString())
+            ->unique();
 
-        // Calculate late penalty
-        $latePenalty = $this->calculateLatePenalty($user, $startDate, $endDate);
+        // Absen = hari Senin-Jumat tanpa check-in. Cuti + sakit bersurat (approved) tidak dihitung.
+        // Hari ini belum dihitung.
+        $leaveDays = \App\Models\Leave::approvedMap([$user->id], $startDate, $endDate)[$user->id] ?? [];
+        $paidDates = array_keys(array_filter($leaveDays, fn ($l) => $l->isPaid()));
+        $absentDays = 0;
+        $last = $endDate->copy()->min(Carbon::yesterday()->endOfDay())->copy();
+        for ($day = $startDate->copy(); $day->lte($last); $day->addDay()) {
+            if ($day->isWeekday() && ! $presentDates->contains($day->toDateString())
+                && ! in_array($day->toDateString(), $paidDates, true)) {
+                $absentDays++;
+            }
+        }
 
-        // Calculate early leave penalty
-        $earlyLeavePenalty = $this->calculateEarlyLeavePenalty($user, $startDate, $endDate);
+        $absentRate = (float) $user->leave_deduction_per_day;
 
-        // Calculate overtime bonus
-        $overtimeBonus = $this->calculateOvertimeBonus($user, $startDate, $endDate);
-
-        // Calculate leave deduction
-        $leaveDeduction = $this->calculateLeaveDeduction($user, $startDate, $endDate);
-
-        // Calculate total salary
-        $totalSalary = $baseSalary 
-            - $latePenalty 
-            - $earlyLeavePenalty 
-            + $overtimeBonus 
-            - $leaveDeduction;
-
-        // Create or update payroll
-        $payroll = Payroll::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'period' => $period,
-            ],
-            [
-                'base_salary' => $baseSalary,
-                'attendance_days' => $attendanceDays,
-                'total_work_days' => $totalWorkDays,
-                'late_penalty' => $latePenalty,
-                'early_leave_penalty' => $earlyLeavePenalty,
-                'overtime_bonus' => $overtimeBonus,
-                'leave_deduction' => $leaveDeduction,
-                'total_salary' => $totalSalary,
-                'generated_at' => now(),
-                'generated_by' => auth()->id(),
-            ]
-        );
+        $payroll = Payroll::firstOrNew(['user_id' => $user->id, 'period' => $period]);
+        $payroll->fill([
+            'period_start' => $startDate->toDateString(),
+            'period_end' => $endDate->toDateString(),
+            'base_salary' => $baseSalary,
+            'attendance_days' => $presentDates->count(),
+            'total_work_days' => $totalWorkDays,
+            'late_penalty' => 0,
+            'early_leave_penalty' => 0,
+            'overtime_bonus' => 0,
+            'operational_allowance' => $presentDates->count() * (float) $user->operational_daily_rate,
+            'bonus' => (float) $user->monthly_bonus,
+            'absent_days' => $absentDays,
+            'absent_rate' => $absentRate,
+            'leave_deduction' => $absentDays * $absentRate,
+            'bpjs_kesehatan' => (float) $user->bpjs_kesehatan,
+            'bpjs_ketenagakerjaan' => (float) $user->bpjs_ketenagakerjaan,
+            'generated_at' => now(),
+            'generated_by' => auth()->id(),
+        ]);
+        $payroll->total_salary = $payroll->computeTotal();
+        $payroll->save();
 
         // Log audit
         \App\Models\AuditLog::log('payroll_generated', 'Payroll', $payroll->id, null, $payroll->toArray());
@@ -96,72 +108,6 @@ class PayrollService
         }
 
         return $workDays;
-    }
-
-    /**
-     * Calculate late penalty
-     */
-    protected function calculateLatePenalty(User $user, Carbon $start, Carbon $end): float
-    {
-        $penaltyPerMinute = Setting::get('late_penalty_per_minute', 5000);
-
-        $totalLateMinutes = Attendance::where('user_id', $user->id)
-            ->whereBetween('date', [$start, $end])
-            ->sum('late_duration');
-
-        return $totalLateMinutes * $penaltyPerMinute;
-    }
-
-    /**
-     * Calculate early leave penalty
-     */
-    protected function calculateEarlyLeavePenalty(User $user, Carbon $start, Carbon $end): float
-    {
-        $penaltyPerMinute = Setting::get('late_penalty_per_minute', 5000); // Same as late penalty
-
-        $totalEarlyMinutes = Attendance::where('user_id', $user->id)
-            ->whereBetween('date', [$start, $end])
-            ->sum('early_leave_duration');
-
-        return $totalEarlyMinutes * $penaltyPerMinute;
-    }
-
-    /**
-     * Calculate overtime bonus
-     */
-    protected function calculateOvertimeBonus(User $user, Carbon $start, Carbon $end): float
-    {
-        $ratePerHour = Setting::get('overtime_rate_per_hour', 50000);
-
-        $approvedOvertimes = Overtime::where('user_id', $user->id)
-            ->whereBetween('date', [$start, $end])
-            ->where('status', 'approved')
-            ->get();
-
-        $totalMinutes = $approvedOvertimes->sum('duration');
-        $totalHours = $totalMinutes / 60;
-
-        return $totalHours * $ratePerHour;
-    }
-
-    /**
-     * Calculate leave deduction
-     */
-    protected function calculateLeaveDeduction(User $user, Carbon $start, Carbon $end): float
-    {
-        $deductionPerDay = Setting::get('leave_deduction_per_day', 100000);
-
-        $approvedLeaves = Leave::where('user_id', $user->id)
-            ->where('status', 'approved')
-            ->where(function ($query) use ($start, $end) {
-                $query->whereBetween('start_date', [$start, $end])
-                      ->orWhereBetween('end_date', [$start, $end]);
-            })
-            ->get();
-
-        $totalDays = $approvedLeaves->sum('days');
-
-        return $totalDays * $deductionPerDay;
     }
 
     /**
@@ -191,8 +137,8 @@ class PayrollService
         return [
             'total_employees' => $payrolls->count(),
             'total_base_salary' => $payrolls->sum('base_salary'),
-            'total_penalties' => $payrolls->sum('late_penalty') + $payrolls->sum('early_leave_penalty') + $payrolls->sum('leave_deduction'),
-            'total_bonuses' => $payrolls->sum('overtime_bonus'),
+            'total_penalties' => $payrolls->sum('late_penalty') + $payrolls->sum('early_leave_penalty') + $payrolls->sum('leave_deduction') + $payrolls->sum('bpjs_kesehatan') + $payrolls->sum('bpjs_ketenagakerjaan'),
+            'total_bonuses' => $payrolls->sum('bonus') + $payrolls->sum('operational_allowance'),
             'total_payroll' => $payrolls->sum('total_salary'),
             'average_salary' => $payrolls->count() > 0 ? $payrolls->sum('total_salary') / $payrolls->count() : 0,
         ];

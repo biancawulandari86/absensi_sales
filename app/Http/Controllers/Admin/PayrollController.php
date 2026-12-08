@@ -39,10 +39,10 @@ class PayrollController extends Controller
         $period = $request->period;
         $userIds = $request->user_ids;
 
-        // If no specific users, generate for all karyawan
+        // Tanpa user dipilih: generate untuk semua sales (karyawan) + atasan
         if (empty($userIds)) {
             $users = User::whereHas('role', function($q) {
-                $q->where('name', 'karyawan');
+                $q->whereIn('name', ['karyawan', 'atasan']);
             })->get();
         } else {
             $users = User::whereIn('id', $userIds)->get();
@@ -63,6 +63,25 @@ class PayrollController extends Controller
     {
         $payroll->load('user', 'generator');
         return view('admin.payrolls.show', compact('payroll'));
+    }
+
+    /** Koreksi per slip: bonus bulan ini + jumlah hari absen (mis. ada libur nasional). */
+    public function update(Request $request, Payroll $payroll)
+    {
+        $data = $request->validate([
+            'bonus' => 'required|numeric|min:0',
+            'absent_days' => 'required|integer|min:0|max:31',
+        ]);
+
+        $old = $payroll->toArray();
+        $payroll->fill($data);
+        $payroll->leave_deduction = $payroll->absent_days * (float) $payroll->absent_rate;
+        $payroll->total_salary = $payroll->computeTotal();
+        $payroll->save();
+
+        \App\Models\AuditLog::log('payroll_updated', 'Payroll', $payroll->id, $old, $payroll->toArray());
+
+        return back()->with('success', 'Slip gaji diperbarui');
     }
 
     public function download(Payroll $payroll)

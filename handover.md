@@ -730,3 +730,117 @@ Permintaan: ubah login pakai zip desain `stitch_website_ui_kit_design__1_` (`cod
 - Dites: `npm run build` lolos, render statis cocok dengan `screen.png`. Belum dites jalan di Laravel (sandbox tanpa PHP): cek submit login, pesan error validasi, "Remember me", link forgot password, mobile.
 
 | 2026-12-07 | Login pakai desain zip stitch. Detail Bagian 12 | selesai di zip, belum dites jalan |
+
+
+## 13. Jam kerja dihapus + payroll per user (2026-12-08)
+
+Permintaan: absensi untuk visit sales, jam kerja fleksibel -> hapus pengaturan jam kerja. Setelan payroll beda tiap sales (atasan juga) -> tidak global.
+
+### 13.1 Keputusan
+1. Hapus setting `work_start_time`, `work_end_time`, `late_tolerance` (UI, validasi, seeder, DB). Tanpa jam kerja, telat/pulang cepat tidak bisa dihitung: `late_duration` dan `early_leave_duration` selalu 0.
+2. Setelan payroll pindah ke kolom per user (`users.overtime_rate_per_hour`, `users.leave_deduction_per_day`, decimal(15,2) default 0). `base_salary` sudah per user. Berlaku semua role, jadi sales dan atasan bisa beda tarif.
+3. Denda telat per menit dihapus (tidak ada acuan). `payrolls.late_penalty` dan `early_leave_penalty` tetap di tabel (isi 0) supaya view/PDF slip tidak rusak.
+4. Generate payroll tanpa pilih user = semua `karyawan` + `atasan`.
+
+### 13.2 File
+| File | Aksi |
+|---|---|
+| `database/migrations/2026_12_08_100000_add_payroll_rates_to_users.php` | baru: tambah 2 kolom, salin nilai global lama ke semua user, hapus 6 setting |
+| `supabase/04_payroll_per_user.sql` | baru: SQL setara untuk DB Supabase yang sudah jalan (jalankan sekali, setelah 03) |
+| `app/Models/User.php` | fillable + 2 kolom |
+| `app/Http/Controllers/Admin/UserController.php` | validasi + simpan 2 field (nullable, kosong = 0) |
+| `resources/views/admin/users/{index,create,edit,show}.blade.php` | input/tampil Overtime Rate + Leave Deduction |
+| `app/Services/PayrollService.php` | tarif dari `$user`; hapus hitung denda telat/pulang cepat |
+| `app/Services/AttendanceService.php` | hapus pemakaian jam kerja + helper telat/pulang cepat |
+| `app/Http/Controllers/Admin/{Setting,Payroll}Controller.php` | validasi setting dikurangi; generate ikut atasan |
+| `resources/views/admin/settings/index.blade.php` | hapus section Work Hours + Payroll Settings |
+| `database/seeders/SettingSeeder.php`, `supabase/02_seed.sql`, `supabase/README.md` | seed 6 setting dibuang; README tambah 03 + 04 |
+
+### 13.3 Cara deploy
+1. Supabase SQL Editor: jalankan `supabase/04_payroll_per_user.sql` sekali. DB baru dari nol: 01 + 02 + 03 + 04.
+2. `git push`, Vercel redeploy.
+3. Admin -> Users -> isi Overtime Rate + Leave Deduction tiap sales/atasan (awal = nilai global lama).
+
+### 13.4 TODO
+- [ ] Belum dites jalan (sandbox tanpa PHP). Tes: Settings, Users popup/Edit/Show, check-in/out, generate payroll 2 user tarif beda.
+- [ ] Payroll sales belum pakai data kunjungan (target/insentif per sales). Bisa jadi setelan per user juga.
+- [ ] `total_work_days` payroll masih hari kerja Senin-Jumat; sales fleksibel, pertimbangkan ganti ke hari ada check-in.
+- [ ] Badge/kolom "telat" di view lama sekarang mati; bersihkan bertahap.
+
+| 2026-12-08 | Hapus jam kerja dari Settings; payroll (lembur, potongan cuti) per user untuk sales + atasan. Detail Bagian 13 | selesai di zip, belum dites |
+
+
+## 14. Overtime dihapus + Leave jadi Izin (2026-12-08)
+
+Permintaan: menu Overtime dan Leave dihapus, diganti menu pengajuan izin / tidak masuk.
+
+### 14.1 Keputusan
+1. Overtime dihapus total. Alasan: jam kerja sales fleksibel, lembur tidak punya acuan. Tabel `overtimes` dibiarkan di DB (tidak ada drop otomatis).
+2. Leave tidak dibuang tapi diubah jadi Izin: struktur (tanggal mulai/selesai, jenis, alasan, lampiran, status, approver, catatan) sudah cocok. Tabel `leaves`, model `Leave`, nama route `*.leaves.*` TETAP (hindari migrasi besar); yang berubah URL (`/izin`) dan label UI.
+3. Jenis izin: label baru, nilai DB lama. `Leave::TYPES` = sick Sakit, unpaid Izin, annual Cuti, other Lainnya. Satu sumber untuk form, filter, tampilan (`$leave->typeLabel()`).
+4. Potongan payroll = hari izin approved x `users.leave_deduction_per_day` (semua jenis; mau sakit tidak dipotong -> ubah `PayrollService::calculateLeaveDeduction`).
+
+### 14.2 File
+| File | Aksi |
+|---|---|
+| `Admin/Atasan/Karyawan OvertimeController`, `app/Models/Overtime.php` | HAPUS |
+| `resources/views/{admin/overtimes,atasan/overtimes,karyawan/overtime}`, `reports/overtime-pdf` | HAPUS |
+| `routes/web.php` | hapus semua route overtime + `reports.overtime`; path leaves jadi `/izin` (resource karyawan: `Route::resource('izin', ...)->names('leaves')->parameters(['izin' => 'leave'])`) |
+| `app/Models/Leave.php` | + `TYPES`, `typeLabel()` |
+| `app/Models/User.php`, `Admin/UserController`, `admin/users/{index,create,edit,show}` | hapus tarif lembur; label Potongan Izin |
+| `app/Services/PayrollService.php`, `pdf/salary-slip`, `payrolls/show` (admin+karyawan) | bonus lembur dibuang (`overtime_bonus` kolom tetap, isi 0); label Potongan Izin / Hari Izin |
+| `Admin/ReportController`, `admin/reports/index` | hapus laporan overtime; Leave Report -> Laporan Izin |
+| `Admin/Atasan/Karyawan DashboardController` + 3 view dashboard | hapus hitungan/panel overtime; kartu "izin menunggu persetujuan" |
+| `Atasan/ApprovalController`, `atasan/approvals/index` | hanya izin; variabel `$leaves` (sebelumnya salah nama) |
+| `layouts/sidebar/{admin,atasan,karyawan}` | hapus menu Overtime; menu Leave -> Izin / Izin Tim |
+| `resources/views/{karyawan/leave,admin/leaves,atasan/leaves}`, `components/request-filter` | label Indonesia, jenis dari `Leave::TYPES` |
+| `resources/views/admin/leaves/show.blade.php` | BARU (selama ini hilang, View = 500) |
+| `{admin,atasan}/leaves/show` | buang `@method('PUT')` (route approve/reject = POST) |
+| `*LeaveController` (3) | pesan flash Indonesia |
+| `database/migrations/2026_12_08_120000_drop_overtime_rate_from_users.php`, `supabase/05_drop_overtime.sql` | BARU: drop `users.overtime_rate_per_hour` |
+| `RoleSeeder`, `supabase/02_seed.sql`, `supabase/README.md` | deskripsi role + daftar SQL |
+
+### 14.3 Cara deploy
+1. Supabase SQL Editor: `supabase/05_drop_overtime.sql` sekali (urut setelah 03 dan 04). DB baru dari nol: 01 + 02 + 03 + 04 + 05.
+2. `git push`, Vercel redeploy.
+3. Bookmark/link lama `/karyawan/leaves` dst tidak berlaku lagi, pakai `/karyawan/izin`.
+
+### 14.4 TODO
+- [ ] Belum dites jalan (sandbox tanpa PHP). Cek Blade/PHP hanya statis.
+- [ ] Izin belum memengaruhi tabel `attendances` (hari izin approved tidak otomatis tercatat "izin" di rekap absensi). Opsional: tandai hari itu di rekap + dashboard.
+- [ ] Opsi sakit tanpa potongan; lampiran wajib untuk sakit.
+- [ ] Drop tabel `overtimes` manual bila sudah pasti tidak dipakai.
+- [ ] View izin lama (karyawan/admin/atasan) masih gaya lama (bukan glass); konversi bertahap.
+
+| 2026-12-08 | Overtime dihapus; Leave jadi menu Izin (URL /izin, label Indonesia, jenis Sakit/Izin/Cuti/Lainnya); admin leave show dibuat; fix approve PUT. Detail Bagian 14 | selesai di zip, belum dites |
+
+## 15. Izin di rekap absensi + view izin glass (2026-12-08)
+- Menutup TODO 14.4 (rekap + view glass). Tanpa migrasi/SQL. Izin dibaca dari `leaves` saat tampil (`Leave::approvedMap()`, `Leave::recap()`), tidak ditulis ke `attendances`.
+- Tampil di: riwayat sales, halaman absensi hari ini, Team Attendance (index + show), dashboard atasan, Attendance admin (panel + badge), PDF absensi.
+- Komponen baru: `attendance-status`, `recap-table`, `leave-status`, `leave-table`, `leave-detail`; form `karyawan/leave/_form`.
+- Fix: team show `links()` 500; Team Attendance index hanya tampil sales yang absen; riwayat sales status/kolom/foto salah.
+- [ ] Belum dites jalan di Laravel.
+- [ ] Potongan payroll: izin lintas bulan dihitung penuh (`sum('days')`) di tiap bulan yang kena.
+- [x] FIX payroll izin lintas bulan: `calculateLeaveDeduction` kini hitung hari izin dalam periode saja (`Leave::approvedMap`). Ikut fix: izin yang mencakup sebulan penuh dulu terlewat. Payroll lama perlu generate ulang.
+
+## 16. KOMPONEN GAJI + MENU PENGATURAN GAJI (2026-12-08)
+1. Menu admin baru "Gaji" (`/admin/salaries`): per sales/atasan isi gaji pokok, operasional/hari, bonus/bulan, potongan absen/hari, BPJS Kesehatan, BPJS Ketenagakerjaan (nominal rupiah).
+2. Rumus: pokok + (operasional x hari check-in) + bonus - (potongan absen x hari absen) - BPJS Kes - BPJS TK.
+3. ASUMSI (konfirmasi user): hari absen = Senin-Jumat tanpa check-in, TERMASUK izin/sakit/cuti, hari ini belum dihitung; libur nasional belum dikenali (koreksi manual di slip); BPJS nominal bukan persen.
+4. Admin bisa koreksi bonus + hari absen per slip. Generate ulang menimpa koreksi.
+5. Menggantikan potongan izin lama (poin lintas bulan di atas tidak relevan lagi). Kolom `leave_deduction*` dipakai sebagai potongan absen.
+6. WAJIB jalankan `supabase/06_salary_components.sql` sekali. Payroll lama: generate ulang.
+7. BELUM dites jalan di Laravel.
+
+## 17. PERIODE PAYROLL LINTAS BULAN (2026-12-08)
+1. Menu Gaji -> "Periode payroll": tanggal mulai 1-28 (setting `payroll_start_day`, default 1). Mulai 25: periode "Mei" = 25 Apr - 24 Mei. Mulai 26: 26 Apr - 25 Mei.
+2. Periode dinamai bulan tempat berakhir. Rentang disimpan di slip (`period_start`, `period_end`), slip lama tidak berubah sampai generate ulang.
+3. Logika: `PayrollService::periodRange()`. SQL `supabase/07_payroll_period.sql` sekali setelah 06.
+4. Ganti tanggal mulai di tengah jalan bisa bikin hari terlewat/dobel pada periode peralihan.
+5. BELUM dites jalan di Laravel. Belum dijawab user: sakit/cuti tetap dipotong?
+
+## 18. SAKIT BERSURAT + CUTI TIDAK DIPOTONG (2026-12-08)
+1. Keputusan user: cuti tidak dipotong; sakit dengan surat dokter tidak dipotong. Sakit tanpa surat, Izin, Lainnya, alpha = dipotong. Hanya izin approved (`Leave::isPaid()`).
+2. Form izin: foto/PDF surat dokter (foto dikecilkan di browser, maks 4MB). Halaman review tampil status potong; atasan/admin cek surat sebelum approve.
+3. Tanpa SQL baru. Payroll lama: generate ulang. BELUM dites jalan di Laravel.
+4. Belum ada kuota cuti per tahun. Lampiran di bucket public (siapa pun yang punya URL bisa buka).

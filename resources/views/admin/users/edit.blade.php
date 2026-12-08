@@ -100,6 +100,16 @@
                         @enderror
                     </div>
 
+                    <!-- Leave Deduction -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Potongan Absen (Rp/hari)</label>
+                        <input type="number" name="leave_deduction_per_day" value="{{ old('leave_deduction_per_day', $user->leave_deduction_per_day ?? 0) }}" min="0"
+                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                        @error('leave_deduction_per_day')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <!-- Role -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Role *</label>

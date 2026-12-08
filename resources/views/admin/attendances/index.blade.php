@@ -42,6 +42,18 @@
         </form>
     </div>
 
+    @if($onLeave)
+        <div class="glass-panel rounded-3xl p-4 mb-6">
+            <p class="text-sm font-medium text-slate-800 dark:text-white mb-2">Izin pada {{ $izinDate->format('d M Y') }}</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach($onLeave as $days)
+                    @php $l = reset($days); @endphp
+                    <a href="{{ route('admin.leaves.show', $l) }}" class="badge bg-sky-400/20 text-sky-700 dark:text-sky-300 border-sky-400/30">{{ $l->user->name }}: {{ $l->typeLabel() }}</a>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     <!-- Table -->
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
         <table class="w-full">
@@ -79,15 +91,7 @@
                             {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @if($attendance->late_duration > 0)
-                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
-                                    Late {{ $attendance->late_duration }} min
-                                </span>
-                            @else
-                                <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                    On Time
-                                </span>
-                            @endif
+                            <x-attendance-status :attendance="$attendance" :leave="$rowLeaves[$attendance->user_id][$attendance->date->toDateString()] ?? null" />
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <a href="{{ route('admin.attendances.show', $attendance) }}" class="text-blue-600 dark:text-blue-400 hover:underline">View</a>

@@ -30,7 +30,7 @@ class LeaveController extends Controller
             'end_date' => 'required|date|after_or_equal:start_date',
             'type' => 'required|in:sick,annual,unpaid,other',
             'reason' => 'required|string|max:500',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120', // 5MB
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096', // 5MB
         ]);
 
         // Calculate days
@@ -60,14 +60,14 @@ class LeaveController extends Controller
 
         return redirect()
             ->route('karyawan.leaves.index')
-            ->with('success', 'Leave request submitted successfully');
+            ->with('success', 'Izin berhasil diajukan');
     }
 
     public function show(Leave $leave)
     {
         // Ensure user can only view their own leave
         if ($leave->user_id !== auth()->id()) {
-            abort(403, 'You can only view your own leave requests.');
+            abort(403, 'Hanya bisa melihat izin milik sendiri.');
         }
 
         return view('karyawan.leave.show', compact('leave'));
@@ -95,7 +95,7 @@ class LeaveController extends Controller
             'end_date' => 'required|date|after_or_equal:start_date',
             'type' => 'required|in:sick,annual,unpaid,other',
             'reason' => 'required|string|max:500',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
         ]);
 
         // Calculate days
@@ -128,7 +128,7 @@ class LeaveController extends Controller
 
         return redirect()
             ->route('karyawan.leaves.index')
-            ->with('success', 'Leave request updated successfully');
+            ->with('success', 'Izin berhasil diubah');
     }
 
     public function destroy(Leave $leave)
@@ -150,6 +150,6 @@ class LeaveController extends Controller
 
         return redirect()
             ->route('karyawan.leaves.index')
-            ->with('success', 'Leave request deleted successfully');
+            ->with('success', 'Izin berhasil dihapus');
     }
 }

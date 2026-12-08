@@ -18,12 +18,12 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'atasan',
                 'display_name' => 'Supervisor',
-                'description' => 'Can approve overtime and leave requests, view team reports',
+                'description' => 'Approve izin tim, lihat kunjungan dan laporan tim',
             ],
             [
                 'name' => 'karyawan',
                 'display_name' => 'Employee',
-                'description' => 'Can check-in/out, request overtime and leave',
+                'description' => 'Check-in/out, kunjungan customer, ajukan izin',
             ],
         ];
 

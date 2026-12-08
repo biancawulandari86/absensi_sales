@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Attendance;
-use App\Models\Overtime;
 use App\Models\Leave;
 use App\Models\Payroll;
 use App\Services\DashboardInsights;
@@ -34,7 +33,6 @@ class DashboardController extends Controller
             ->count();
 
         // Pending approvals
-        $pendingOvertimes = Overtime::where('status', 'pending')->count();
         $pendingLeaves = Leave::where('status', 'pending')->count();
 
         // This month stats
@@ -72,7 +70,6 @@ class DashboardController extends Controller
             'totalKaryawan',
             'todayAttendances',
             'todayLate',
-            'pendingOvertimes',
             'pendingLeaves',
             'monthlyAttendance',
             'monthlyPayroll',

@@ -24,31 +24,6 @@
         <form action="{{ route('admin.settings.update') }}" method="POST">
             @csrf
 
-            <!-- Work Hours Settings -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Work Hours</h3>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Work Start Time</label>
-                        <input type="time" name="work_start_time" value="{{ $settings['work_start_time']->value ?? '08:00' }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Work End Time</label>
-                        <input type="time" name="work_end_time" value="{{ $settings['work_end_time']->value ?? '17:00' }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Late Tolerance (minutes)</label>
-                        <input type="number" name="late_tolerance" value="{{ $settings['late_tolerance']->value ?? 15 }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-                </div>
-            </div>
-
             <!-- Visit Settings -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Visit Settings</h3>
@@ -83,31 +58,6 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Recognition Threshold (%)</label>
                         <input type="number" name="face_recognition_threshold" value="{{ $settings['face_recognition_threshold']->value ?? 80 }}" 
                                min="0" max="100"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Payroll Settings -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Payroll Settings</h3>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Late Penalty (Rp/minute)</label>
-                        <input type="number" name="late_penalty_per_minute" value="{{ $settings['late_penalty_per_minute']->value ?? 1000 }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Overtime Rate (Rp/hour)</label>
-                        <input type="number" name="overtime_rate_per_hour" value="{{ $settings['overtime_rate_per_hour']->value ?? 50000 }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Leave Deduction (Rp/day)</label>
-                        <input type="number" name="leave_deduction_per_day" value="{{ $settings['leave_deduction_per_day']->value ?? 100000 }}" 
                                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
                     </div>
                 </div>

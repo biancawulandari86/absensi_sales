@@ -43,7 +43,7 @@ class LeaveController extends Controller
     public function approve(Request $request, Leave $leave)
     {
         if ($leave->status !== 'pending') {
-            return back()->with('error', 'This leave request has already been processed');
+            return back()->with('error', 'Pengajuan izin ini sudah diproses');
         }
 
         $request->validate([
@@ -63,13 +63,13 @@ class LeaveController extends Controller
 
         return redirect()
             ->route('admin.leaves.index')
-            ->with('success', 'Leave request approved successfully');
+            ->with('success', 'Izin disetujui');
     }
 
     public function reject(Request $request, Leave $leave)
     {
         if ($leave->status !== 'pending') {
-            return back()->with('error', 'This leave request has already been processed');
+            return back()->with('error', 'Pengajuan izin ini sudah diproses');
         }
 
         $request->validate([
@@ -89,6 +89,6 @@ class LeaveController extends Controller
 
         return redirect()
             ->route('admin.leaves.index')
-            ->with('success', 'Leave request rejected');
+            ->with('success', 'Izin ditolak');
     }
 }

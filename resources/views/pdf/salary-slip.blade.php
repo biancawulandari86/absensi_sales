@@ -100,7 +100,7 @@
         </tr>
         <tr>
             <td>Periode</td>
-            <td>: {{ $payroll->getFormattedPeriod() }}</td>
+            <td>: {{ $payroll->getFormattedPeriod() }} ({{ $payroll->getRangeLabel() }})</td>
         </tr>
     </table>
 
@@ -121,23 +121,27 @@
                 <td class="amount">-</td>
             </tr>
             <tr>
-                <td>Bonus Lembur</td>
-                <td class="amount">Rp {{ number_format($payroll->overtime_bonus, 0, ',', '.') }}</td>
+                <td>Operasional Harian</td>
+                <td class="amount">Rp {{ number_format($payroll->operational_allowance, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>Bonus</td>
+                <td class="amount">Rp {{ number_format($payroll->bonus, 0, ',', '.') }}</td>
             </tr>
             <tr>
                 <td colspan="2" style="background-color: #f5f5f5; font-weight: bold;">Potongan</td>
             </tr>
             <tr>
-                <td>Potongan Terlambat</td>
-                <td class="amount">Rp {{ number_format($payroll->late_penalty, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Potongan Pulang Cepat</td>
-                <td class="amount">Rp {{ number_format($payroll->early_leave_penalty, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Potongan Cuti</td>
+                <td>Potongan Absen ({{ $payroll->absent_days }} hari)</td>
                 <td class="amount">Rp {{ number_format($payroll->leave_deduction, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>BPJS Kesehatan</td>
+                <td class="amount">Rp {{ number_format($payroll->bpjs_kesehatan, 0, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td>BPJS Ketenagakerjaan</td>
+                <td class="amount">Rp {{ number_format($payroll->bpjs_ketenagakerjaan, 0, ',', '.') }}</td>
             </tr>
             <tr class="total-row">
                 <td>TOTAL GAJI</td>

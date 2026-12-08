@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Attendance;
 use App\Models\AuditLog;
-use App\Models\Setting;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -54,8 +53,8 @@ class AttendanceService
             $faceScore = $faceResult['score'];
         }
 
-        $workStartTime = Setting::get('work_start_time', '08:00');
-        $lateDuration = $this->calculateLateDuration($now, $workStartTime);
+        // Jam kerja sales fleksibel: tidak ada hitungan telat.
+        $lateDuration = 0;
 
         $attendance = Attendance::updateOrCreate(
             ['user_id' => $user->id, 'date' => Carbon::today()],
@@ -122,9 +121,9 @@ class AttendanceService
             $faceScore = $this->faceService->verify($photoPath, $user->id)['score'];
         }
 
-        $workEndTime = Setting::get('work_end_time', '17:00');
+        // Jam kerja sales fleksibel: tidak ada hitungan pulang cepat.
         $workDuration = $this->calculateWorkDuration($attendance->check_in, $now);
-        $earlyLeaveDuration = $this->calculateEarlyLeaveDuration($now, $workEndTime);
+        $earlyLeaveDuration = 0;
 
         $oldValues = $attendance->toArray();
         $attendance->update([
@@ -180,33 +179,10 @@ class AttendanceService
         return [$path, $hash];
     }
 
-    protected function calculateLateDuration(Carbon $checkIn, string $workStartTime): int
-    {
-        $startTime = Carbon::createFromFormat('H:i', $workStartTime);
-        $tolerance = Setting::get('late_tolerance', 15);
-
-        if ($checkIn->lessThanOrEqualTo($startTime->copy()->addMinutes($tolerance))) {
-            return 0;
-        }
-
-        return $checkIn->diffInMinutes($startTime, true);
-    }
-
     protected function calculateWorkDuration(string $checkIn, Carbon $checkOut): int
     {
         $start = Carbon::parse($checkIn);
         return $checkOut->diffInMinutes($start, true);
-    }
-
-    protected function calculateEarlyLeaveDuration(Carbon $checkOut, string $workEndTime): int
-    {
-        $endTime = Carbon::createFromFormat('H:i', $workEndTime);
-
-        if ($checkOut->greaterThanOrEqualTo($endTime)) {
-            return 0;
-        }
-
-        return $endTime->diffInMinutes($checkOut, true);
     }
 
     public function getUserAttendanceHistory(User $user, ?string $month = null)

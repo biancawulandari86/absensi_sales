@@ -50,44 +50,15 @@
                 </form>
             </div>
 
-            <!-- Overtime Report -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-                <div class="flex items-center justify-center w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg mb-4">
-                    <svg class="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Overtime Report</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generate overtime report for a specific date range</p>
-                
-                <form action="{{ route('admin.reports.overtime') }}" method="POST">
-                    @csrf
-                    <div class="space-y-3">
-                        <input type="date" name="start_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <input type="date" name="end_date" required
-                               class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                        <select name="format" required
-                                class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                            <option value="pdf">PDF</option>
-                            <option value="excel">Excel</option>
-                        </select>
-                        <button type="submit" class="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm rounded-lg transition">
-                            Generate
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Leave Report -->
+            <!-- Laporan Izin -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
                 <div class="flex items-center justify-center w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-lg mb-4">
                     <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                 </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Leave Report</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Generate leave report for a specific date range</p>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Laporan Izin</h3>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Laporan izin / tidak masuk untuk rentang tanggal</p>
                 
                 <form action="{{ route('admin.reports.leave') }}" method="POST">
                     @csrf

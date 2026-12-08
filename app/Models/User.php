@@ -25,6 +25,8 @@ class User extends Authenticatable
         'phone',
         'employee_id',
         'base_salary',
+        'leave_deduction_per_day',
+        'operational_daily_rate', 'monthly_bonus', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
         'position',
         'supervisor_id',
     ];
@@ -69,14 +71,6 @@ class User extends Authenticatable
     public function visits()
     {
         return $this->hasMany(Visit::class);
-    }
-
-    /**
-     * Get all overtimes of the user
-     */
-    public function overtimes()
-    {
-        return $this->hasMany(Overtime::class);
     }
 
     /**

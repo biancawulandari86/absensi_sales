@@ -28,8 +28,8 @@
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 flex items-center justify-between">
                 <div>
                     <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Pending Approvals</p>
-                    <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingOvertimes + $pendingLeaves }}</p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">OT: {{ $pendingOvertimes }} | Leave: {{ $pendingLeaves }}</p>
+                    <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $pendingLeaves }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">izin menunggu persetujuan</p>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/25 to-orange-500/20 border border-amber-400/35 flex items-center justify-center text-amber-600 dark:text-amber-300">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>

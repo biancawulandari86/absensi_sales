@@ -75,6 +75,10 @@
                     <p class="text-gray-900 dark:text-white font-medium">Rp {{ number_format($user->base_salary, 0, ',', '.') }}</p>
                 </div>
                 <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Potongan Absen</p>
+                    <p class="text-gray-900 dark:text-white font-medium">Rp {{ number_format($user->leave_deduction_per_day ?? 0, 0, ',', '.') }} / hari</p>
+                </div>
+                <div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Supervisor</p>
                     <p class="text-gray-900 dark:text-white font-medium">{{ $user->supervisor ? $user->supervisor->name : 'None' }}</p>
                 </div>
