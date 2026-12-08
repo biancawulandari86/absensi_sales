@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Payroll
     Route::get('/salaries', [App\Http\Controllers\Admin\SalarySettingController::class, 'index'])->name('salaries.index');
     Route::put('/salaries/period', [App\Http\Controllers\Admin\SalarySettingController::class, 'updatePeriod'])->name('salaries.period');
+    Route::put('/salaries/{user}/operational', [App\Http\Controllers\Admin\SalarySettingController::class, 'updateOperational'])->name('salaries.operational');
     Route::put('/salaries/{user}', [App\Http\Controllers\Admin\SalarySettingController::class, 'update'])->name('salaries.update');
     Route::put('/payrolls/{payroll}', [App\Http\Controllers\Admin\PayrollController::class, 'update'])->name('payrolls.update');
     Route::get('/payrolls', [App\Http\Controllers\Admin\PayrollController::class, 'index'])->name('payrolls.index');

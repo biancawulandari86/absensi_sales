@@ -26,6 +26,7 @@ class User extends Authenticatable
         'employee_id',
         'base_salary',
         'leave_deduction_per_day',
+        'operational_items',
         'operational_daily_rate', 'monthly_bonus', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
         'position',
         'supervisor_id',
@@ -34,6 +35,20 @@ class User extends Authenticatable
     /**
      * Get the role of the user
      */
+    public const OPERATIONAL_TYPES = ['daily' => 'Per Hari', 'monthly' => 'Bulanan', 'fixed' => 'Tetap'];
+
+    /** Rincian operasional. Belum pernah disimpan = pakai tarif harian lama. */
+    public function operationalItems(): array
+    {
+        if ($this->operational_items !== null) {
+            return json_decode($this->operational_items, true) ?: [];
+        }
+
+        return $this->operational_daily_rate > 0
+            ? [['name' => 'Operasional harian', 'type' => 'daily', 'amount' => (float) $this->operational_daily_rate]]
+            : [];
+    }
+
     public function role()
     {
         return $this->belongsTo(Role::class);

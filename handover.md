@@ -851,3 +851,14 @@ Permintaan: menu Overtime dan Leave dihapus, diganti menu pengajuan izin / tidak
 3. Karena 25-25: tanggal 25 masuk dua periode (operasional/potongan hari itu dobel). Halaman memberi peringatan; ubah "sampai" jadi 24 bila tidak mau.
 4. Mulai 1 = bulan kalender. Tanpa SQL baru. Slip lama: generate ulang. BELUM dites jalan.
 5. Menunggu jawaban user: pindahkan lampiran surat dokter ke bucket privat?
+
+## PERIODE FINAL: 26 - 25 (2026-12-08)
+- Keputusan user: periode mulai 26 sampai 25 (Mei = 26 April - 25 Mei), tidak ada hari dobel. Default kode kini 26/25; menggantikan default 25-25.
+- Bila setting lama sudah tersimpan di DB, ubah di menu Gaji. Generate ulang payroll.
+
+## 20. RINCIAN BIAYA OPERASIONAL (2026-12-08)
+1. Menu Gaji -> kolom Operasional: popup per karyawan, tombol cepat (Makan, Sewa Motor, Pulsa, BBM, Parkir, Tol, Lainnya), tipe Per Hari / Bulanan / Tetap, nominal.
+2. Per Hari x hari hadir; Bulanan x min(1, hadir / hari kerja Senin-Jumat periode); Tetap utuh (dibayar walau tidak hadir).
+3. Slip + PDF tampil rincian per biaya dengan hitungan. Disimpan di slip (`payrolls.operational_items`).
+4. Tarif "operasional / hari" lama otomatis jadi satu item Per Hari sampai popup disimpan.
+5. SQL `supabase/08_operational_items.sql` sekali setelah 07. Generate ulang payroll. BELUM dites jalan.

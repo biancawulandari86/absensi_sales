@@ -120,8 +120,14 @@
                 <td>Hari Masuk ({{ $payroll->attendance_days }}/{{ $payroll->total_work_days }} hari)</td>
                 <td class="amount">-</td>
             </tr>
+            @foreach($payroll->operational_items ?? [] as $item)
             <tr>
-                <td>Operasional Harian</td>
+                <td>{{ $item['name'] }} ({{ $payroll->operationalFormula($item) }})</td>
+                <td class="amount">Rp {{ number_format($item['total'], 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+            <tr>
+                <td>Total Operasional</td>
                 <td class="amount">Rp {{ number_format($payroll->operational_allowance, 0, ',', '.') }}</td>
             </tr>
             <tr>

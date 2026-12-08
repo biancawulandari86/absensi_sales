@@ -34,6 +34,7 @@
                         @foreach($fields as $label)
                             <th class="py-2 pr-4 font-medium">{{ $label }}</th>
                         @endforeach
+                        <th class="py-2 pr-4 font-medium">Operasional</th>
                         <th class="py-2 font-medium">Aksi</th>
                     </tr>
                 </thead>
@@ -44,12 +45,15 @@
                             @foreach($fields as $name => $label)
                                 <td class="py-3 pr-4">{{ $rp($user->$name) }}</td>
                             @endforeach
+                            <td class="py-3 pr-4">
+                                <button type="button" class="act-btn act-view" x-on:click.prevent="$dispatch('open-modal', 'op-{{ $user->id }}')">{{ count($user->operationalItems()) }} biaya</button>
+                            </td>
                             <td class="py-3">
                                 <button type="button" class="act-btn act-edit" x-on:click.prevent="$dispatch('open-modal', 'salary-{{ $user->id }}')">Edit</button>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ count($fields) + 2 }}" class="py-6 text-center text-slate-500">Belum ada sales atau atasan.</td></tr>
+                        <tr><td colspan="{{ count($fields) + 3 }}" class="py-6 text-center text-slate-500">Belum ada sales atau atasan.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -57,6 +61,47 @@
     </div>
 
     @foreach($users as $user)
+        <x-modal name="op-{{ $user->id }}" :show="(int) old('_op') === $user->id" maxWidth="2xl">
+            <form method="POST" action="{{ route('admin.salaries.operational', $user) }}" class="p-6"
+                  x-data="{
+                      items: @js(array_values((int) old('_op') === $user->id ? old('items', []) : $user->operationalItems())),
+                      add(name, type) { this.items.push({ name, type, amount: 0 }) },
+                  }">
+                @csrf @method('PUT')
+                <input type="hidden" name="_op" value="{{ $user->id }}">
+                <h3 class="text-base font-medium text-slate-800 dark:text-white">Biaya operasional {{ $user->name }}</h3>
+
+                <div class="flex flex-wrap gap-2 mt-4">
+                    @foreach(['Makan' => 'daily', 'Sewa Motor' => 'monthly', 'Pulsa' => 'monthly', 'BBM' => 'daily', 'Parkir' => 'daily', 'Tol' => 'daily'] as $preset => $type)
+                        <button type="button" class="act-btn act-view" x-on:click="add('{{ $preset }}', '{{ $type }}')">{{ $preset }}</button>
+                    @endforeach
+                    <button type="button" class="act-btn act-edit" x-on:click="add('', 'daily')">+ Lainnya</button>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Per Hari: dikali hari hadir. Bulanan: proporsional sesuai kehadiran. Tetap: nominal utuh, tidak dipengaruhi absensi.</p>
+
+                <div class="space-y-3 mt-4">
+                    <template x-for="(item, i) in items" :key="i">
+                        <div class="grid grid-cols-1 sm:grid-cols-[1fr_9rem_10rem_auto] gap-2 items-center">
+                            <input type="text" :name="`items[${i}][name]`" x-model="item.name" maxlength="50" required placeholder="Nama biaya" aria-label="Nama biaya" class="glass-input w-full">
+                            <select data-native :name="`items[${i}][type]`" x-model="item.type" aria-label="Tipe" class="glass-input w-full dark:[color-scheme:dark]">
+                                @foreach(\App\Models\User::OPERATIONAL_TYPES as $val => $text)
+                                    <option value="{{ $val }}" class="dark:bg-slate-800">{{ $text }}</option>
+                                @endforeach
+                            </select>
+                            <input type="number" :name="`items[${i}][amount]`" x-model="item.amount" min="0" step="any" required aria-label="Nominal rupiah" class="glass-input w-full">
+                            <button type="button" class="act-btn act-delete" x-on:click="items.splice(i, 1)">Hapus</button>
+                        </div>
+                    </template>
+                    <p x-show="items.length === 0" class="text-sm text-slate-500">Belum ada biaya. Pilih tombol di atas.</p>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-5">
+                    <button type="button" class="btn-glass glass-panel" x-on:click="$dispatch('close')">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan biaya</button>
+                </div>
+            </form>
+        </x-modal>
+
         <x-modal name="salary-{{ $user->id }}" :show="(int) old('_user') === $user->id" maxWidth="2xl">
             <form method="POST" action="{{ route('admin.salaries.update', $user) }}" class="p-6">
                 @csrf @method('PUT')

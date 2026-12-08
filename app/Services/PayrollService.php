@@ -13,11 +13,11 @@ class PayrollService
 {
     /**
      * Rentang tanggal periode. Periode 'Y-m' = bulan tempat periode BERAKHIR.
-     * Default 25 bulan lalu s.d. 25 bulan ini. Mulai 1 = bulan kalender.
+     * Default 26 bulan lalu s.d. 25 bulan ini. Mulai 1 = bulan kalender.
      */
     public static function periodRange(string $period): array
     {
-        $startDay = min(28, max(1, (int) Setting::get('payroll_start_day', 25)));
+        $startDay = min(28, max(1, (int) Setting::get('payroll_start_day', 26)));
         $month = Carbon::createFromFormat('Y-m-d', $period . '-01')->startOfDay();
 
         if ($startDay === 1) {
@@ -69,6 +69,15 @@ class PayrollService
 
         $absentRate = (float) $user->leave_deduction_per_day;
 
+        // Operasional: harian x hari hadir; bulanan proporsional (maks 100%); tetap utuh
+        $present = $presentDates->count();
+        $ratio = $totalWorkDays > 0 ? min(1, $present / $totalWorkDays) : 0;
+        $operational = array_map(fn ($item) => $item + ['total' => round(match ($item['type']) {
+            'daily' => $item['amount'] * $present,
+            'monthly' => $item['amount'] * $ratio,
+            default => $item['amount'],
+        })], $user->operationalItems());
+
         $payroll = Payroll::firstOrNew(['user_id' => $user->id, 'period' => $period]);
         $payroll->fill([
             'period_start' => $startDate->toDateString(),
@@ -79,7 +88,8 @@ class PayrollService
             'late_penalty' => 0,
             'early_leave_penalty' => 0,
             'overtime_bonus' => 0,
-            'operational_allowance' => $presentDates->count() * (float) $user->operational_daily_rate,
+            'operational_allowance' => array_sum(array_column($operational, 'total')),
+            'operational_items' => $operational,
             'bonus' => (float) $user->monthly_bonus,
             'absent_days' => $absentDays,
             'absent_rate' => $absentRate,

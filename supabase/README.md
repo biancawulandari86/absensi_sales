@@ -13,3 +13,4 @@ Alternatif tanpa SQL Editor: `php artisan migrate --force && php artisan db:seed
 
 - `06_salary_components.sql`: komponen gaji per sales. Jalankan sekali setelah 05.
 - `07_payroll_period.sql`: rentang periode payroll. Jalankan sekali setelah 06.
+- `08_operational_items.sql`: rincian biaya operasional. Jalankan sekali setelah 07.

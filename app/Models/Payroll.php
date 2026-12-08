@@ -18,7 +18,8 @@ class Payroll extends Model
         'early_leave_penalty',
         'overtime_bonus',
         'leave_deduction',
-        'operational_allowance', 'bonus', 'absent_days', 'absent_rate', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
+        'operational_allowance',
+        'operational_items', 'bonus', 'absent_days', 'absent_rate', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
         'total_salary',
         'generated_at',
         'generated_by',
@@ -28,6 +29,7 @@ class Payroll extends Model
         'generated_at' => 'datetime',
         'period_start' => 'date',
         'period_end' => 'date',
+        'operational_items' => 'array',
     ];
 
     public function getRangeLabel(): string
@@ -35,6 +37,18 @@ class Payroll extends Model
         return $this->period_start && $this->period_end
             ? $this->period_start->format('d M Y') . ' - ' . $this->period_end->format('d M Y')
             : $this->getFormattedPeriod();
+    }
+
+    /** Teks hitungan satu item operasional, untuk slip. */
+    public function operationalFormula(array $item): string
+    {
+        $amount = 'Rp ' . number_format($item['amount'], 0, ',', '.');
+
+        return match ($item['type']) {
+            'daily' => $amount . ' x ' . $this->attendance_days . ' hari hadir',
+            'monthly' => $amount . ' x ' . min($this->attendance_days, $this->total_work_days) . '/' . $this->total_work_days . ' hari',
+            default => 'Tetap',
+        };
     }
 
     /** Total dihitung dari komponen yang tersimpan. */
