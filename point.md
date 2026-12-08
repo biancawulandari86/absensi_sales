@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-09 (kompatibilitas Safari)
+Terakhir diupdate: 2026-12-09 (check-in kerja pilih customer pertama)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -261,3 +261,11 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 2. Fix: (a) font input 16px di layar sentuh (iOS Safari zoom otomatis bila < 16px); (b) `100dvh` menggantikan `100vh` (toolbar iOS) di body + `.min-h-screen`; (c) `localStorage` dibungkus try/catch di layout app + guest (Safari blokir storage = error + tema/Alpine rusak); (d) `video.play()` eksplisit setelah `srcObject` (Safari kadang tidak autoplay). File: `resources/css/app.css`, `layouts/app|guest.blade.php`, `resources/js/capture-form.js`.
 3. Sisa catatan (tidak diubah): `background-attachment: fixed` diabaikan iOS (gradasi ikut scroll, hanya visual); kamera/GPS wajib HTTPS (Vercel OK); browser dalam aplikasi (WhatsApp/Instagram/Facebook) sering blokir kamera + lokasi -> sales harus buka di Safari/Chrome langsung; iOS wajib Location Services + izin Safari; izin kamera/lokasi Safari bisa tanya tiap kali.
 4. WAJIB `npm run build` + `php artisan view:clear`. Tes di iPhone: login + dark toggle, Check-in kerja (kamera + GPS), mulai kunjungan, ketuk kolom input (tidak zoom), halaman pendek (tidak ada scroll kosong), mode private Safari.
+
+## CHECK-IN KERJA: PILIH CUSTOMER KUNJUNGAN PERTAMA (2026-12-09)
+1. Form Check-in Kerja punya dropdown glass "Kunjungan pertama (opsional)" (customer aktif milik sales). Isi = setelah check-in sukses langsung redirect ke form Mulai Kunjungan dengan customer terpilih (`karyawan.visits.create?customer=ID`, pemilih customer sudah ada). Kosong = balik ke halaman Absensi seperti lama.
+2. Nama field `first_customer_id` (BUKAN `customer_id`) supaya nama customer tidak ikut tercap di foto check-in kerja. Slot `fields` komponen `x-capture-form`.
+3. TIDAK disimpan di DB (hanya pengarah alur): atasan/admin belum melihat "rencana kunjungan pertama". Check-in kerja dan check-in kunjungan tetap dua langkah (dua foto + dua GPS).
+4. File: `Karyawan/AttendanceController` (checkInForm, checkIn), `karyawan/attendance/check-in.blade.php`. Tanpa SQL baru. WAJIB `php artisan view:clear`. BELUM dites jalan.
+5. Tes: check-in pilih customer -> landing form kunjungan dengan customer terpilih + peta A->B; check-in tanpa pilih -> Absensi; customer tanpa titik lokasi -> pesan di form kunjungan; customer milik sales lain (manipulasi ID) -> diabaikan.
+6. Ide lanjut (belum): simpan rencana di kolom `attendances.first_customer_id` (tampil ke atasan), daftar rencana banyak customer, tandai customer tanpa titik di dropdown.

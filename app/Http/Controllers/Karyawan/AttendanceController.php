@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Karyawan;
 use App\Http\Controllers\Controller;
 use App\Services\AttendanceService;
 use App\Models\Attendance;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +40,9 @@ class AttendanceController extends Controller
 
     public function checkInForm()
     {
-        return view('karyawan.attendance.check-in');
+        $customers = Customer::forSales(auth()->id())->where('is_active', true)->orderBy('name')->get();
+
+        return view('karyawan.attendance.check-in', compact('customers'));
     }
 
     public function checkIn(Request $request)
@@ -51,6 +54,7 @@ class AttendanceController extends Controller
             'photo_data' => 'required|string|max:3500000', // Base64 foto mentah dari kamera live
             'photo_stamped' => 'nullable|string|max:3500000', // Foto bercap dari browser (cadangan bila GD server tidak ada)
             'address' => 'nullable|string|max:1000',
+            'first_customer_id' => 'nullable|integer',
         ]);
 
         try {
@@ -69,6 +73,16 @@ class AttendanceController extends Controller
         }
 
         if ($result['success']) {
+            // Sales pilih customer tujuan pertama: langsung ke form mulai kunjungan (customer terpilih)
+            if ($request->filled('first_customer_id')) {
+                $customer = Customer::forSales(auth()->id())->where('is_active', true)->find($request->first_customer_id);
+                if ($customer) {
+                    return redirect()
+                        ->route('karyawan.visits.create', ['customer' => $customer->id])
+                        ->with('success', $result['message'] . ' Lanjut mulai kunjungan ke ' . $customer->label . '.');
+                }
+            }
+
             return redirect()
                 ->route('karyawan.attendance.index')
                 ->with('success', $result['message']);

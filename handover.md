@@ -928,3 +928,6 @@ Satu hari satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja. P
 
 ## Bagian 26. Kompatibilitas Safari (2026-12-09)
 - Fix: font input 16px layar sentuh, 100dvh, localStorage try/catch, `video.play()` kamera. Detail + catatan browser dalam aplikasi di `point.md`. Tanpa SQL.
+
+## Bagian 27. Check-in kerja pilih customer pertama (2026-12-09)
+- Dropdown `first_customer_id` di check-in kerja; sukses -> redirect ke `karyawan.visits.create?customer=ID`. Tanpa DB/SQL. Detail `point.md`.
