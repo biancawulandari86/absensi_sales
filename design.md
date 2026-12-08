@@ -323,3 +323,5 @@ The shape language is **Rounded** (`roundedness: 2`), softening every container 
 ### Chips, Checkboxes & Radio Buttons
 - **Chips**: Pill-shaped (`9999px`) frosted tags with `0.25rem 0.75rem` padding and `12px` medium labels.
 - **Checkboxes & Radios**: `18px × 18px` translucent containers with `1px` rim borders; checked states fill with `#4A90E2` and crisp white indicators.
+
+- Pin peta semua sales (Visits admin/atasan, filter tanggal tanpa pilih sales): warna pin = sales (`RouteBuilder::PALETTE`, urutan di daftar sales = warna stabil), angka = urutan kunjungan sales itu, cincin merah (`.gm-ring`) = di luar radius, garis putus-putus per sales, legend chip nama sales di bawah peta. Titik kirim `color` + `user_id` ke `<x-route-map>`; peta satu sales tetap warna status (hijau/biru/merah/ungu).

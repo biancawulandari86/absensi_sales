@@ -17,11 +17,14 @@ const isDark = () => document.documentElement.classList.contains('dark');
 const maps = new Set();
 
 // Pin gaya Google Maps (tetesan air, ujung bawah = titik lokasi). Warna lewat class gm-<type> di app.css.
-function pin(label, type) {
+function pin(label, type, color) {
+    // color (peta semua sales): warna per sales; type 'off' = cincin merah. Hanya hex 6 digit.
+    const fill = /^#[0-9a-f]{6}$/i.test(color || '') ? ` style="fill:${color}"` : '';
+    const ring = fill && type === 'off' ? ' gm-ring' : '';
     return L.divIcon({
         className: 'gm-pin-wrap',
-        html: `<svg class="gm-pin gm-${type || 'visit'}" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true">
-            <path class="gm-pin-body" d="M17 1C8.2 1 1 8 1 16.7 1 28.6 17 43 17 43s16-14.4 16-26.3C33 8 25.8 1 17 1z"/>
+        html: `<svg class="gm-pin gm-${type || 'visit'}${ring}" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true">
+            <path class="gm-pin-body"${fill} d="M17 1C8.2 1 1 8 1 16.7 1 28.6 17 43 17 43s16-14.4 16-26.3C33 8 25.8 1 17 1z"/>
             <circle cx="17" cy="16.5" r="9.5" fill="rgba(255,255,255,0.18)"/>
             <text x="17" y="21" text-anchor="middle" class="gm-pin-label">${label}</text>
         </svg>`,
@@ -120,10 +123,22 @@ function initRoute(el) {
         return;
     }
 
-    points.forEach((p) => L.marker([p.lat, p.lng], { icon: pin(p.label, p.type) }).bindPopup(popupNode(p)).addTo(group));
+    points.forEach((p) => L.marker([p.lat, p.lng], { icon: pin(p.label, p.type, p.color) }).bindPopup(popupNode(p)).addTo(group));
 
     if (points.length === 1) map.setView([points[0].lat, points[0].lng], 16);
     else map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 17 });
+
+    // Peta semua sales: garis lurus putus-putus per sales (warna sales), tanpa OSRM
+    if (points.some((p) => p.color)) {
+        const bySales = {};
+        points.forEach((p) => { (bySales[p.user_id] = bySales[p.user_id] || []).push(p); });
+        Object.values(bySales).forEach((list) => {
+            if (list.length > 1) L.polyline(list.map((p) => [p.lat, p.lng]), { color: list[0].color, weight: 3, opacity: 0.6, dashArray: '6 8' }).addTo(lines);
+        });
+        return;
+    }
+
+    if (el.dataset.line === '0') return;
 
     drawLine(map, lines, points, {
         road: el.dataset.road === '1',

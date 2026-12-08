@@ -919,3 +919,12 @@ Satu hari satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja. P
 - Picker tahun: `<input type="text" data-year name="year">` di `glass-picker.js` (nilai YYYY). Dipakai di Cuti sales, Cuti Tim atasan, Saldo Cuti admin. Dicatat di `design.md` Bagian 3.
 - Dropdown seragam glass: `data-native` dibuang di Jenis cuti + Tipe biaya (Gaji); `datetime-local` tutup kunjungan diganti `end_date` + `end_time`; select/date legacy jadi `glass-input w-full`.
 - Tanpa SQL baru. Wajib `npm run build` + `php artisan view:clear`. Belum dites jalan. Detail `point.md`.
+
+## Bagian 24. Pin peta beda warna per sales (2026-12-09)
+- Visits admin/atasan: tanggal tanpa sales = peta semua sales (`RouteBuilder::forDayMany`), warna pin per sales + legend chip. Satu sales = peta rute lama. JS `pin(label,type,color)`, CSS `.gm-ring`. Tanpa SQL. Wajib `npm run build`. Detail `point.md`.
+
+## Bagian 25. Kunjungan sales: kartu check-in dihapus + filter rentang (2026-12-09)
+- `karyawan/visits/index`: kartu check-in kerja dihapus; filter Dari/Sampai + Customer/Tujuan/Status/Catatan; peta rentang = pin tanpa garis (`RouteBuilder::forVisits`, `x-route-map :line=false`). Tanpa SQL. Detail `point.md`.
+
+## Bagian 26. Kompatibilitas Safari (2026-12-09)
+- Fix: font input 16px layar sentuh, 100dvh, localStorage try/catch, `video.play()` kamera. Detail + catatan browser dalam aplikasi di `point.md`. Tanpa SQL.

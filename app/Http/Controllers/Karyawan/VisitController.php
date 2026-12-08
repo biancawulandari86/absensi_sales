@@ -23,23 +23,56 @@ class VisitController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $request->validate(['date' => 'nullable|date']);
-        $date = $request->filled('date') ? Carbon::parse($request->date)->toDateString() : Carbon::today()->toDateString();
+        $request->validate([
+            'date' => 'nullable|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date|after_or_equal:from',
+            'customer_id' => 'nullable|integer',
+            'purpose' => 'nullable|in:' . implode(',', array_keys(Visit::PURPOSES)),
+            'status' => 'nullable|in:ongoing,done',
+            'flag' => 'nullable|in:off,forgot',
+        ]);
 
-        $visits = Visit::with('customer')
+        // Default = hari ini. Param lama `date` (dari link laporan) = satu hari.
+        $today = Carbon::today()->toDateString();
+        $from = $request->filled('from') ? Carbon::parse($request->from)->toDateString()
+            : ($request->filled('date') ? Carbon::parse($request->date)->toDateString() : $today);
+        $to = $request->filled('to') ? Carbon::parse($request->to)->toDateString() : $from;
+        $single = $from === $to;
+
+        $query = Visit::with('customer')
             ->where('user_id', $user->id)
-            ->whereDate('visit_date', $date)
-            ->orderBy('check_in_at')
-            ->get();
+            ->whereDate('visit_date', '>=', $from)
+            ->whereDate('visit_date', '<=', $to);
+        if ($request->filled('customer_id')) {
+            $query->where('customer_id', $request->customer_id);
+        }
+        if ($request->filled('purpose')) {
+            $query->where('purpose', $request->purpose);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        if ($request->input('flag') === 'off') {
+            $query->where('is_off_location', true);
+        } elseif ($request->input('flag') === 'forgot') {
+            $query->whereNotNull('close_type');
+        }
 
-        $route = $this->routeBuilder->forDay($user->id, $date);
+        $visits = (clone $query)->orderByDesc('check_in_at')->paginate(20)->withQueryString();
+
+        $route = $single
+            ? $this->routeBuilder->forDay($user->id, $from)
+            : $this->routeBuilder->forVisits((clone $query)->orderBy('check_in_at')->limit(300)->get());
 
         $attendance = Attendance::where('user_id', $user->id)->whereDate('date', Carbon::today())->first();
         $ongoing = Visit::with('customer')->where('user_id', $user->id)->where('status', 'ongoing')->first();
-        $isToday = $date === Carbon::today()->toDateString();
-        $canStart = $isToday && $attendance && $attendance->check_in && !$attendance->check_out && !$ongoing;
+        $canStart = $attendance && $attendance->check_in && !$attendance->check_out && !$ongoing;
 
-        return view('karyawan.visits.index', compact('visits', 'route', 'date', 'attendance', 'ongoing', 'canStart', 'isToday'));
+        $customers = Customer::forSales($user->id)->orderBy('name')->get();
+        $filtered = $request->hasAny(['customer_id', 'purpose', 'status', 'flag']) || $from !== $today || !$single;
+
+        return view('karyawan.visits.index', compact('visits', 'route', 'from', 'to', 'single', 'ongoing', 'canStart', 'customers', 'filtered', 'today'));
     }
 
     public function create(Request $request)

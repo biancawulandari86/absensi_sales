@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-data="{ darkMode: localStorage.getItem('darkMode') !== 'false', sideOpen: false }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))" :class="{ 'dark': darkMode }" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-data="{ darkMode: (() => { try { return localStorage.getItem('darkMode') !== 'false'; } catch (e) { return true; } })(), sideOpen: false }" x-init="$watch('darkMode', val => (() => { try { localStorage.setItem('darkMode', val); } catch (e) {} })())" :class="{ 'dark': darkMode }" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
     <title>{{ $title ?? config('app.name', 'Laravel') }}</title>
 
     <!-- Tema: dark default; cegah flash sebelum Alpine siap -->
-    <script>document.documentElement.classList.toggle('dark', localStorage.getItem('darkMode') !== 'false');</script>
+    <script>document.documentElement.classList.toggle('dark', (() => { try { return localStorage.getItem('darkMode') !== 'false'; } catch (e) { return true; } })());</script>
 
     <!-- Fonts: Outfit (design.md) -->
     <link rel="preconnect" href="https://fonts.bunny.net">

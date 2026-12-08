@@ -62,6 +62,10 @@ class VisitController extends Controller
             $route = $this->routeBuilder->forDay((int) $request->user_id, $request->date);
         }
 
+        if (! $route && $request->filled('date') && ! $request->filled('user_id')) {
+            $route = $this->routeBuilder->forDayMany($employees, $request->date);
+        }
+
         $customers = Customer::whereIn('user_id', $ids)->orderBy('name')->get(['id', 'name', 'company']);
         $prefix = 'atasan';
 

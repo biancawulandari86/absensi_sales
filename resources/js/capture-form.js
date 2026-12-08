@@ -47,6 +47,7 @@ export function registerCapture(Alpine) {
             try {
                 this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: this.facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
                 this.$refs.video.srcObject = this.stream;
+                try { await this.$refs.video.play(); } catch (e) { /* Safari: autoplay sudah jalan via atribut */ }
             } catch (e) {
                 this.cameraError = 'Kamera tidak bisa diakses: ' + (e && e.message ? e.message : e) + '. Izinkan kamera di browser lalu muat ulang.';
             }

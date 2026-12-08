@@ -7,7 +7,7 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        <script>document.documentElement.classList.toggle('dark', localStorage.getItem('darkMode') !== 'false');</script>
+        <script>document.documentElement.classList.toggle('dark', (() => { try { return localStorage.getItem('darkMode') !== 'false'; } catch (e) { return true; } })());</script>
 
         <!-- Fonts: Outfit (design.md) -->
         <link rel="preconnect" href="https://fonts.bunny.net">

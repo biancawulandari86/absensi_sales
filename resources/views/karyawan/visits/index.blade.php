@@ -3,61 +3,108 @@
 
     <div class="max-w-5xl mx-auto space-y-6">
 
-        {{-- Status + aksi --}}
-        <div class="glass-panel liquid-card rounded-3xl p-6">
-            @if($ongoing)
-                <p class="text-xs text-slate-500 dark:text-slate-400">Kunjungan berjalan</p>
-                <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->customer->label }}</p>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mulai {{ $ongoing->check_in_at->format('H:i') }} &middot; {{ $ongoing->purpose_label }}</p>
-                <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
-                <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
-            @elseif($canStart)
-                <p class="text-sm text-slate-600 dark:text-slate-300">Siap kunjungan berikutnya.</p>
-                <a href="{{ route('karyawan.visits.create') }}" class="btn-primary mt-4">Mulai Kunjungan</a>
-            @elseif($isToday)
-                <p class="text-sm text-slate-600 dark:text-slate-300">
-                    @if(!$attendance || !$attendance->check_in)
-                        Check-in kerja dulu untuk mulai kunjungan.
-                    @else
-                        Anda sudah check-out kerja hari ini.
-                    @endif
-                </p>
-                @if(!$attendance || !$attendance->check_in)
-                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary mt-4">Check-in Kerja</a>
+        {{-- Aksi (hanya tampil bila ada kunjungan berjalan / siap mulai) --}}
+        @if($ongoing || $canStart)
+            <div class="glass-panel liquid-card rounded-3xl p-6">
+                @if($ongoing)
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Kunjungan berjalan</p>
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->customer->label }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mulai {{ $ongoing->check_in_at->format('H:i') }} &middot; {{ $ongoing->purpose_label }}</p>
+                    <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
+                    <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
+                @else
+                    <p class="text-sm text-slate-600 dark:text-slate-300">Siap kunjungan berikutnya.</p>
+                    <a href="{{ route('karyawan.visits.create') }}" class="btn-primary mt-4">Mulai Kunjungan</a>
                 @endif
-            @endif
-        </div>
-
-        {{-- Filter tanggal --}}
-        <form method="GET" class="glass-panel rounded-3xl p-4 flex flex-wrap items-end gap-3">
-            <div>
-                <label for="f-date" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Tanggal</label>
-                <input id="f-date" type="date" name="date" value="{{ $date }}" class="glass-input">
             </div>
-            <button type="submit" class="btn-primary">Tampilkan</button>
-            @unless($isToday)
-                <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel">Hari ini</a>
-            @endunless
+        @endif
+
+        {{-- Filter --}}
+        <form method="GET" class="glass-panel rounded-3xl p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label for="f-from" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Dari tanggal</label>
+                    <input id="f-from" type="date" name="from" value="{{ $from }}" class="w-full glass-input">
+                </div>
+                <div>
+                    <label for="f-to" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Sampai tanggal</label>
+                    <input id="f-to" type="date" name="to" value="{{ $to }}" class="w-full glass-input">
+                </div>
+                <div>
+                    <label for="f-customer" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Customer</label>
+                    <select id="f-customer" name="customer_id" class="w-full glass-input">
+                        <option value="">Semua customer</option>
+                        @foreach($customers as $c)
+                            <option value="{{ $c->id }}" @selected((string) request('customer_id') === (string) $c->id)>{{ $c->label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="f-purpose" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Tujuan</label>
+                    <select id="f-purpose" name="purpose" class="w-full glass-input">
+                        <option value="">Semua tujuan</option>
+                        @foreach(\App\Models\Visit::PURPOSES as $val => $text)
+                            <option value="{{ $val }}" @selected(request('purpose') === $val)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="f-status" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Status</label>
+                    <select id="f-status" name="status" class="w-full glass-input">
+                        <option value="">Semua status</option>
+                        <option value="ongoing" @selected(request('status') === 'ongoing')>Berjalan</option>
+                        <option value="done" @selected(request('status') === 'done')>Selesai</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="f-flag" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Catatan</label>
+                    <select id="f-flag" name="flag" class="w-full glass-input">
+                        <option value="">Semua</option>
+                        <option value="off" @selected(request('flag') === 'off')>Di luar lokasi</option>
+                        <option value="forgot" @selected(request('flag') === 'forgot')>Lupa check-out</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="submit" class="btn-primary">Tampilkan</button>
+                <a href="{{ route('karyawan.visits.index', ['from' => $today, 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Hari ini</a>
+                <a href="{{ route('karyawan.visits.index', ['from' => now()->subDays(6)->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">7 hari</a>
+                <a href="{{ route('karyawan.visits.index', ['from' => now()->startOfMonth()->toDateString(), 'to' => $today]) }}" class="btn-glass glass-panel text-sm">Bulan ini</a>
+                @if($filtered)
+                    <a href="{{ route('karyawan.visits.index') }}" class="btn-glass glass-panel text-sm">Reset</a>
+                @endif
+            </div>
         </form>
 
-        {{-- Peta rute --}}
+        {{-- Peta --}}
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse($date)->translatedFormat('d M Y') }}</h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
+                @if($single)
+                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse($from)->translatedFormat('d M Y') }}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
+                @else
+                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Peta kunjungan {{ \Carbon\Carbon::parse($from)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($to)->translatedFormat('d M Y') }}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $route['visit_count'] }} titik</p>
+                @endif
             </div>
-            <x-route-map :route="$route" distance-id="route-distance" />
-            <a href="{{ route('karyawan.visits.route-report', ['date' => $date]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
+            @if($single)
+                <x-route-map :route="$route" distance-id="route-distance" />
+                <a href="{{ route('karyawan.visits.route-report', ['date' => $from]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
+            @else
+                <x-route-map :route="$route" :road="false" :line="false" />
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Angka = urutan waktu kunjungan (sesuai filter, maks 300 titik). Pin merah = di luar radius customer. Pilih satu hari untuk rute + laporan rinci.</p>
+            @endif
         </div>
 
         {{-- Daftar --}}
         <div class="glass-panel liquid-card rounded-3xl p-6">
-            <h3 class="text-base font-medium text-slate-800 dark:text-white mb-4">Daftar kunjungan ({{ $visits->count() }})</h3>
+            <h3 class="text-base font-medium text-slate-800 dark:text-white mb-4">Daftar kunjungan ({{ $visits->total() }})</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-left text-xs text-slate-500 dark:text-slate-400">
+                            <th class="py-2 pr-4 font-medium">Tanggal</th>
                             <th class="py-2 pr-4 font-medium">Customer</th>
                             <th class="py-2 pr-4 font-medium">Waktu</th>
                             <th class="py-2 pr-4 font-medium">Tujuan</th>
@@ -68,6 +115,7 @@
                     <tbody class="divide-y divide-slate-300/40 dark:divide-white/10">
                         @forelse($visits as $v)
                             <tr>
+                                <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ $v->check_in_at->translatedFormat('d M Y') }}</td>
                                 <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->customer->label }}</td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                                     {{ $v->check_in_at->format('H:i') }}{{ $v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : '' }}
@@ -92,11 +140,12 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="py-6 text-center text-slate-500 dark:text-slate-400">Belum ada kunjungan.</td></tr>
+                            <tr><td colspan="6" class="py-6 text-center text-slate-500 dark:text-slate-400">Belum ada kunjungan.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
+            <div class="mt-4">{{ $visits->links() }}</div>
         </div>
     </div>
 </x-app-layout>

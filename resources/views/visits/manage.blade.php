@@ -101,12 +101,31 @@
         @if($route)
             <div class="glass-panel liquid-card rounded-3xl p-6">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse(request('date'))->translatedFormat('d M Y') }} &middot; {{ $route['visit_count'] }} kunjungan</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
+                    @if(!empty($route['multi']))
+                        <h3 class="text-base font-medium text-slate-800 dark:text-white">Peta semua sales {{ \Carbon\Carbon::parse(request('date'))->translatedFormat('d M Y') }} &middot; {{ $route['sales_count'] }} sales &middot; {{ $route['visit_count'] }} kunjungan</h3>
+                    @else
+                        <h3 class="text-base font-medium text-slate-800 dark:text-white">Rute {{ \Carbon\Carbon::parse(request('date'))->translatedFormat('d M Y') }} &middot; {{ $route['visit_count'] }} kunjungan</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Jarak: <span id="route-distance" class="font-medium text-slate-700 dark:text-slate-200">{{ $route['distance_text'] }} (garis lurus)</span></p>
+                    @endif
                 </div>
+                @if(!empty($route['multi']))
+                    <x-route-map :route="$route" :road="false" size="gm-lg" />
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        @forelse($route['legend'] as $l)
+                            <a href="{{ request()->fullUrlWithQuery(['user_id' => $l['user_id']]) }}" class="btn-glass glass-panel text-xs inline-flex items-center gap-2">
+                                <span class="inline-block w-3 h-3 rounded-full" style="background: {{ $l['color'] }}"></span>
+                                {{ $l['name'] }} &middot; {{ $l['count'] }}{{ $l['off'] ? ' (' . $l['off'] . ' luar radius)' : '' }}
+                            </a>
+                        @empty
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Belum ada kunjungan di tanggal ini.</p>
+                        @endforelse
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Warna pin = sales, angka = urutan kunjungan sales itu. Cincin merah = di luar radius customer. Klik nama sales untuk rute rincinya.</p>
+                @else
                 <x-route-map :route="$route" size="gm-lg" distance-id="route-distance" />
                 <a href="{{ route($prefix . '.visits.route-report', ['user_id' => request('user_id'), 'date' => request('date')]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, lalu kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
+                @endif
             </div>
         @endif
 

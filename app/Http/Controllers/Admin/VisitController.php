@@ -38,6 +38,10 @@ class VisitController extends Controller
         }
 
         $employees = $this->employees();
+        // Tanpa pilih sales + ada tanggal = peta semua sales (warna pin per sales)
+        if (! $route && $request->filled('date') && ! $request->filled('user_id')) {
+            $route = $this->routeBuilder->forDayMany($employees, $request->date);
+        }
         $customers = Customer::orderBy('name')->get(['id', 'name', 'company']);
         $prefix = 'admin';
 

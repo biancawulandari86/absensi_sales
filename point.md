@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-09 (audit dropdown seragam glass)
+Terakhir diupdate: 2026-12-09 (kompatibilitas Safari)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -238,3 +238,26 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 4. Sudah sesuai, tidak diubah: semua `<select>` lain, input date/time/month (28), menu user di `layouts/app` (glass-panel). Dibiarkan: `components/dropdown` + `layouts/navigation` (sisa Breeze, tidak dipakai di mana pun), `<select multiple>` (tidak ada), SweetAlert (sengaja dilewati).
 5. BELUM dites jalan. WAJIB `php artisan view:clear` (JS tidak berubah di langkah ini). Tes: Jenis cuti = panel glass + kuota muncul saat dipilih; popup operasional: Tambah biaya baru, Tipe = dropdown glass, simpan, nilai ikut; tutup kunjungan manual: tanggal + jam glass, jam < check-in ditolak, masa depan ditolak, sukses = ditutup; filter Users/Absensi/Log Audit tampil sama.
 6. Risiko: select dalam `x-for` + `x-model` (popup operasional) belum pernah dites dengan glass. Bila Tipe tidak ikut tersimpan, kembalikan `data-native` di baris itu.
+
+## PIN PETA BEDA WARNA PER SALES (2026-12-09)
+1. Visits admin + atasan: pilih TANGGAL tanpa pilih sales = peta SEMUA sales hari itu (sebelumnya peta hanya muncul bila sales + tanggal dipilih). Pilih sales + tanggal = peta rute satu sales seperti lama (hijau/biru/merah/ungu, A,B,C).
+2. Peta semua sales: warna pin = sales (12 warna `RouteBuilder::PALETTE`, urutan sales di daftar -> warna stabil lintas hari; lebih dari 12 sales warna berulang), angka di pin = urutan kunjungan sales itu, cincin merah = di luar radius, garis putus-putus per sales warna sales (tanpa OSRM), popup: customer, jam, nama sales + tujuan.
+3. Legend chip di bawah peta: warna + nama + jumlah kunjungan (+ luar radius). Klik chip = filter sales itu (peta jadi rute rinci satu sales).
+4. Hanya pin kunjungan (check-in kerja/check-out kerja tidak ditampilkan di peta semua sales). Atasan hanya sales bawahan. Filter status/customer/off tidak memengaruhi peta (semua kunjungan tanggal itu).
+5. File: `RouteBuilder::forDayMany()`, `Admin|Atasan/VisitController`, `visits/manage.blade.php`, `resources/js/route-map.js` (`pin()` terima `color`), `resources/css/app.css` (`.gm-ring`), `design.md` Bagian 5. Tanpa SQL baru.
+6. WAJIB `npm run build` + `php artisan view:clear`. BELUM dites jalan. Tes: admin buka Kunjungan, isi tanggal saja = peta banyak warna + legend; klik chip = rute satu sales; atasan hanya lihat bawahan; tanggal tanpa kunjungan = pesan kosong; pin off = cincin merah; dark mode.
+7. Ide lanjut (belum): tombol tampil/sembunyi per sales di legend, pin check-in kerja kecil, peta semua sales rentang tanggal.
+
+## KUNJUNGAN SALES: HAPUS KARTU CHECK-IN + FILTER RENTANG (2026-12-09)
+1. Kartu "Check-in kerja dulu untuk mulai kunjungan" + tombol Check-in Kerja dihapus dari menu Kunjungan sales (check-in kerja tetap lewat menu Absensi/dashboard). Kartu aksi atas sekarang hanya muncul bila ada kunjungan berjalan (Check-out / Tutup) atau siap mulai (Mulai Kunjungan). Pesan "sudah check-out kerja" juga dihapus.
+2. Filter: Dari tanggal + Sampai tanggal (default hari ini; param lama `date` = satu hari), Customer, Tujuan, Status (Berjalan/Selesai), Catatan (Di luar lokasi / Lupa check-out). Tombol cepat: Hari ini, 7 hari, Bulan ini, Reset. Server-side + paginasi 20, kolom Tanggal ditambah di tabel.
+3. Peta: satu hari = rute A,B,C + jarak + tombol Laporan rute rinci (seperti lama). Rentang >1 hari = pin bernomor urut waktu, TANPA garis (lintas hari tidak bermakna), maks 300 titik, ikut filter. Komponen `<x-route-map :line="false">` (`data-line=0`), `RouteBuilder::forVisits()`.
+4. File: `Karyawan/VisitController::index`, `karyawan/visits/index.blade.php`, `components/route-map.blade.php`, `route-map.js`, `RouteBuilder`. Tanpa SQL baru. WAJIB `npm run build` + `php artisan view:clear`. BELUM dites jalan.
+5. Tes: belum check-in = tidak ada kartu atas; sudah check-in = tombol Mulai Kunjungan; rentang 7 hari = pin tanpa garis; filter customer/tujuan/status/catatan; Reset; klik Laporan rute rinci pada satu hari; paginasi bawa filter.
+6. Belum: filter yang sama untuk atasan/admin sudah ada (Dari/Sampai/Customer/Status/off); Tujuan + Catatan "lupa check-out" belum ada di sana.
+
+## KOMPATIBILITAS SAFARI (2026-12-09)
+1. Audit kode (BELUM dites di perangkat Safari asli). Aman: `-webkit-backdrop-filter` (autoprefixer + manual), video kamera sudah `autoplay playsinline muted`, tanggal tidak di-parse dari string (bug klasik Safari), picker glass bukan input native, `createImageBitmap`/`DataTransfer` Safari 15+ (ada try/catch).
+2. Fix: (a) font input 16px di layar sentuh (iOS Safari zoom otomatis bila < 16px); (b) `100dvh` menggantikan `100vh` (toolbar iOS) di body + `.min-h-screen`; (c) `localStorage` dibungkus try/catch di layout app + guest (Safari blokir storage = error + tema/Alpine rusak); (d) `video.play()` eksplisit setelah `srcObject` (Safari kadang tidak autoplay). File: `resources/css/app.css`, `layouts/app|guest.blade.php`, `resources/js/capture-form.js`.
+3. Sisa catatan (tidak diubah): `background-attachment: fixed` diabaikan iOS (gradasi ikut scroll, hanya visual); kamera/GPS wajib HTTPS (Vercel OK); browser dalam aplikasi (WhatsApp/Instagram/Facebook) sering blokir kamera + lokasi -> sales harus buka di Safari/Chrome langsung; iOS wajib Location Services + izin Safari; izin kamera/lokasi Safari bisa tanya tiap kali.
+4. WAJIB `npm run build` + `php artisan view:clear`. Tes di iPhone: login + dark toggle, Check-in kerja (kamera + GPS), mulai kunjungan, ketuk kolom input (tidak zoom), halaman pendek (tidak ada scroll kosong), mode private Safari.
