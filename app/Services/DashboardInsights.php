@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Attendance;
+use App\Models\Leave;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -14,6 +15,58 @@ use Illuminate\Support\Collection;
  */
 class DashboardInsights
 {
+    /**
+     * Status tiap sales hari ini (admin + atasan). Prioritas: kunjungan > izin/cuti > bekerja > selesai > belum check-in.
+     * Return [rows, counts]; rows urut yang perlu perhatian dulu.
+     */
+    public function todayStatus(Collection $team): array
+    {
+        $today = Carbon::today();
+        $ids = $team->pluck('id')->all();
+
+        $attendances = Attendance::whereDate('date', $today)->whereIn('user_id', $ids)->get()->keyBy('user_id');
+        $ongoing = Visit::with('customer')->where('status', 'ongoing')->whereIn('user_id', $ids)->get()->keyBy('user_id');
+        $leaveToday = Leave::approvedMap($ids, $today, $today);
+
+        $rows = $team->map(function ($u) use ($attendances, $ongoing, $leaveToday, $today) {
+            $att = $attendances->get($u->id);
+            $visit = $ongoing->get($u->id);
+            $leave = $leaveToday[$u->id][$today->toDateString()] ?? null;
+
+            if ($visit) {
+                [$status, $detail] = ['visit', $visit->customer?->name];
+            } elseif ($leave && ! $att) {
+                [$status, $detail] = ['leave', $leave->typeLabel()];
+            } elseif ($att && $att->check_out) {
+                [$status, $detail] = ['done', null];
+            } elseif ($att && $att->check_in) {
+                [$status, $detail] = ['working', null];
+            } else {
+                [$status, $detail] = ['none', null];
+            }
+
+            return (object) [
+                'user' => $u,
+                'status' => $status,
+                'detail' => $detail,
+                'check_in' => $att?->check_in ? Carbon::parse($att->check_in)->format('H:i') : null,
+            ];
+        });
+
+        $order = ['visit' => 0, 'working' => 1, 'none' => 2, 'leave' => 3, 'done' => 4];
+        $rows = $rows->sortBy(fn ($r) => $order[$r->status])->values();
+
+        $counts = [
+            'total' => $team->count(),
+            'present' => $attendances->filter(fn ($a) => $a->check_in)->count(),
+            'visit' => $rows->where('status', 'visit')->count(),
+            'leave' => $rows->where('status', 'leave')->count(),
+            'none' => $rows->where('status', 'none')->count(),
+        ];
+
+        return [$rows, $counts];
+    }
+
     /**
      * @param  Collection  $team  koleksi User (id, name, employee_id) = sales yang dihitung
      * @param  string  $period  week|month

@@ -50,6 +50,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/izin/{leave}/approve', [App\Http\Controllers\Admin\LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('/izin/{leave}/reject', [App\Http\Controllers\Admin\LeaveController::class, 'reject'])->name('leaves.reject');
     
+    // Cuti (saldo + pengajuan) + jenis cuti
+    Route::get('/cuti', [App\Http\Controllers\Admin\CutiController::class, 'index'])->name('cuti.index');
+    Route::get('/cuti/saldo', [App\Http\Controllers\Admin\CutiController::class, 'balances'])->name('cuti.balances');
+    Route::put('/cuti/saldo/{user}', [App\Http\Controllers\Admin\CutiController::class, 'updateBalance'])->name('cuti.balances.update');
+    Route::get('/cuti/{leave}', [App\Http\Controllers\Admin\CutiController::class, 'show'])->name('cuti.show');
+    Route::post('/cuti/{leave}/approve', [App\Http\Controllers\Admin\CutiController::class, 'approve'])->name('cuti.approve');
+    Route::post('/cuti/{leave}/reject', [App\Http\Controllers\Admin\CutiController::class, 'reject'])->name('cuti.reject');
+    Route::get('/settings/jenis-cuti', [App\Http\Controllers\Admin\LeaveTypeController::class, 'index'])->name('leave-types.index');
+    Route::post('/settings/jenis-cuti', [App\Http\Controllers\Admin\LeaveTypeController::class, 'store'])->name('leave-types.store');
+    Route::put('/settings/jenis-cuti/{leaveType}', [App\Http\Controllers\Admin\LeaveTypeController::class, 'update'])->name('leave-types.update');
+    Route::delete('/settings/jenis-cuti/{leaveType}', [App\Http\Controllers\Admin\LeaveTypeController::class, 'destroy'])->name('leave-types.destroy');
+
     // Payroll
     Route::get('/salaries', [App\Http\Controllers\Admin\SalarySettingController::class, 'index'])->name('salaries.index');
     Route::put('/salaries/period', [App\Http\Controllers\Admin\SalarySettingController::class, 'updatePeriod'])->name('salaries.period');
@@ -99,6 +111,12 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     Route::post('/izin/{leave}/approve', [App\Http\Controllers\Atasan\LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('/izin/{leave}/reject', [App\Http\Controllers\Atasan\LeaveController::class, 'reject'])->name('leaves.reject');
     
+    // Cuti tim (saldo bawahan + persetujuan)
+    Route::get('/cuti', [App\Http\Controllers\Atasan\CutiController::class, 'index'])->name('cuti.index');
+    Route::get('/cuti/{leave}', [App\Http\Controllers\Atasan\CutiController::class, 'show'])->name('cuti.show');
+    Route::post('/cuti/{leave}/approve', [App\Http\Controllers\Atasan\CutiController::class, 'approve'])->name('cuti.approve');
+    Route::post('/cuti/{leave}/reject', [App\Http\Controllers\Atasan\CutiController::class, 'reject'])->name('cuti.reject');
+
     // Reports
     Route::get('/reports', [App\Http\Controllers\Atasan\ReportController::class, 'index'])->name('reports.index');
     Route::post('/reports/team-attendance', [App\Http\Controllers\Atasan\ReportController::class, 'teamAttendance'])->name('reports.team-attendance');
@@ -128,6 +146,13 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     // Izin / tidak masuk (tabel `leaves`, URL /izin)
     Route::resource('izin', App\Http\Controllers\Karyawan\LeaveController::class)->names('leaves')->parameters(['izin' => 'leave']);
     
+    // Cuti: saldo + riwayat + ajukan
+    Route::get('/cuti', [App\Http\Controllers\Karyawan\CutiController::class, 'index'])->name('cuti.index');
+    Route::get('/cuti/create', [App\Http\Controllers\Karyawan\CutiController::class, 'create'])->name('cuti.create');
+    Route::post('/cuti', [App\Http\Controllers\Karyawan\CutiController::class, 'store'])->name('cuti.store');
+    Route::get('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'show'])->name('cuti.show');
+    Route::delete('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'destroy'])->name('cuti.destroy');
+
     // Payroll
     Route::get('/payrolls', [App\Http\Controllers\Karyawan\PayrollController::class, 'index'])->name('payrolls.index');
     Route::get('/payrolls/{payroll}', [App\Http\Controllers\Karyawan\PayrollController::class, 'show'])->name('payrolls.show');

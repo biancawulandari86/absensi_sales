@@ -394,15 +394,13 @@ html.dark .glass-map .leaflet-popup-tip { background: rgba(15,23,42,0.85); }
 .gm-popup { font-family: Outfit, system-ui, sans-serif; font-size: 0.8rem; line-height: 1.35; }
 .gm-popup strong { display: block; font-weight: 600; }
 .gm-pin-wrap { background: transparent; border: 0; }
-.gm-pin {
-    display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9999px;
-    font: 600 0.8rem Outfit, system-ui, sans-serif; color: #fff; border: 2px solid rgba(255,255,255,0.9);
-    box-shadow: 0 6px 16px -4px rgba(15,23,42,0.6);
-}
-.gm-start { background: linear-gradient(135deg, #10b981, #059669); }
-.gm-visit { background: linear-gradient(135deg, #4a90e2, #6366f1); }
-.gm-off   { background: linear-gradient(135deg, #f59e0b, #dc2626); }
-.gm-end   { background: linear-gradient(135deg, #6366f1, #7c3aed); }
+.gm-pin { display: block; overflow: visible; filter: drop-shadow(0 4px 5px rgba(15,23,42,0.45)); }
+.gm-pin-body { stroke: rgba(255,255,255,0.95); stroke-width: 2; }
+.gm-pin-label { font: 700 13px Outfit, system-ui, sans-serif; fill: #fff; }
+.gm-start .gm-pin-body { fill: #059669; }
+.gm-visit .gm-pin-body { fill: #4a90e2; }
+.gm-off   .gm-pin-body { fill: #e5484d; }
+.gm-end   .gm-pin-body { fill: #7c3aed; }
 .gm-empty {
     position: absolute; inset: auto 1rem 1rem 1rem; z-index: 500; text-align: center; font-size: 0.8rem; padding: 0.5rem 1rem;
     border-radius: 9999px; background: rgba(255,255,255,0.75); color: #475569; backdrop-filter: blur(10px);

@@ -47,6 +47,7 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 6. Jangan tambah font, warna aksen, atau radius baru tanpa ubah file ini.
 
 7. Filter daftar request (Leave/Overtime): pakai `<x-request-filter :employees="$employees" [:show-type="true"] />`, controller baca `status`, `user_id`, `type`, `from`, `to`. Jangan bikin tab/link filter sendiri.
+   - Pengecualian: halaman Cuti admin/atasan memakai form filter glass sendiri (filter jenis cuti dari tabel `leave_types`, bukan `Leave::IZIN_TYPES`). Tab antar-halaman (Cuti: Pengajuan/Saldo, Settings: Umum/Jenis Cuti) pakai komponen `cuti-tabs` / `settings-tabs`.
 
 8. Aksi di tabel: pakai chip `act-btn` + `act-view` (biru), `act-edit` (kuning), `act-delete` (merah) dengan ikon. Hapus selalu lewat `confirmDelete(formId, title, text)` (SweetAlert glass), bukan `confirm()`. Form tambah data singkat (mis. Add New User) = popup `<x-modal>` di halaman index, bukan halaman terpisah; error validasi membuka popup lagi lewat hidden `_form` + `old('_form')`.
 

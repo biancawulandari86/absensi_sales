@@ -4,10 +4,8 @@ namespace App\Http\Controllers\Atasan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Leave;
-use App\Models\Attendance;
 use App\Models\User;
 use App\Services\DashboardInsights;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -16,52 +14,19 @@ class DashboardController extends Controller
     {
         $request->validate(['period' => 'nullable|in:week,month', 'offset' => 'nullable|integer']);
 
-        $user = auth()->user();
-        
-        // Get subordinates
-        $subordinates = User::where('supervisor_id', $user->id)->get();
-        $subordinateIds = $subordinates->pluck('id');
+        $team = User::where('supervisor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'employee_id']);
+        $teamIds = $team->pluck('id');
 
-        // Pending approvals
-        $pendingLeaves = Leave::whereIn('user_id', $subordinateIds)
-            ->where('status', 'pending')
-            ->count();
+        [$rows, $counts] = $insights->todayStatus($team);
 
-        // Today's team attendance
-        $today = Carbon::today();
-        $todayAttendances = Attendance::whereIn('user_id', $subordinateIds)
-            ->whereDate('date', $today)
-            ->with('user')
-            ->get();
+        // Menunggu persetujuan bawahan (izin + cuti)
+        $pending = Leave::whereIn('user_id', $teamIds)->where('status', 'pending');
+        $pendingIzin = (clone $pending)->where('type', '!=', 'annual')->count();
+        $pendingCuti = (clone $pending)->where('type', 'annual')->count();
+        $pendingList = (clone $pending)->with('user', 'leaveType')->orderBy('created_at')->take(6)->get();
 
-        $todayLeaves = Leave::approvedMap($subordinateIds, $today, $today);
-
-        $teamStats = [
-            'total_team' => $subordinates->count(),
-            'checked_in' => $todayAttendances->where('check_in', '!=', null)->count(),
-            'late' => $todayAttendances->where('late_duration', '>', 0)->count(),
-            'absent' => $subordinates->count() - $todayAttendances->count(),
-        ];
-
-        // Recent approval requests
-        $recentLeaves = Leave::whereIn('user_id', $subordinateIds)
-            ->where('status', 'pending')
-            ->with('user')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get();
-
-        $team = User::where('supervisor_id', $user->id)->orderBy('name')->get(['id', 'name', 'employee_id']);
         $insight = $insights->build($team, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        return view('atasan.dashboard', compact(
-            'todayLeaves',
-            'insight',
-            'subordinates',
-            'pendingLeaves',
-            'teamStats',
-            'todayAttendances',
-            'recentLeaves'
-        ));
+        return view('atasan.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList'));
     }
 }

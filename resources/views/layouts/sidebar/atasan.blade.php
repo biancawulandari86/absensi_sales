@@ -39,3 +39,10 @@
     </svg>
     <span class="nav-label">Izin Tim</span><span class="nav-tooltip">Izin Tim</span>
 </x-nav-link>
+
+<x-nav-link href="{{ route('atasan.cuti.index') }}" :active="request()->routeIs('atasan.cuti.*')">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1018 0 9 9 0 00-18 0zm9-4v4l3 2"></path>
+    </svg>
+    <span class="nav-label">Cuti Tim</span><span class="nav-tooltip">Cuti Tim</span>
+</x-nav-link>

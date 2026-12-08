@@ -15,7 +15,7 @@
         <x-input-label for="type" value="Jenis izin" />
         <select id="type" name="type" required class="glass-input w-full mt-1">
             <option value="">Pilih jenis</option>
-            @foreach(\App\Models\Leave::TYPES as $val => $text)
+            @foreach(\App\Models\Leave::IZIN_TYPES as $val => $text)
                 <option value="{{ $val }}" @selected(old('type', $leave?->type) === $val)>{{ $text }}</option>
             @endforeach
         </select>
@@ -29,7 +29,7 @@
     <div>
         <x-input-label for="attachment" value="Surat dokter / lampiran (foto atau PDF, maks 4MB)" />
         <input type="file" id="attachment" name="attachment" accept="image/jpeg,image/png,application/pdf" class="glass-input w-full mt-1">
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sakit tanpa surat dokter dipotong gaji. Cuti tidak dipotong.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sakit tanpa surat dokter dipotong gaji. Untuk cuti, pakai menu Cuti.</p>
         @if($leave?->attachment)
             <a href="{{ $leave->getAttachmentUrl() }}" target="_blank" rel="noopener" class="text-xs text-primary hover:underline">Lampiran sekarang</a>
         @endif

@@ -1,5 +1,6 @@
 <x-app-layout>
     <x-slot name="header">Pengaturan Gaji</x-slot>
+    <x-settings-tabs />
     @php $rp = fn ($v) => number_format((float) $v, 0, ',', '.'); @endphp
 
     @if($errors->any())

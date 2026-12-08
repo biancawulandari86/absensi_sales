@@ -84,7 +84,7 @@
                         {{ \Carbon\Carbon::parse($leave->end_date)->format('d/m/Y') }}
                     </td>
                     <td>{{ $leave->user->name }}</td>
-                    <td>{{ ucfirst($leave->type) }}</td>
+                    <td>{{ $leave->typeLabel() }}</td>
                     <td>{{ $leave->days }}</td>
                     <td>{{ $leave->reason }}</td>
                     <td>

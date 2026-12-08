@@ -12,6 +12,7 @@ class LeaveController extends Controller
     public function index()
     {
         $leaves = Leave::where('user_id', auth()->id())
+            ->where('type', '!=', 'annual') // cuti punya menu sendiri
             ->orderBy('start_date', 'desc')
             ->paginate(15);
 
@@ -28,7 +29,7 @@ class LeaveController extends Controller
         $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'type' => 'required|in:sick,annual,unpaid,other',
+            'type' => 'required|in:sick,unpaid,other',
             'reason' => 'required|string|max:500',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096', // 5MB
         ]);
@@ -69,6 +70,9 @@ class LeaveController extends Controller
         if ($leave->user_id !== auth()->id()) {
             abort(403, 'Hanya bisa melihat izin milik sendiri.');
         }
+        if ($leave->isCuti()) {
+            return redirect()->route('karyawan.cuti.show', $leave);
+        }
 
         return view('karyawan.leave.show', compact('leave'));
     }
@@ -76,7 +80,7 @@ class LeaveController extends Controller
     public function edit(Leave $leave)
     {
         // Ensure user can only edit their own pending leave
-        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending') {
+        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending' || $leave->isCuti()) {
             abort(403);
         }
 
@@ -86,14 +90,14 @@ class LeaveController extends Controller
     public function update(Request $request, Leave $leave)
     {
         // Ensure user can only update their own pending leave
-        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending') {
+        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending' || $leave->isCuti()) {
             abort(403);
         }
 
         $request->validate([
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
-            'type' => 'required|in:sick,annual,unpaid,other',
+            'type' => 'required|in:sick,unpaid,other',
             'reason' => 'required|string|max:500',
             'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
         ]);
@@ -134,7 +138,7 @@ class LeaveController extends Controller
     public function destroy(Leave $leave)
     {
         // Ensure user can only delete their own pending leave
-        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending') {
+        if ($leave->user_id !== auth()->id() || $leave->status !== 'pending' || $leave->isCuti()) {
             abort(403);
         }
 

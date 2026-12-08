@@ -19,6 +19,7 @@
     </x-slot>
 
     <div class="max-w-4xl">
+        <x-settings-tabs />
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">System Settings</h2>
 
         <form action="{{ route('admin.settings.update') }}" method="POST">

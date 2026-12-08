@@ -1,157 +1,92 @@
 <x-app-layout>
     <x-slot name="header">Dashboard</x-slot>
-    
-    <x-slot name="sidebar">
-        <x-nav-link href="{{ route('karyawan.dashboard') }}" :active="request()->routeIs('karyawan.dashboard')">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-            </svg>
-            <span>Dashboard</span>
-        </x-nav-link>
 
-        <x-nav-link href="{{ route('karyawan.attendance.index') }}" :active="request()->routeIs('karyawan.attendance.*')">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-            </svg>
-            <span>Attendance</span>
-        </x-nav-link>
+    @php
+        $in = $todayAttendance?->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : null;
+        $out = $todayAttendance?->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : null;
+    @endphp
 
-        <x-nav-link href="{{ route('karyawan.leaves.index') }}" :active="request()->routeIs('karyawan.leaves.*')">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-            <span>Izin</span>
-        </x-nav-link>
-
-        <x-nav-link href="{{ route('karyawan.payrolls.index') }}" :active="request()->routeIs('karyawan.payrolls.*')">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
-            <span>Payroll</span>
-        </x-nav-link>
-    </x-slot>
-
-    <!-- Dashboard Content -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <!-- Today's Attendance Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Today's Status</h3>
-                @if($todayAttendance && $todayAttendance->check_in)
-                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        Checked In
-                    </span>
+    <div class="space-y-6">
+        {{-- Status hari ini + aksi berikutnya --}}
+        <section aria-label="Status hari ini" class="glass-panel liquid-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Hari ini, {{ now()->translatedFormat('l d F Y') }}</p>
+                @if($ongoing)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang kunjungan</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $ongoing->customer->label }}</p>
+                @elseif($todayLeave && ! $in)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Izin / cuti: {{ $todayLeave->typeLabel() }}</p>
+                @elseif($out)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Kerja selesai</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }} · pulang {{ $out }}</p>
+                @elseif($in)
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang bekerja</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }}</p>
                 @else
-                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                        Not Yet
-                    </span>
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum check-in</p>
                 @endif
             </div>
-            @if($todayAttendance && $todayAttendance->check_in)
-                <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') }}</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Check-in time</p>
-            @else
-                <a href="{{ route('karyawan.attendance.check-in') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
-                    Check In Now
-                </a>
-            @endif
-        </div>
+            <div class="flex flex-wrap gap-3">
+                @if($ongoing)
+                    <a href="{{ route('karyawan.visits.check-out', $ongoing) }}" class="btn-primary">Check-out kunjungan</a>
+                @elseif($in && ! $out)
+                    <a href="{{ route('karyawan.visits.create') }}" class="btn-primary">Mulai kunjungan</a>
+                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-glass glass-panel">Check-out kerja</a>
+                @elseif(! $in && ! $todayLeave)
+                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary">Check-in sekarang</a>
+                @endif
+            </div>
+        </section>
 
-        <!-- Monthly Attendance -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">This Month</h3>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $monthlyStats['total_days'] }} days</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Attendance</p>
-        </div>
+        {{-- Ringkasan --}}
+        <section aria-label="Ringkasan" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Hadir bulan ini</p>
+                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $stats['days'] }} <span class="text-base font-normal text-slate-500">hari</span></p>
+            </article>
+            <a href="{{ route('karyawan.visits.index') }}" class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 block">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Kunjungan hari ini</p>
+                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $stats['visits_today'] }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $stats['visits_month'] }} bulan ini</p>
+            </a>
+            <a href="{{ route('karyawan.cuti.index') }}" class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 block">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Sisa cuti {{ now()->year }}</p>
+                @forelse($balances as $b)
+                    <p class="text-sm text-slate-800 dark:text-white mt-1.5">{{ $b->type->name }}: <span class="font-semibold">{{ $b->remaining === null ? 'tanpa batas' : $b->remaining . ' hari' }}</span></p>
+                @empty
+                    <p class="text-sm text-slate-500 mt-1.5">Belum ada jenis cuti.</p>
+                @endforelse
+            </a>
+            <a href="{{ route('karyawan.cuti.index') }}" class="glass-panel liquid-card glass-card-hover rounded-3xl p-5 block">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Pengajuan menunggu</p>
+                <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $stats['pending'] }}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">izin + cuti</p>
+            </a>
+        </section>
 
-        <!-- Late Count -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Late This Month</h3>
-            <p class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ $monthlyStats['late_count'] }} times</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Tardiness</p>
-        </div>
-
-        <!-- Pending Requests -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Pending</h3>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $pendingLeaves }}</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Requests</p>
-        </div>
-    </div>
-
-    <!-- Kunjungan sales -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Hari Ini</h3>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $visitStats['today'] }}</p>
-            <a href="{{ route('karyawan.visits.index') }}" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">Lihat rute &amp; daftar</a>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Bulan Ini</h3>
-            <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $visitStats['month'] }}</p>
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Total</p>
-        </div>
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-4">Kunjungan Berjalan</h3>
-            @if($visitStats['ongoing'])
-                <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ $visitStats['ongoing']->customer->label }}</p>
-                <a href="{{ route('karyawan.visits.check-out', $visitStats['ongoing']) }}" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">Check-out kunjungan</a>
-            @elseif($todayAttendance && $todayAttendance->check_in && !$todayAttendance->check_out)
-                <a href="{{ route('karyawan.visits.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">Mulai Kunjungan</a>
-            @else
-                <p class="text-sm text-gray-500 dark:text-gray-400">-</p>
-            @endif
-        </div>
-    </div>
-
-    <!-- Recent Attendance -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow">
-        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Attendance</h3>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-gray-50 dark:bg-gray-700">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Check In</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Check Out</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
-                    </tr>
+        {{-- Riwayat --}}
+        <section aria-label="Riwayat" class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-medium text-slate-800 dark:text-white">Riwayat 7 hari terakhir</h3>
+                <a href="{{ route('karyawan.attendance.history') }}" class="text-xs text-primary hover:underline">Lihat semua</a>
+            </div>
+            <table class="w-full text-sm text-left whitespace-nowrap">
+                <thead class="text-xs text-slate-500 dark:text-slate-400">
+                    <tr><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Masuk</th><th class="py-2 pr-4 font-medium">Pulang</th><th class="py-2 font-medium">Kunjungan</th></tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                    @forelse($recentAttendances as $attendance)
+                <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
+                    @forelse($recent as $a)
                         <tr>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                                {{ $attendance->date->format('d M Y') }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                {{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '-' }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                @if($attendance->late_duration > 0)
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
-                                        Late {{ $attendance->late_duration }} min
-                                    </span>
-                                @else
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                        On Time
-                                    </span>
-                                @endif
-                            </td>
+                            <td class="py-3 pr-4">{{ $a->date->format('d M Y') }}</td>
+                            <td class="py-3 pr-4">{{ $a->check_in ? \Carbon\Carbon::parse($a->check_in)->format('H:i') : '-' }}</td>
+                            <td class="py-3 pr-4">{{ $a->check_out ? \Carbon\Carbon::parse($a->check_out)->format('H:i') : '-' }}</td>
+                            <td class="py-3">{{ $visitsByDate[$a->date->toDateString()] ?? 0 }}</td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                                No attendance records yet
-                            </td>
-                        </tr>
+                        <tr><td colspan="4" class="py-6 text-center text-slate-500">Belum ada absensi.</td></tr>
                     @endforelse
                 </tbody>
             </table>
-        </div>
+        </section>
     </div>
 </x-app-layout>

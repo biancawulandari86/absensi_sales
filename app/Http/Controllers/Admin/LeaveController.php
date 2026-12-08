@@ -12,13 +12,14 @@ class LeaveController extends Controller
     {
         $request->validate([
             'status' => 'nullable|in:pending,approved,rejected',
-            'type' => 'nullable|in:sick,annual,unpaid,other',
+            'type' => 'nullable|in:sick,unpaid,other',
             'user_id' => 'nullable|integer',
             'from' => 'nullable|date',
             'to' => 'nullable|date',
         ]);
 
         $leaves = Leave::with('user', 'approver')
+            ->where('type', '!=', 'annual') // cuti punya menu sendiri
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
             ->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->user_id))
@@ -36,12 +37,17 @@ class LeaveController extends Controller
 
     public function show(Leave $leave)
     {
+        if ($leave->isCuti()) {
+            return redirect()->route('admin.cuti.show', $leave);
+        }
         $leave->load('user', 'approver');
         return view('admin.leaves.show', compact('leave'));
     }
 
     public function approve(Request $request, Leave $leave)
     {
+        abort_if($leave->isCuti(), 404);
+
         if ($leave->status !== 'pending') {
             return back()->with('error', 'Pengajuan izin ini sudah diproses');
         }
@@ -68,6 +74,8 @@ class LeaveController extends Controller
 
     public function reject(Request $request, Leave $leave)
     {
+        abort_if($leave->isCuti(), 404);
+
         if ($leave->status !== 'pending') {
             return back()->with('error', 'Pengajuan izin ini sudah diproses');
         }

@@ -31,7 +31,7 @@
                 <label for="f-type" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Jenis</label>
                 <select id="f-type" name="type" class="w-full glass-input">
                     <option value="">Semua Jenis</option>
-                    @foreach (\App\Models\Leave::TYPES as $val => $text)
+                    @foreach (\App\Models\Leave::IZIN_TYPES as $val => $text)
                         <option value="{{ $val }}" @selected(request('type') === $val)>{{ $text }}</option>
                     @endforeach
                 </select>

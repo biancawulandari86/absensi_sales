@@ -16,13 +16,18 @@ const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const isDark = () => document.documentElement.classList.contains('dark');
 const maps = new Set();
 
+// Pin gaya Google Maps (tetesan air, ujung bawah = titik lokasi). Warna lewat class gm-<type> di app.css.
 function pin(label, type) {
     return L.divIcon({
         className: 'gm-pin-wrap',
-        html: `<span class="gm-pin gm-${type || 'visit'}">${label}</span>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        popupAnchor: [0, -18],
+        html: `<svg class="gm-pin gm-${type || 'visit'}" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true">
+            <path class="gm-pin-body" d="M17 1C8.2 1 1 8 1 16.7 1 28.6 17 43 17 43s16-14.4 16-26.3C33 8 25.8 1 17 1z"/>
+            <circle cx="17" cy="16.5" r="9.5" fill="rgba(255,255,255,0.18)"/>
+            <text x="17" y="21" text-anchor="middle" class="gm-pin-label">${label}</text>
+        </svg>`,
+        iconSize: [34, 44],
+        iconAnchor: [17, 43],
+        popupAnchor: [0, -40],
     });
 }
 

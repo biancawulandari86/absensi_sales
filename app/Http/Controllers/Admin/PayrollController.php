@@ -17,11 +17,27 @@ class PayrollController extends Controller
 
     public function index(Request $request)
     {
+        $request->validate([
+            'period' => 'nullable|date_format:Y-m',
+            'q' => 'nullable|string|max:100',
+            'role' => 'nullable|in:karyawan,atasan',
+            'sort' => 'nullable|in:name,total_desc,total_asc',
+        ]);
+
         $period = $request->get('period', Carbon::now()->format('Y-m'));
+        $q = mb_strtolower(trim((string) $request->get('q', '')));
 
         $payrolls = Payroll::where('period', $period)
             ->with('user')
-            ->paginate(15);
+            ->when($q !== '', fn ($query) => $query->whereHas('user', fn ($u) => $u->where(function ($w) use ($q) {
+                $w->whereRaw('LOWER(name) LIKE ?', ["%{$q}%"])->orWhereRaw('LOWER(employee_id) LIKE ?', ["%{$q}%"]);
+            })))
+            ->when($request->filled('role'), fn ($query) => $query->whereHas('user.role', fn ($r) => $r->where('name', $request->role)))
+            ->when($request->sort === 'total_desc', fn ($query) => $query->orderByDesc('total_salary'))
+            ->when($request->sort === 'total_asc', fn ($query) => $query->orderBy('total_salary'))
+            ->when(! in_array($request->sort, ['total_desc', 'total_asc'], true), fn ($query) => $query->orderBy(User::select('name')->whereColumn('users.id', 'payrolls.user_id')))
+            ->paginate(15)
+            ->withQueryString();
 
         $summary = $this->payrollService->getPayrollSummary($period);
 

@@ -862,3 +862,12 @@ Permintaan: menu Overtime dan Leave dihapus, diganti menu pengajuan izin / tidak
 3. Slip + PDF tampil rincian per biaya dengan hitungan. Disimpan di slip (`payrolls.operational_items`).
 4. Tarif "operasional / hari" lama otomatis jadi satu item Per Hari sampai popup disimpan.
 5. SQL `supabase/08_operational_items.sql` sekali setelah 07. Generate ulang payroll. BELUM dites jalan.
+
+## 21. MENU CUTI + SALDO + JENIS CUTI (2026-12-09)
+Ringkasan sama dengan bagian "MENU CUTI" di point.md.
+- Migrasi `2026_12_09_100000_create_leave_types_and_balances` + SQL `supabase/09_cuti.sql` (sekali, setelah 08). Seed jenis: Cuti Tahunan (12), Cuti Khusus (tanpa batas, wajib lampiran). Backfill `leaves.leave_type_id` untuk `type='annual'`.
+- `app/Services/LeaveBalanceService.php`: `workingDays` (Senin-Jumat), `quota` (override `leave_balances` atau default jenis), `days` (per status, tahun = tahun tanggal mulai), `summary` (kartu saldo), `validate` (lintas tahun, hari kerja 0, tumpang tindih, saldo).
+- Routes: `karyawan.cuti.*` (index/create/store/show/destroy), `atasan.cuti.*` (index/show/approve/reject), `admin.cuti.*` (index, balances, balances.update, show, approve, reject), `admin.leave-types.*` (CRUD di `/admin/settings/jenis-cuti`).
+- Menu Izin: controller 3 role menyaring `type != annual`; validasi `in:sick,unpaid,other`; `show` cuti dialihkan ke `*.cuti.show`; approve/reject izin untuk cuti = 404.
+- `Leave::typeLabel()` untuk cuti = nama jenis (rekap, PDF izin ikut). `Leave::IZIN_TYPES` untuk form + filter izin.
+- UI mengikuti `design.md` (glass, popup `x-modal`). Belum dites jalan.

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\Visit;
+use App\Services\LeaveBalanceService;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
@@ -14,56 +15,29 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         $today = Carbon::today();
-        $thisMonth = Carbon::now()->format('Y-m');
-
-        // Today's attendance
-        $todayAttendance = Attendance::where('user_id', $user->id)
-            ->whereDate('date', $today)
-            ->first();
-
-        // This month statistics
         $monthStart = Carbon::now()->startOfMonth();
         $monthEnd = Carbon::now()->endOfMonth();
 
-        $monthlyStats = [
-            'total_days' => Attendance::where('user_id', $user->id)
-                ->whereBetween('date', [$monthStart, $monthEnd])
-                ->whereNotNull('check_in')
-                ->count(),
-            'late_count' => Attendance::where('user_id', $user->id)
-                ->whereBetween('date', [$monthStart, $monthEnd])
-                ->where('late_duration', '>', 0)
-                ->count(),
-            'early_leave_count' => Attendance::where('user_id', $user->id)
-                ->whereBetween('date', [$monthStart, $monthEnd])
-                ->where('early_leave_duration', '>', 0)
-                ->count(),
+        $todayAttendance = Attendance::where('user_id', $user->id)->whereDate('date', $today)->first();
+        $todayLeave = Leave::approvedMap([$user->id], $today, $today)[$user->id][$today->toDateString()] ?? null;
+        $ongoing = Visit::with('customer')->where('user_id', $user->id)->where('status', 'ongoing')->first();
+
+        $stats = [
+            'days' => Attendance::where('user_id', $user->id)->whereBetween('date', [$monthStart, $monthEnd])->whereNotNull('check_in')->count(),
+            'visits_today' => Visit::where('user_id', $user->id)->whereDate('visit_date', $today)->count(),
+            'visits_month' => Visit::where('user_id', $user->id)->whereBetween('visit_date', [$monthStart, $monthEnd])->count(),
+            'pending' => Leave::where('user_id', $user->id)->where('status', 'pending')->count(),
         ];
 
-        // Pending requests
-        $pendingLeaves = Leave::where('user_id', $user->id)
-            ->where('status', 'pending')
-            ->count();
+        $balances = LeaveBalanceService::summary($user, $today->year);
 
-        // Recent attendance (last 7 days)
-        $recentAttendances = Attendance::where('user_id', $user->id)
-            ->orderBy('date', 'desc')
-            ->take(7)
-            ->get();
+        // Riwayat 7 hari terakhir + jumlah kunjungan per hari
+        $recent = Attendance::where('user_id', $user->id)->orderBy('date', 'desc')->take(7)->get();
+        $visitsByDate = Visit::where('user_id', $user->id)
+            ->whereIn('visit_date', $recent->map(fn ($a) => $a->date->toDateString())->all())
+            ->selectRaw('visit_date, count(*) as total')->groupBy('visit_date')->pluck('total', 'visit_date')
+            ->mapWithKeys(fn ($v, $k) => [Carbon::parse($k)->toDateString() => $v]);
 
-        // Kunjungan sales
-        $visitStats = [
-            'today' => Visit::where('user_id', $user->id)->whereDate('visit_date', $today)->count(),
-            'month' => Visit::where('user_id', $user->id)->whereBetween('visit_date', [$monthStart, $monthEnd])->count(),
-            'ongoing' => Visit::with('customer')->where('user_id', $user->id)->where('status', 'ongoing')->first(),
-        ];
-
-        return view('karyawan.dashboard', compact(
-            'visitStats',
-            'todayAttendance',
-            'monthlyStats',
-            'pendingLeaves',
-            'recentAttendances'
-        ));
+        return view('karyawan.dashboard', compact('todayAttendance', 'todayLeave', 'ongoing', 'stats', 'balances', 'recent', 'visitsByDate'));
     }
 }

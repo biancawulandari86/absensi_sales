@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\Payroll;
 use App\Services\DashboardInsights;
@@ -18,63 +16,20 @@ class DashboardController extends Controller
         $request->validate(['period' => 'nullable|in:week,month', 'offset' => 'nullable|integer']);
 
         $today = Carbon::today();
-        $thisMonth = Carbon::now()->format('Y-m');
+        $sales = DashboardInsights::allSales();
 
-        // Total counts
-        $totalUsers = User::where('role_id', '!=', 1)->count(); // Exclude admin
-        $totalKaryawan = User::whereHas('role', function($q) {
-            $q->where('name', 'karyawan');
-        })->count();
+        [$rows, $counts] = $insights->todayStatus($sales);
 
-        // Today's attendance
-        $todayAttendances = Attendance::whereDate('date', $today)->count();
-        $todayLate = Attendance::whereDate('date', $today)
-            ->where('late_duration', '>', 0)
-            ->count();
+        // Menunggu persetujuan (izin + cuti)
+        $pendingIzin = Leave::where('status', 'pending')->where('type', '!=', 'annual')->count();
+        $pendingCuti = Leave::where('status', 'pending')->where('type', 'annual')->count();
+        $pendingList = Leave::with('user', 'leaveType')->where('status', 'pending')
+            ->orderBy('created_at')->take(6)->get();
 
-        // Pending approvals
-        $pendingLeaves = Leave::where('status', 'pending')->count();
+        $monthlyPayroll = Payroll::where('period', Carbon::now()->format('Y-m'))->sum('total_salary');
 
-        // This month stats
-        $monthStart = Carbon::now()->startOfMonth();
-        $monthEnd = Carbon::now()->endOfMonth();
+        $insight = $insights->build($sales, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        $monthlyAttendance = Attendance::whereBetween('date', [$monthStart, $monthEnd])
-            ->whereNotNull('check_in')
-            ->count();
-
-        $monthlyPayroll = Payroll::where('period', $thisMonth)->sum('total_salary');
-
-        // Recent attendances
-        $recentAttendances = Attendance::with('user')
-            ->orderBy('created_at', 'desc')
-            ->take(10)
-            ->get();
-
-        // Charts data - Last 7 days attendance
-        $last7Days = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $date = Carbon::today()->subDays($i);
-            $last7Days[] = [
-                'date' => $date->format('d M'),
-                'count' => Attendance::whereDate('date', $date)->whereNotNull('check_in')->count(),
-                'late' => Attendance::whereDate('date', $date)->where('late_duration', '>', 0)->count(),
-            ];
-        }
-
-        $insight = $insights->build(DashboardInsights::allSales(), $request->input('period', 'week'), (int) $request->input('offset', 0));
-
-        return view('admin.dashboard', compact(
-            'insight',
-            'totalUsers',
-            'totalKaryawan',
-            'todayAttendances',
-            'todayLate',
-            'pendingLeaves',
-            'monthlyAttendance',
-            'monthlyPayroll',
-            'recentAttendances',
-            'last7Days'
-        ));
+        return view('admin.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'monthlyPayroll'));
     }
 }

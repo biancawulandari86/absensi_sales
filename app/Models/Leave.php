@@ -9,6 +9,7 @@ class Leave extends Model
 {
     protected $fillable = [
         'user_id',
+        'leave_type_id',
         'start_date',
         'end_date',
         'days',
@@ -29,6 +30,19 @@ class Leave extends Model
         'other' => 'Lainnya',
     ];
 
+    /** Jenis untuk menu Izin. Cuti ('annual') punya menu sendiri + jenis cuti di tabel leave_types. */
+    public const IZIN_TYPES = ['sick' => 'Sakit', 'unpaid' => 'Izin', 'other' => 'Lainnya'];
+
+    public function isCuti(): bool
+    {
+        return $this->type === 'annual';
+    }
+
+    public function leaveType()
+    {
+        return $this->belongsTo(LeaveType::class);
+    }
+
     /** Tidak dipotong gaji: cuti, atau sakit yang melampirkan surat dokter. */
     public function isPaid(): bool
     {
@@ -37,6 +51,10 @@ class Leave extends Model
 
     public function typeLabel(): string
     {
+        if ($this->isCuti() && $this->leaveType) {
+            return $this->leaveType->name;
+        }
+
         return self::TYPES[$this->type] ?? ucfirst((string) $this->type);
     }
 
@@ -47,7 +65,7 @@ class Leave extends Model
         $end = \Carbon\Carbon::parse($end)->startOfDay();
         $map = [];
 
-        $leaves = self::with('user')->where('status', 'approved')
+        $leaves = self::with('user', 'leaveType')->where('status', 'approved')
             ->when($userIds !== null, fn ($q) => $q->whereIn('user_id', $userIds))
             ->whereDate('start_date', '<=', $end->toDateString())
             ->whereDate('end_date', '>=', $start->toDateString())

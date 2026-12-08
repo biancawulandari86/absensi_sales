@@ -4,7 +4,7 @@
     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @foreach(array_filter([
             'Nama' => $leave->user->name,
-            'Jenis izin' => $leave->typeLabel(),
+            ($leave->isCuti() ? 'Jenis cuti' : 'Jenis izin') => $leave->typeLabel(),
             'Tanggal' => $leave->start_date->format('d M Y') . ' - ' . $leave->end_date->format('d M Y'),
             'Lama' => $leave->days . ' hari',
             'Diajukan' => $leave->created_at?->format('d M Y H:i'),

@@ -135,3 +135,39 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 3. Slip + PDF tampil rincian per biaya dengan hitungan. Disimpan di slip (`payrolls.operational_items`).
 4. Tarif "operasional / hari" lama otomatis jadi satu item Per Hari sampai popup disimpan.
 5. SQL `supabase/08_operational_items.sql` sekali setelah 07. Generate ulang payroll. BELUM dites jalan.
+
+## MENU CUTI + SALDO + JENIS CUTI (2026-12-09)
+1. Menu baru Cuti (sales: Cuti, atasan: Cuti Tim, admin: Cuti). Sales lihat kartu saldo per jenis + riwayat pengajuan + ajukan. Atasan (bawahan saja) atau admin approve/reject. URL `/karyawan/cuti`, `/atasan/cuti`, `/admin/cuti`.
+2. Admin: tab Pengajuan | Saldo Cuti. Saldo Cuti = tabel semua sales, tombol "Atur kuota" per sales per tahun (kosong = pakai kuota bawaan jenis).
+3. Settings punya tab: Umum | Jenis Cuti (`/admin/settings/jenis-cuti`). CRUD jenis cuti: nama, kuota/tahun (kosong = tanpa batas), wajib lampiran, aktif. Seed: Cuti Tahunan 12 hari, Cuti Khusus (tanpa batas, wajib lampiran). Jenis yang sudah dipakai tidak bisa dihapus, nonaktifkan.
+4. Data: cuti tetap baris `leaves` dengan `type='annual'` + kolom baru `leaves.leave_type_id`. Tabel baru `leave_types`, `leave_balances` (override kuota per user/jenis/tahun). Cuti lama otomatis jadi Cuti Tahunan.
+5. Menu Izin sekarang TANPA cuti (Sakit, Izin, Lainnya; `Leave::IZIN_TYPES`). Link lama ke cuti dialihkan ke halaman cuti. Payroll tidak berubah: cuti tetap tidak dipotong.
+6. Aturan (ASUMSI, konfirmasi user): hari cuti = Senin-Jumat saja, libur nasional belum dikenali; saldo dihitung per tahun tanggal mulai; pengajuan lintas tahun ditolak (pisah dua); saldo = kuota - disetujui - menunggu; bertumpuk dengan cuti lain ditolak; approve dicek ulang saldo (hanya disetujui). Tanpa carry-over tahun lalu.
+7. File: `LeaveBalanceService`, `LeaveType`, `LeaveBalance`, controller `{Karyawan,Atasan,Admin}/CutiController` + `Admin/LeaveTypeController`, view `*/cuti/*`, `admin/settings/leave-types`, komponen `cuti-balances`, `cuti-table`, `cuti-tabs`, `settings-tabs`.
+8. WAJIB jalankan `supabase/09_cuti.sql` sekali setelah 08 (atau `php artisan migrate`). BELUM dites jalan (sandbox tanpa PHP; hanya cek keseimbangan kurung + Blade). Tes: admin tambah jenis; sales ajukan 2 jenis; saldo turun; atasan approve; ajukan melebihi saldo = error; admin atur kuota; klik izin lama annual = redirect ke cuti.
+9. Berikutnya (belum): carry-over saldo, laporan PDF cuti per sales, libur nasional, widget saldo di dashboard sales.
+
+## GAJI JUGA DI SETTINGS (2026-12-09)
+1. Settings tab: Umum | Jenis Cuti | Gaji. Tab Gaji = halaman Pengaturan Gaji yang sama (`/admin/salaries`), bukan salinan. Menu sidebar Gaji tetap ada.
+2. Tanpa SQL baru. BELUM dites jalan.
+
+## PAYROLL MANAGEMENT: SEARCH + FILTER (2026-12-09)
+1. Admin Payrolls: cari nama/NIK, periode, role (Sales/Atasan), urut (nama, total tertinggi/terendah). Server-side, ikut paginasi. Kartu ringkasan tetap per periode (tidak ikut filter).
+2. View ditulis ulang glass (popup Generate pakai `x-modal`). Tanpa SQL baru. BELUM dites jalan.
+
+## PIN PETA GAYA GMAPS (2026-12-09)
+1. Pin peta kini tetesan air (SVG) seperti Google Maps, ujung bawah = titik lokasi, huruf A/B/C di dalam. Warna: start hijau, kunjungan biru, off-location merah, check-out ungu. File: `resources/js/route-map.js` (`pin()`), `resources/css/app.css` (blok `.gm-pin`).
+2. WAJIB `npm run build` ulang (+ commit `public/build` bila dipakai) agar tampil. Belum dites visual.
+
+## DASHBOARD ADMIN DIRAPIKAN (2026-12-09)
+1. Dihapus (tidak berguna sejak jam kerja dihilangkan): grafik "Last 7 Days Attendance" (bar 0/1 + badge late), "Recent Check-ins" (badge Late/On Time), kartu "Today's Attendance late", kartu Total Employees.
+2. Diganti: kartu Hadir hari ini (x / total sales + sedang kunjungan), Belum check-in (+ izin/cuti hari ini), Menunggu persetujuan (izin + cuti, klik ke daftar pending), Payroll bulan ini.
+3. Panel baru "Status sales hari ini": tiap sales = Sedang kunjungan (nama customer) / Bekerja / Belum check-in / Izin-cuti / Selesai, jam masuk. Panel "Perlu persetujuan": 6 pengajuan izin/cuti tertua + link Review.
+4. Aksi cepat: Tambah Karyawan, Generate Payroll, Saldo Cuti, Laporan. `x-visit-insights` tetap.
+5. File: `Admin/DashboardController`, `admin/dashboard.blade.php`. Tanpa SQL baru. BELUM dites jalan. Dashboard atasan + karyawan belum disamakan.
+
+## DASHBOARD ATASAN + SALES DIRAPIKAN (2026-12-09)
+1. Atasan: kartu Tim saya, Hadir hari ini, Belum check-in (+ izin/cuti), Menunggu persetujuan (izin + cuti). Dihapus: kartu Terlambat, tabel absensi lama, hitung "absent" yang salah. Panel Status tim hari ini + Perlu persetujuan (izin + cuti, link ke halaman review yang benar).
+2. Sales: kartu status hari ini + tombol aksi berikutnya (Check-in / Mulai kunjungan / Check-out kunjungan / Check-out kerja); kartu Hadir bulan ini, Kunjungan (hari ini + bulan), Sisa cuti per jenis, Pengajuan menunggu; riwayat 7 hari (masuk, pulang, jumlah kunjungan). Dihapus: kartu/badge telat + on time. Semua glass.
+3. Logika status sales dipusatkan di `DashboardInsights::todayStatus()` (dipakai admin + atasan) + komponen `x-team-status`.
+4. Tanpa SQL baru. BELUM dites jalan.
