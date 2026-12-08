@@ -64,7 +64,7 @@
         </div>
 
         <!-- Konten -->
-        <div class="flex-1 flex flex-col min-w-0 md:pl-[128px]">
+        <div class="flex-1 flex flex-col min-w-0 md:pl-[172px]">
             <header class="relative z-30 h-16 px-4 md:px-8 grid grid-cols-3 items-center">
                 <div class="flex items-center gap-3">
                     <button type="button" @click="sideOpen = true" aria-label="Buka menu"

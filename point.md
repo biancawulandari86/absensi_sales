@@ -354,3 +354,10 @@ Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BB
 ## KEPUTUSAN (2026-12-10)
 1. Klaim BBM: SEMENTARA sales dan atasan sama-sama boleh klaim (tidak ada perubahan kode). Pertanyaan "hanya atasan?" ditutup untuk saat ini; bisa dibuka lagi nanti.
 2. Bila nanti diubah jadi atasan saja: hapus menu + rute `karyawan.bbm.*` di sisi sales, pemakai kendaraan di admin hanya atasan, dropdown audit/rekap hanya atasan. Klaim lama sales tetap aman.
+
+## SUSULAN 6: SIDEBAR MEPET DI IPAD SAFARI (2026-12-10)
+1. Keluhan: di iPad (Safari) akun atasan, sidebar terlalu mepet dengan isi halaman. Dugaan penyebab: label item aktif sidebar menjorok keluar (nama panjang sampai ±190px dari tepi layar) sedangkan konten mulai di 160px, jadi menimpa/mepet.
+2. Perbaikan (tampilan saja, menu + fungsi tidak berubah): `layouts/app.blade.php` konten `md:pl-[128px]` -> `md:pl-[172px]` (semua role, satu layout). `resources/css/app.css`: aturan baru `@media (min-width: 768px) and (max-height: 700px)` merapatkan padding vertikal + jarak item sidebar supaya menu panjang muat di layar pendek (iPad landscape). design.md dicatat.
+3. WAJIB `npm run build` (kelas Tailwind + CSS berubah) + `php artisan view:clear`. BELUM dites di iPad.
+4. Tes iPad Safari (portrait + landscape, atasan): klik item "Kunjungan Saya" / "Kunjungan Tim" (label terpanjang), label tidak menimpa konten; semua 11 menu terlihat tanpa terpotong; admin (12 menu) juga cek.
+5. Bila maksud keluhan berbeda (mis. jarak dalam sidebar antar ikon, atau sidebar terpotong atas/bawah): kirim screenshot iPad, sesuaikan.
