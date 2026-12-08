@@ -45,15 +45,11 @@ class CutiController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string|max:500',
-            'attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:4096',
         ]);
 
         $type = LeaveType::active()->find($data['leave_type_id']);
         if (! $type) {
             return back()->withInput()->withErrors(['leave_type_id' => 'Jenis cuti tidak tersedia.']);
-        }
-        if ($type->requires_attachment && ! $request->hasFile('attachment')) {
-            return back()->withInput()->withErrors(['attachment' => "{$type->name} wajib melampirkan bukti."]);
         }
 
         $days = LeaveBalanceService::workingDays($data['start_date'], $data['end_date']);
@@ -61,10 +57,6 @@ class CutiController extends Controller
         if ($error) {
             return back()->withInput()->withErrors(['start_date' => $error]);
         }
-
-        $path = $request->hasFile('attachment')
-            ? $request->file('attachment')->store('leave-attachments', 'supabase')
-            : null;
 
         $leave = Leave::create([
             'user_id' => auth()->id(),
@@ -74,7 +66,6 @@ class CutiController extends Controller
             'end_date' => $data['end_date'],
             'days' => $days,
             'reason' => $data['reason'],
-            'attachment' => $path,
             'status' => 'pending',
         ]);
 

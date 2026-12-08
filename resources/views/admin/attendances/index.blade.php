@@ -23,14 +23,14 @@
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
         <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <input type="date" name="date" value="{{ request('date') }}" placeholder="Date"
-                   class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-            <select name="user_id" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                   class="glass-input w-full">
+            <select name="user_id" class="glass-input w-full">
                 <option value="">Semua Karyawan</option>
                 @foreach($employees as $emp)
                     <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}</option>
                 @endforeach
             </select>
-            <select name="status" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+            <select name="status" class="glass-input w-full">
                 <option value="">Semua Status</option>
                 <option value="valid" @selected(request('status') === 'valid')>Valid</option>
                 <option value="invalid" @selected(request('status') === 'invalid')>Tidak Valid</option>

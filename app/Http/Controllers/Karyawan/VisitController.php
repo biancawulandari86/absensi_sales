@@ -166,10 +166,12 @@ class VisitController extends Controller
         abort_unless($visit->user_id === auth()->id(), 403);
 
         $data = $request->validate([
-            'end_at' => 'required|date',
+            'end_date' => 'required|date_format:Y-m-d',
+            'end_time' => 'required|date_format:H:i',
             'reason' => 'required|string|min:5|max:500',
             'notes' => 'nullable|string|max:2000',
         ]);
+        $data['end_at'] = $data['end_date'] . ' ' . $data['end_time'];
 
         $result = $this->visitService->forceClose(auth()->user(), $visit, $data);
 

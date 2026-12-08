@@ -22,16 +22,16 @@
     <!-- Filters -->
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
         <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <select name="action" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+            <select name="action" class="glass-input w-full">
                 <option value="">Semua Aksi</option>
                 @foreach($actions as $action)
                     <option value="{{ $action }}" {{ request('action') === $action ? 'selected' : '' }}>{{ $action }}</option>
                 @endforeach
             </select>
             <input type="date" name="start_date" value="{{ request('start_date') }}" placeholder="Tanggal mulai"
-                   class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                   class="glass-input w-full">
             <input type="date" name="end_date" value="{{ request('end_date') }}" placeholder="Tanggal akhir"
-                   class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
+                   class="glass-input w-full">
             <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
                 Filter
             </button>

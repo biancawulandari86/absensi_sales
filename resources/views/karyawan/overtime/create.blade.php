@@ -33,7 +33,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date *</label>
                         <input type="date" name="date" value="{{ old('date') }}" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="glass-input w-full">
                         @error('date')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -44,7 +44,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Time *</label>
                             <input type="time" name="start_time" value="{{ old('start_time') }}" required
-                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                   class="glass-input w-full">
                             @error('start_time')
                                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                             @enderror
@@ -53,7 +53,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Time *</label>
                             <input type="time" name="end_time" value="{{ old('end_time') }}" required
-                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                   class="glass-input w-full">
                             @error('end_time')
                                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                             @enderror

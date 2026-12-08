@@ -84,7 +84,7 @@
                     <template x-for="(item, i) in items" :key="i">
                         <div class="grid grid-cols-1 sm:grid-cols-[1fr_9rem_10rem_auto] gap-2 items-center">
                             <input type="text" :name="`items[${i}][name]`" x-model="item.name" maxlength="50" required placeholder="Nama biaya" aria-label="Nama biaya" class="glass-input w-full">
-                            <select data-native :name="`items[${i}][type]`" x-model="item.type" aria-label="Tipe" class="glass-input w-full dark:[color-scheme:dark]">
+                            <select :name="`items[${i}][type]`" x-model="item.type" aria-label="Tipe" class="glass-input w-full dark:[color-scheme:dark]">
                                 @foreach(\App\Models\User::OPERATIONAL_TYPES as $val => $text)
                                     <option value="{{ $val }}" class="dark:bg-slate-800">{{ $text }}</option>
                                 @endforeach

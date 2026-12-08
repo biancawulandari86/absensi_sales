@@ -12,13 +12,21 @@
 
         <form method="POST" action="{{ route('karyawan.visits.close.submit', $visit) }}" class="space-y-6">
             @csrf
-            <div>
-                <x-input-label for="end_at" value="Perkiraan jam selesai kunjungan" />
-                <input id="end_at" type="datetime-local" name="end_at" required class="w-full glass-input"
-                       value="{{ old('end_at', now()->format('Y-m-d\TH:i')) }}"
-                       min="{{ $visit->check_in_at->format('Y-m-d\TH:i') }}" max="{{ now()->format('Y-m-d\TH:i') }}">
-                @error('end_at')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <x-input-label for="end_date" value="Tanggal selesai" />
+                    <input id="end_date" type="date" name="end_date" required class="w-full glass-input mt-1"
+                           value="{{ old('end_date', now()->format('Y-m-d')) }}">
+                    @error('end_date')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <x-input-label for="end_time" value="Perkiraan jam selesai" />
+                    <input id="end_time" type="time" name="end_time" required class="w-full glass-input mt-1"
+                           value="{{ old('end_time', now()->format('H:i')) }}">
+                    @error('end_time')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                </div>
             </div>
+            @error('end_at')<p class="text-red-500 text-xs -mt-4">{{ $message }}</p>@enderror
             <div>
                 <x-input-label for="reason" value="Alasan lupa check-out" />
                 <textarea id="reason" name="reason" rows="3" required minlength="5" maxlength="500" class="glass-input" placeholder="Mis. langsung lanjut ke customer berikutnya, lupa check-out">{{ old('reason') }}</textarea>

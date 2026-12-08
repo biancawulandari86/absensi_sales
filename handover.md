@@ -913,3 +913,9 @@ Satu hari satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja. P
 - Config `services.osrm`: env `OSRM_URL` (default server demo publik, fair use, tidak dijamin), `OSRM_TIMEOUT` (6 dtk), `OSRM_FALLBACK_FACTOR`. Produksi sebaiknya OSRM sendiri.
 - Kolom: tiba, selesai, di lokasi (durasi), jarak dari titik sebelumnya, tempuh nyata (selesai titik sebelumnya -> tiba), est. mobil (durasi OSRM, tanpa macet). Ringkasan: kunjungan, total km, waktu di lokasi, waktu perjalanan, total di lapangan.
 - Kunjungan lupa check-out / auto-close: waktu di lokasi + tempuh dari/ke titik itu tidak dihitung; jarak tetap dihitung. Tanpa DB baru. BELUM dites jalan (cek OSRM dari hosting).
+
+## Bagian 23. Cuti tanpa lampiran, picker tahun, dropdown seragam (2026-12-09)
+- Cuti: tanpa upload dokumen (form, `Karyawan/CutiController`, Settings Jenis Cuti tanpa "Wajib lampiran"). Kolom DB `leave_types.requires_attachment` + `leaves.attachment` dibiarkan.
+- Picker tahun: `<input type="text" data-year name="year">` di `glass-picker.js` (nilai YYYY). Dipakai di Cuti sales, Cuti Tim atasan, Saldo Cuti admin. Dicatat di `design.md` Bagian 3.
+- Dropdown seragam glass: `data-native` dibuang di Jenis cuti + Tipe biaya (Gaji); `datetime-local` tutup kunjungan diganti `end_date` + `end_time`; select/date legacy jadi `glass-input w-full`.
+- Tanpa SQL baru. Wajib `npm run build` + `php artisan view:clear`. Belum dites jalan. Detail `point.md`.

@@ -3,7 +3,7 @@
     <form method="GET" class="glass-panel rounded-3xl p-4 mb-6">
         <div class="flex flex-wrap items-end gap-3">
             <label class="text-xs text-slate-500 dark:text-slate-400">Saldo tahun
-                <input type="number" name="year" value="{{ $year }}" min="2020" max="2100" class="glass-input w-28 mt-1">
+                <input type="text" data-year name="year" value="{{ $year }}" onchange="this.form.submit()" class="glass-input w-28 mt-1">
             </label>
             <label class="text-xs text-slate-500 dark:text-slate-400">Status
                 <select name="status" class="glass-input w-full mt-1">

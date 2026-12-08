@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-08 (lembur dihapus, leave jadi Izin)
+Terakhir diupdate: 2026-12-09 (audit dropdown seragam glass)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -185,3 +185,56 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 5. File: `Admin/ReportController`, `admin/reports/index.blade.php`, `Exports/ReportExport`, `routes/web.php`. Tanpa SQL baru. BELUM dites jalan (sandbox tanpa PHP).
 6. PDF tetap opsional (tombol Download PDF, tabel di halaman jadi tampilan utama). Kolom "Late" di PDF absensi SENGAJA dibiarkan, tidak dibuang (permintaan user).
 7. Laporan atasan: menu sidebar "Laporan Tim" (`/atasan/reports`, `atasan.reports.index|attendance|leave`). `Atasan\ReportController` extends Admin, hanya bawahan langsung (`supervisor_id`); karyawan di luar tim diabaikan (hasil kosong). Route lama `reports.team-attendance` diganti. View dipakai bersama: `admin/reports/index.blade.php` (var `$routeBase`).
+
+
+## SELURUH UI BAHASA INDONESIA (2026-12-09)
+1. Locale default `id` (`config/app.php`). Tanggal/bulan pakai `translatedFormat()` (Januari, Mei, Agustus). Env Vercel boleh set `APP_LOCALE=id` biar pasti.
+2. Teks Inggris di view diganti Indonesia: Absensi, Log Audit, Manajemen User/Payroll, Pengaturan, Laporan, form User (NIK, Jabatan, Peran, Atasan), Payroll Saya, sidebar, PDF absensi/izin, popup SweetAlert, picker tanggal glass (bulan + hari), login.
+3. Pesan flash/error service + controller Indonesia (Attendance, Face, Gps, User, Payroll, Setting, OfficeLocation, RoleMiddleware).
+4. Folder baru `lang/`: `id.json` + `id/{auth,pagination,passwords,validation}.php` (validasi + nama atribut Indonesia).
+5. Excel laporan izin: status Disetujui/Menunggu/Ditolak. Seeder + `supabase/02_seed.sql`: role Administrator/Atasan/Karyawan.
+6. DB lama: `roles.display_name` masih Inggris -> jalankan SQL di `handover.md` bagian 22 sekali.
+7. Dibiarkan: view overtime lama (tanpa route), `welcome.blade.php`, nama kolom/route internal, cap foto.
+8. WAJIB: `npm run build` (glass-picker.js berubah) + `php artisan view:clear`. BELUM dites jalan. Tes: buka semua halaman 3 role, cek tidak ada teks Inggris, form kosong -> pesan validasi Indonesia, login salah -> "Email atau kata sandi salah."
+
+## WAJIB DALAM RADIUS CUSTOMER (2026-12-09)
+1. Check-in + check-out KUNJUNGAN ditolak bila jarak ke titik customer > `visit_radius` (Settings). Radius 0 = mati. Sebelumnya cuma tandai off-location.
+2. Customer tanpa titik lokasi tidak bisa dikunjungi (opsi disabled di form). ASUMSI, konfirmasi user.
+3. UI: jarak live hijau/merah di form check-in + check-out kunjungan. Server cek final (`VisitService::radiusError`).
+4. Check-in/out kerja harian tidak kena radius (tanpa customer). Tanpa SQL baru. BELUM dites jalan.
+5. Tes: radius 300, di dalam = lolos; di luar = pesan jarak; check-out di luar = ditolak; customer tanpa pin = ditolak; radius 0 = bebas.
+
+## KUNJUNGAN LUPA CHECK-OUT (2026-12-09)
+1. Gabung opsi 1 (tutup manual) + 3 (tutup otomatis), TANPA batas jumlah.
+2. Manual: halaman `visits/{id}/close`, isi jam selesai + alasan wajib. Tanpa foto/radius. Durasi TIDAK dihitung. Badge "Lupa check-out".
+3. Otomatis: check-out kerja tidak ditolak lagi; kunjungan berjalan ditutup sistem (`close_type=auto`, check_out_at kosong). Badge "Ditutup otomatis".
+4. Atasan/admin lihat badge, kolom "Lupa check-out" di rekap per sales, dan alasan di detail.
+5. DB: kolom `close_type`, `close_reason` di `visits`. Jalankan `supabase/10_visit_lupa_checkout.sql` SEKALI (atau `php artisan migrate`).
+6. Tes: kunjungan jalan -> tutup manual (jam < check-in ditolak, jam masa depan ditolak); kunjungan jalan -> check-out kerja -> kunjungan auto-close; durasi rekap tidak naik; badge muncul di 3 role.
+7. Ide lanjut (belum): kunjungan kemarin yang masih berjalan otomatis ditutup tiap pergantian hari.
+
+## LAPORAN RUTE HARIAN (2026-12-09)
+1. Halaman `*/visits/route-report` (admin semua sales, atasan bawahan, karyawan diri sendiri): peta pin bernomor, tabel per titik, total, unduh PDF.
+2. Jarak = jarak jalan OSRM dari server (1 request semua titik, cache 30 hari). Gagal = garis lurus x 1.3, ditandai "(est.)". Env: `OSRM_URL`, `OSRM_TIMEOUT`, `OSRM_FALLBACK_FACTOR`. Server demo publik tidak dijamin -> produksi pasang OSRM sendiri.
+3. Per titik: tiba, selesai, durasi di lokasi, jarak dari titik sebelumnya, waktu tempuh nyata, est. waktu mobil. Total: kunjungan, km, jam di lokasi, jam perjalanan, jam di lapangan.
+4. Kunjungan lupa check-out: waktu tidak dihitung, jarak tetap.
+5. Tanpa SQL baru. BELUM dites jalan. Tes: sales 7 kunjungan 1 hari -> 9 titik (A..I), total km masuk akal vs Google Maps; matikan internet server -> tampil "(est.)"; PDF terunduh; atasan buka sales non-bawahan -> 403.
+6. Ide lanjut (belum): rekap mingguan/bulanan per sales (total km, rata-rata kunjungan/hari), Excel.
+
+
+## CUTI TANPA LAMPIRAN + PICKER TAHUN (2026-12-09)
+1. Pengajuan cuti TIDAK ada upload dokumen lagi. Form `karyawan/cuti/create` tanpa field lampiran + tanpa script kompres foto. `Karyawan/CutiController::store` tidak validasi/simpan `attachment`. Pengaturan Jenis Cuti: kolom "Bukti" dan checkbox "Wajib lampiran bukti" dihapus; `LeaveTypeController` tidak baca `requires_attachment`.
+2. Kolom DB `leave_types.requires_attachment` + `leaves.attachment` DIBIARKAN (data lama aman, tanpa SQL baru). Nilai `requires_attachment` di Cuti Khusus (seed true) diabaikan kode. Lampiran sakit (menu Izin) TIDAK berubah.
+3. Input tahun saldo cuti (sales, atasan, admin Saldo Cuti) bukan lagi isi angka manual. Jadi picker glass tahun: kisi 12 tahun, panah geser 12 tahun, tombol "Tahun ini". Default tahun berjalan (2026). Pilih tahun = form langsung kirim (`onchange=this.form.submit()`), tombol Tampilkan dihapus di sales + admin (atasan tetap ada, karena ada filter lain).
+4. Cara pakai: `<input type="text" data-year name="year" value="{{ $year }}">`. Picker di `resources/js/glass-picker.js` (tipe `year`, nilai `YYYY`), style pakai kelas `.gp-*` yang sudah ada. Dicatat di `design.md` Bagian 3.
+5. File: `glass-picker.js`, `karyawan/cuti/{create,index}`, `atasan/cuti/index`, `admin/cuti/balances`, `admin/settings/leave-types`, `Karyawan/CutiController`, `Admin/LeaveTypeController`, `design.md`.
+6. WAJIB `npm run build` (glass-picker.js berubah) + `php artisan view:clear`. Tanpa SQL baru. BELUM dites jalan (sandbox tanpa PHP; hanya `node --check` JS). Tes: ajukan cuti tanpa lampiran = sukses; Cuti Khusus tanpa lampiran = sukses; klik Saldo tahun = kisi tahun, pilih 2025 = halaman reload saldo 2025; dark + light mode; panel tidak terpotong kartu.
+7. Ide lanjut (belum): batasi tahun picker (min/max), saldo tahun lain hanya yang ada data.
+
+## AUDIT DROPDOWN SERAGAM GLASS (2026-12-09)
+1. Hasil audit: dropdown/picker yang masih native (tidak ikut design.md) ada 3: select Jenis cuti (`karyawan/cuti/create`, `data-native`), select Tipe biaya di popup operasional (`admin/salaries/index`, `data-native`), input `datetime-local` (`karyawan/visits/close`). Picker glass tidak mendukung `datetime-local`.
+2. Fix: `data-native` dibuang di 2 select (jadi dropdown glass otomatis, MutationObserver di `app.js` menangani select yang dibuat Alpine `x-for`). `datetime-local` diganti dua input: `end_date` (type date) + `end_time` (type time), `VisitController::close` gabung jadi `end_at` (`Y-m-d H:i`). Validasi jam < check-in dan masa depan tetap di `VisitService::forceClose`. Atribut `min`/`max` lama dibuang (picker belum dukung), server yang cek.
+3. Select/date legacy (kelas `border-gray-300 dark:bg-gray-700`) di `admin/users/create|edit`, `admin/audit-logs/index`, `admin/attendances/index` (+ view overtime mati) diganti `glass-input w-full`. Sebelumnya sudah tampil glass lewat JS, ini bersih-bersih sumber.
+4. Sudah sesuai, tidak diubah: semua `<select>` lain, input date/time/month (28), menu user di `layouts/app` (glass-panel). Dibiarkan: `components/dropdown` + `layouts/navigation` (sisa Breeze, tidak dipakai di mana pun), `<select multiple>` (tidak ada), SweetAlert (sengaja dilewati).
+5. BELUM dites jalan. WAJIB `php artisan view:clear` (JS tidak berubah di langkah ini). Tes: Jenis cuti = panel glass + kuota muncul saat dipilih; popup operasional: Tambah biaya baru, Tipe = dropdown glass, simpan, nilai ikut; tutup kunjungan manual: tanggal + jam glass, jam < check-in ditolak, masa depan ditolak, sukses = ditutup; filter Users/Absensi/Log Audit tampil sama.
+6. Risiko: select dalam `x-for` + `x-model` (popup operasional) belum pernah dites dengan glass. Bila Tipe tidak ikut tersimpan, kembalikan `data-native` di baris itu.

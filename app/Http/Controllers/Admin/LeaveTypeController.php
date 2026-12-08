@@ -14,7 +14,6 @@ class LeaveTypeController extends Controller
         return [
             'name' => 'required|string|max:100',
             'quota_days' => 'nullable|integer|min:0|max:365',
-            'requires_attachment' => 'nullable|boolean',
             'is_active' => 'nullable|boolean',
         ];
     }
@@ -32,7 +31,6 @@ class LeaveTypeController extends Controller
         $type = LeaveType::create([
             'name' => $data['name'],
             'quota_days' => $data['quota_days'] ?? null,
-            'requires_attachment' => $request->boolean('requires_attachment'),
             'is_active' => $request->boolean('is_active', true),
         ]);
         AuditLog::log('leave_type_created', 'LeaveType', $type->id);
@@ -46,7 +44,6 @@ class LeaveTypeController extends Controller
         $leaveType->update([
             'name' => $data['name'],
             'quota_days' => $data['quota_days'] ?? null,
-            'requires_attachment' => $request->boolean('requires_attachment'),
             'is_active' => $request->boolean('is_active'),
         ]);
         AuditLog::log('leave_type_updated', 'LeaveType', $leaveType->id);

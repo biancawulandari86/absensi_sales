@@ -13,7 +13,7 @@
         <table class="w-full text-sm text-left whitespace-nowrap">
             <thead class="text-xs text-slate-500 dark:text-slate-400">
                 <tr>
-                    <th class="py-2 pr-4 font-medium">Nama</th><th class="py-2 pr-4 font-medium">Kuota</th><th class="py-2 pr-4 font-medium">Bukti</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 pr-4 font-medium">Dipakai</th><th class="py-2 font-medium">Aksi</th>
+                    <th class="py-2 pr-4 font-medium">Nama</th><th class="py-2 pr-4 font-medium">Kuota</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 pr-4 font-medium">Dipakai</th><th class="py-2 font-medium">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
@@ -21,7 +21,6 @@
                     <tr>
                         <td class="py-3 pr-4">{{ $type->name }}</td>
                         <td class="py-3 pr-4">{{ $type->quotaLabel() }}</td>
-                        <td class="py-3 pr-4">{{ $type->requires_attachment ? 'Wajib lampiran' : 'Opsional' }}</td>
                         <td class="py-3 pr-4"><span class="badge {{ $type->is_active ? 'bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30' : 'bg-slate-400/20 text-slate-600 dark:text-slate-300 border-slate-400/30' }}">{{ $type->is_active ? 'Aktif' : 'Nonaktif' }}</span></td>
                         <td class="py-3 pr-4">{{ $type->leaves_count }} pengajuan</td>
                         <td class="py-3">
@@ -58,11 +57,6 @@
                 </label>
                 <label class="block text-xs text-slate-500 dark:text-slate-400">Kuota per tahun (hari, kosong = tanpa batas)
                     <input type="number" name="quota_days" value="{{ $mine ? old('quota_days') : ($t?->quota_days) }}" min="0" max="365" class="glass-input w-full mt-1">
-                </label>
-                <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <input type="hidden" name="requires_attachment" value="0">
-                    <input type="checkbox" name="requires_attachment" value="1" @checked($mine ? old('requires_attachment') : ($t?->requires_attachment ?? false)) class="rounded border-gray-300 text-blue-600">
-                    Wajib lampiran bukti
                 </label>
                 <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                     <input type="hidden" name="is_active" value="0">
