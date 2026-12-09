@@ -17,3 +17,4 @@ Alternatif tanpa SQL Editor: `php artisan migrate --force && php artisan db:seed
 - `09_cuti.sql`: jenis cuti + saldo cuti per sales. Jalankan sekali setelah 08.
 - `10_visit_lupa_checkout.sql`: kolom `close_type`, `close_reason` di `visits`. Jalankan sekali setelah 09.
 - `11_bbm.sql`: tabel `vehicles` + `fuel_claims` (klaim BBM). Jalankan sekali setelah 10.
+- `12_absensi_lupa_checkout.sql`: kolom `close_type`, `close_reason` di `attendances` (lupa check-out kerja). Jalankan sekali setelah 11.
