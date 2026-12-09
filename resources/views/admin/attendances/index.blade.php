@@ -88,7 +88,7 @@
                             {{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i') : '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}
+                            {{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i') : '-' }}@if($attendance->close_type === 'manual') <span class="badge bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30" title="{{ $attendance->close_reason }}">manual</span>@endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <x-attendance-status :attendance="$attendance" :leave="$rowLeaves[$attendance->user_id][$attendance->date->toDateString()] ?? null" />

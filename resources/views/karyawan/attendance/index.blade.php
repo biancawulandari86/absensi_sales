@@ -2,6 +2,8 @@
     <x-slot name="header">Absensi</x-slot>
 
     <div class="max-w-4xl mx-auto space-y-6">
+        <x-forgot-checkout-banner />
+
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <h2 class="text-base font-medium text-slate-800 dark:text-white mb-4">Absensi hari ini</h2>
 

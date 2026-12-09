@@ -147,6 +147,53 @@ class AttendanceService
     }
 
     /**
+     * Lupa check-out kerja (hari sebelumnya): isi jam pulang + alasan, tanpa foto/GPS.
+     * Hanya untuk tanggal yang sudah lewat; ditandai close_type=manual supaya admin bisa meninjau.
+     */
+    public function forceCheckOut(User $user, Attendance $attendance, array $data): array
+    {
+        if ($attendance->user_id !== $user->id) {
+            return ['success' => false, 'message' => 'Absensi ini bukan milik Anda.'];
+        }
+        if (!$attendance->check_in) {
+            return ['success' => false, 'message' => 'Absensi ini belum check-in.'];
+        }
+        if ($attendance->check_out) {
+            return ['success' => false, 'message' => 'Absensi ini sudah check-out.'];
+        }
+        if (!$attendance->date->lt(Carbon::today())) {
+            return ['success' => false, 'message' => 'Absensi hari ini: pakai Check-out biasa (foto + lokasi).'];
+        }
+
+        if ($attendance->date->lt(Carbon::today()->subDays(Attendance::FORGOT_CHECKOUT_DAYS))) {
+            return ['success' => false, 'message' => 'Lewat ' . Attendance::FORGOT_CHECKOUT_DAYS . ' hari, tidak bisa diisi sendiri. Hubungi admin.'];
+        }
+
+        $date = $attendance->date->toDateString();
+        $start = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_in'));
+        $end = Carbon::parse($date . ' ' . $data['end_time']);
+        if ($end->lt($start)) {
+            return ['success' => false, 'message' => 'Jam pulang tidak boleh lebih awal dari jam check-in (' . $start->format('H:i') . ').'];
+        }
+
+        $old = $attendance->toArray();
+        $attendance->update([
+            'check_out' => $end->format('H:i:s'),
+            'work_duration' => $end->diffInMinutes($start, true),
+            'early_leave_duration' => 0,
+            'close_type' => 'manual',
+            'close_reason' => $data['reason'],
+        ]);
+
+        AuditLog::log('attendance_force_check_out', 'Attendance', $attendance->id, $old, $attendance->toArray());
+
+        // Kunjungan yang masih berjalan sampai tanggal itu ikut ditutup otomatis
+        app(VisitService::class)->autoCloseOngoing($user, $date);
+
+        return ['success' => true, 'message' => 'Check-out ' . $attendance->date->translatedFormat('d M Y') . ' dicatat (lupa check-out).', 'attendance' => $attendance];
+    }
+
+    /**
      * Cap foto (server) + simpan ke Supabase. Return [path, sha256].
      * Dipakai juga oleh VisitService.
      */

@@ -7,6 +7,8 @@
     @endphp
 
     <div class="space-y-6">
+        <x-forgot-checkout-banner />
+
         {{-- Status kerja atasan sendiri + aksi berikutnya --}}
         <section aria-label="Status saya hari ini" class="glass-panel liquid-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
             <div>

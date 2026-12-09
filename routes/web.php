@@ -145,6 +145,8 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
         Route::post('/attendance/check-in', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkIn'])->name('attendance.check-in.submit');
         Route::get('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
         Route::post('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOut'])->name('attendance.check-out.submit');
+        Route::get('/attendance/{attendance}/forgot', [App\Http\Controllers\Karyawan\AttendanceController::class, 'forgotForm'])->name('attendance.forgot');
+        Route::post('/attendance/{attendance}/forgot', [App\Http\Controllers\Karyawan\AttendanceController::class, 'forgot'])->name('attendance.forgot.submit');
         Route::get('/attendance/history', [App\Http\Controllers\Karyawan\AttendanceController::class, 'history'])->name('attendance.history');
 
         Route::get('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'index'])->name('visits.index');
@@ -175,6 +177,8 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::post('/attendance/check-in', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkIn'])->name('attendance.check-in.submit');
     Route::get('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOutForm'])->name('attendance.check-out');
     Route::post('/attendance/check-out', [App\Http\Controllers\Karyawan\AttendanceController::class, 'checkOut'])->name('attendance.check-out.submit');
+    Route::get('/attendance/{attendance}/forgot', [App\Http\Controllers\Karyawan\AttendanceController::class, 'forgotForm'])->name('attendance.forgot');
+    Route::post('/attendance/{attendance}/forgot', [App\Http\Controllers\Karyawan\AttendanceController::class, 'forgot'])->name('attendance.forgot.submit');
     Route::get('/attendance/history', [App\Http\Controllers\Karyawan\AttendanceController::class, 'history'])->name('attendance.history');
     
     // Customers + kunjungan (sales)

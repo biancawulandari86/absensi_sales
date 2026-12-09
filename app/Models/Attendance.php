@@ -31,6 +31,8 @@ class Attendance extends Model
         'check_out_accuracy',
         'check_in_photo_hash',
         'check_out_photo_hash',
+        'close_type',
+        'close_reason',
     ];
 
     protected $casts = [
@@ -38,6 +40,22 @@ class Attendance extends Model
         'check_in' => 'datetime:H:i',
         'check_out' => 'datetime:H:i',
     ];
+
+    /** Batas hari mundur untuk isi check-out manual (lupa check-out). */
+    public const FORGOT_CHECKOUT_DAYS = 7;
+
+    /** Absensi hari sebelumnya (maks FORGOT_CHECKOUT_DAYS hari ke belakang) yang sudah check-in tapi belum check-out. */
+    public static function forgottenFor(int $userId, int $limit = 5)
+    {
+        return static::where('user_id', $userId)
+            ->whereNotNull('check_in')
+            ->whereNull('check_out')
+            ->whereDate('date', '<', \Carbon\Carbon::today())
+            ->whereDate('date', '>=', \Carbon\Carbon::today()->subDays(self::FORGOT_CHECKOUT_DAYS))
+            ->orderByDesc('date')
+            ->limit($limit)
+            ->get();
+    }
 
     public function user(): BelongsTo
     {

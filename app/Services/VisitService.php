@@ -177,9 +177,11 @@ class VisitService
     }
 
     /** Tutup otomatis semua kunjungan berjalan milik sales (dipanggil saat check-out kerja). Durasi tidak dihitung. */
-    public function autoCloseOngoing(User $user): int
+    public function autoCloseOngoing(User $user, ?string $untilDate = null): int
     {
-        $visits = Visit::where('user_id', $user->id)->where('status', 'ongoing')->get();
+        $visits = Visit::where('user_id', $user->id)->where('status', 'ongoing')
+            ->when($untilDate, fn ($q) => $q->whereDate('visit_date', '<=', $untilDate))
+            ->get();
 
         foreach ($visits as $visit) {
             $old = $visit->toArray();

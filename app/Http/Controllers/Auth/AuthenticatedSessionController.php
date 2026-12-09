@@ -14,9 +14,13 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(): \Illuminate\Http\Response
     {
-        return view('auth.login');
+        // Jangan simpan halaman login di cache/bfcache browser: token CSRF lama bikin "Page Expired".
+        return response()
+            ->view('auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     /**

@@ -21,6 +21,7 @@
             <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-sm">
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check-in</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_in ? \Carbon\Carbon::parse($attendance->check_in)->format('H:i:s') : '-' }}</dd></div>
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Check-out</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->check_out ? \Carbon\Carbon::parse($attendance->check_out)->format('H:i:s') : '-' }}</dd></div>
+                @if($attendance->close_type === 'manual')<div class="col-span-2 md:col-span-4"><dt class="text-xs text-slate-500 dark:text-slate-400">Pulang manual (lupa check-out, tanpa foto/lokasi)</dt><dd class="font-medium text-amber-700 dark:text-amber-300">{{ $attendance->close_reason }}</dd></div>@endif
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Durasi kerja</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $attendance->work_duration ? floor($attendance->work_duration / 60) . 'j ' . ($attendance->work_duration % 60) . 'm' : '-' }}</dd></div>
                 <div><dt class="text-xs text-slate-500 dark:text-slate-400">Kunjungan</dt><dd class="font-medium text-slate-800 dark:text-white">{{ $route['visit_count'] }}</dd></div>
             </dl>

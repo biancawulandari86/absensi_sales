@@ -152,6 +152,45 @@ class AttendanceController extends Controller
             ->with('error', $result['message']);
     }
 
+    public function forgotForm(Attendance $attendance)
+    {
+        abort_unless($attendance->user_id === auth()->id(), 403);
+
+        if ($attendance->check_out || !$attendance->check_in || !$attendance->date->lt(Carbon::today())) {
+            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Absensi ini tidak perlu diisi check-out manual.');
+        }
+
+        if ($attendance->date->lt(Carbon::today()->subDays(Attendance::FORGOT_CHECKOUT_DAYS))) {
+            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Lewat ' . Attendance::FORGOT_CHECKOUT_DAYS . ' hari, tidak bisa diisi sendiri. Hubungi admin.');
+        }
+
+        return view('karyawan.attendance.forgot', compact('attendance'));
+    }
+
+    public function forgot(Request $request, Attendance $attendance)
+    {
+        abort_unless($attendance->user_id === auth()->id(), 403);
+
+        $data = $request->validate([
+            'end_time' => 'required|date_format:H:i',
+            'reason' => 'required|string|min:5|max:500',
+        ]);
+
+        try {
+            $result = $this->attendanceService->forceCheckOut(auth()->user(), $attendance, $data);
+        } catch (\Throwable $e) {
+            Log::error('Attendance forceCheckOut gagal: ' . $e->getMessage(), ['user_id' => auth()->id(), 'file' => $e->getFile() . ':' . $e->getLine()]);
+
+            return back()->withInput()->with('error', 'Proses gagal. Coba lagi. Jika berulang, hubungi admin.');
+        }
+
+        if (!$result['success']) {
+            return back()->withInput()->with('error', $result['message']);
+        }
+
+        return redirect()->route(my_route_name('attendance.index'))->with('success', $result['message']);
+    }
+
     public function history(Request $request)
     {
         $user = auth()->user();

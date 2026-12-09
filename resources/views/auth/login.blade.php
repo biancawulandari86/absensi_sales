@@ -56,7 +56,7 @@
                     <!-- Remember Me & Forgot Password -->
                     <div class="flex items-center justify-between pt-1">
                         <label for="remember_me" class="flex items-center gap-2.5 cursor-pointer select-none">
-                            <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-600/70 bg-[#0d102b]/80 text-indigo-500 focus:ring-indigo-500/40 focus:ring-offset-0">
+                            <input id="remember_me" type="checkbox" name="remember" value="1" checked class="h-4 w-4 rounded border-slate-600/70 bg-[#0d102b]/80 text-indigo-500 focus:ring-indigo-500/40 focus:ring-offset-0">
                             <span class="text-sm text-slate-300">{{ __('Remember me') }}</span>
                         </label>
 
@@ -73,5 +73,9 @@
                 </form>
             </section>
         </main>
+            <script>
+            // Safari/iPad bisa memulihkan halaman login lama dari cache (token CSRF basi): muat ulang supaya token baru.
+            window.addEventListener('pageshow', function (e) { if (e.persisted) { window.location.reload(); } });
+        </script>
     </body>
 </html>

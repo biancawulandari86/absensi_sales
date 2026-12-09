@@ -361,3 +361,28 @@ Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BB
 3. WAJIB `npm run build` (kelas Tailwind + CSS berubah) + `php artisan view:clear`. BELUM dites di iPad.
 4. Tes iPad Safari (portrait + landscape, atasan): klik item "Kunjungan Saya" / "Kunjungan Tim" (label terpanjang), label tidak menimpa konten; semua 11 menu terlihat tanpa terpotong; admin (12 menu) juga cek.
 5. Bila maksud keluhan berbeda (mis. jarak dalam sidebar antar ikon, atau sidebar terpotong atas/bawah): kirim screenshot iPad, sesuaikan.
+
+## SUSULAN 7: LOGIN TIDAK "PAGE EXPIRED" + SESI TERSIMPAN (2026-12-10)
+1. Keluhan: login kemarin sore, hari ini halaman di-refresh muncul "Page Expired" (419). Penyebab: token CSRF terikat sesi; sesi default 120 menit, dan halaman login lama bisa dipulihkan dari cache/bfcache Safari dengan token basi.
+2. `config/session.php`: `SESSION_LIFETIME` default 120 -> 43200 menit (30 hari). CATATAN: bila `.env` server punya `SESSION_LIFETIME=120`, ubah/hapus (nilai `.env` menang). Setelah ubah `.env`: `php artisan config:clear`.
+3. `login.blade.php`: "Ingat saya" tercentang default (cookie remember Laravel, tetap tersimpan setelah sesi habis; bisa dicentang-lepas di perangkat umum). Script `pageshow` -> reload bila halaman dipulihkan dari bfcache.
+4. `AuthenticatedSessionController::create`: header `Cache-Control: no-store` untuk halaman login (tidak disimpan cache browser).
+5. `bootstrap/app.php`: handler `TokenMismatchException` (419): POST /login -> redirect ke login dengan pesan "Halaman sempat kedaluwarsa. Silakan masuk lagi." (email terisi ulang); halaman lain -> kembali dengan peringatan, input (tanpa password) dipertahankan. JSON tidak diubah. Tidak ada lagi layar "Page Expired".
+6. Tanpa SQL. `php artisan config:clear`, `view:clear`, `npm run build` (view berubah, aman). Tabel `sessions` (driver database) sudah ada. BELUM dites jalan.
+7. Tes: login (ingat saya tercentang) -> tutup tab, buka lagi hari berikut -> tetap masuk. Buka login di tab, `php artisan session:flush`/hapus cookie, submit -> redirect ke login + pesan, bukan 419. Safari iPad: login, back ke halaman login -> reload otomatis.
+8. Batas: bila akun logout manual / cookie browser dihapus / lewat 30 hari tanpa aktivitas dan remember dimatikan, tetap harus login ulang (wajar). Perangkat bersama: lepas centang "Ingat saya".
+
+## SUSULAN 8: LUPA CHECK-OUT KERJA (2026-12-10)
+1. Latar: check-out kerja hanya bisa di hari yang sama; lupa = pulang "-" selamanya (contoh Testa 08 Des). Alur kunjungan sudah punya "Lupa check-out?", kerja belum.
+2. Alur baru (sales + atasan): absensi hari SEBELUMNYA yang sudah check-in tapi belum check-out memunculkan banner "Kamu lupa check-out kerja" (Dasbor sales, Dasbor atasan, halaman Absensi), satu tombol per tanggal (maks 5). Form: jam pulang (H:i) + alasan (min 5 huruf). TANPA foto/GPS. Hanya tanggal yang sudah lewat (hari ini tetap pakai check-out biasa, foto + lokasi).
+3. Validasi: milik sendiri, sudah check-in, belum check-out, tanggal < hari ini, jam pulang >= jam check-in hari itu. Durasi kerja dihitung dari jam check-in sampai jam pulang. Kunjungan masih berjalan sampai tanggal itu ditutup otomatis (`close_type=auto`). Audit log `attendance_force_check_out`.
+4. Admin: Data Absensi kolom Check-out diberi badge "manual" (hover = alasan); halaman detail absensi menampilkan baris "Pulang manual" + alasan.
+5. DB: migrasi baru `2026_12_10_140000_add_close_type_to_attendances` (kolom `attendances.close_type`, `close_reason`). WAJIB `php artisan migrate`, lalu `view:clear` + `route:clear`.
+6. File: migrasi; `Models/Attendance` (fillable + `forgottenFor()`); `Services/AttendanceService::forceCheckOut`; `Services/VisitService::autoCloseOngoing($user, $untilDate)`; `Karyawan/AttendanceController` (`forgotForm`, `forgot`); routes `attendance.forgot` + `attendance.forgot.submit` (grup karyawan dan atasan.saya); view `karyawan/attendance/forgot`, komponen `forgot-checkout-banner`; patch dasbor sales/atasan, halaman absensi, admin attendances index/show. BELUM dites jalan.
+7. Tes: akun Testa (08 Des pulang "-") -> banner muncul di Dasbor, klik, isi jam >= 14:17 + alasan -> riwayat 08 Des terisi, admin lihat badge manual + alasan. Jam < jam masuk ditolak. Alasan < 5 huruf ditolak. Tanggal hari ini tidak punya banner. Atasan sama.
+8. Catatan desain: tidak ada batas hari mundur (banner maks 5 tanggal terbaru). Opsi lanjutan: batasi mis. 7 hari, atau butuh ACC admin sebelum dihitung payroll (belum diputuskan).
+
+## KEPUTUSAN 2 (2026-12-10): BATAS LUPA CHECK-OUT 7 HARI
+1. Jawaban user "boleh" atas pilihan (batasi 7 hari / ACC admin) dibaca = batasi 7 hari. ACC admin TIDAK dibuat.
+2. `Attendance::FORGOT_CHECKOUT_DAYS = 7`. Banner hanya untuk tanggal dalam 7 hari terakhir; form/proses menolak lebih lama ("Lewat 7 hari, tidak bisa diisi sendiri. Hubungi admin."). Form menyebut batas 7 hari.
+3. Belum ada fitur admin edit jam pulang absensi. Kasus > 7 hari saat ini tidak bisa dikoreksi lewat aplikasi (ide: admin edit absensi). Ubah angka 7 di konstanta bila perlu. Tanpa migrasi tambahan; `view:clear`.
