@@ -78,30 +78,25 @@
     </style>
 </head>
 <body>
+@php
+    $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
+    $titles = ['gaji' => 'SLIP GAJI BULANAN', 'operasional' => 'SLIP BIAYA OPERASIONAL', 'bonus' => 'SLIP BONUS'];
+@endphp
+@foreach($slips as $i => $type)
+    @if($i > 0)<div style="page-break-before: always;"></div>@endif
+
     <div class="header">
         <div class="company-name">{{ $company_name }}</div>
         <div class="company-address">{{ $company_address }}</div>
     </div>
 
-    <div class="title">SLIP GAJI</div>
+    <div class="title">{{ $titles[$type] }}</div>
 
     <table class="info-table">
-        <tr>
-            <td>Nama Karyawan</td>
-            <td>: {{ $user->name }}</td>
-        </tr>
-        <tr>
-            <td>NIK</td>
-            <td>: {{ $user->employee_id }}</td>
-        </tr>
-        <tr>
-            <td>Jabatan</td>
-            <td>: {{ $user->position }}</td>
-        </tr>
-        <tr>
-            <td>Periode</td>
-            <td>: {{ $payroll->getFormattedPeriod() }} ({{ $payroll->getRangeLabel() }})</td>
-        </tr>
+        <tr><td>Nama Karyawan</td><td>: {{ $user->name }}</td></tr>
+        <tr><td>NIK</td><td>: {{ $user->employee_id }}</td></tr>
+        <tr><td>Jabatan</td><td>: {{ $user->position }}</td></tr>
+        <tr><td>Periode</td><td>: {{ $payroll->getFormattedPeriod() }} ({{ $payroll->getRangeLabel() }})</td></tr>
     </table>
 
     <table class="salary-table">
@@ -112,47 +107,64 @@
             </tr>
         </thead>
         <tbody>
-            <tr>
-                <td>Gaji Pokok</td>
-                <td class="amount">{{ $payroll->getFormattedBaseSalary() }}</td>
-            </tr>
-            <tr>
-                <td>Hari Masuk ({{ $payroll->attendance_days }}/{{ $payroll->total_work_days }} hari)</td>
-                <td class="amount">-</td>
-            </tr>
-            @foreach($payroll->operational_items ?? [] as $item)
-            <tr>
-                <td>{{ $item['name'] }} ({{ $payroll->operationalFormula($item) }})</td>
-                <td class="amount">Rp {{ number_format($item['total'], 0, ',', '.') }}</td>
-            </tr>
-            @endforeach
-            <tr>
-                <td>Total Operasional</td>
-                <td class="amount">Rp {{ number_format($payroll->operational_allowance, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Bonus</td>
-                <td class="amount">Rp {{ number_format($payroll->bonus, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td colspan="2" style="background-color: #f5f5f5; font-weight: bold;">Potongan</td>
-            </tr>
-            <tr>
-                <td>Potongan Absen ({{ $payroll->absent_days }} hari)</td>
-                <td class="amount">Rp {{ number_format($payroll->leave_deduction, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>BPJS Kesehatan</td>
-                <td class="amount">Rp {{ number_format($payroll->bpjs_kesehatan, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>BPJS Ketenagakerjaan</td>
-                <td class="amount">Rp {{ number_format($payroll->bpjs_ketenagakerjaan, 0, ',', '.') }}</td>
-            </tr>
-            <tr class="total-row">
-                <td>TOTAL GAJI</td>
-                <td class="amount">{{ $payroll->getFormattedTotalSalary() }}</td>
-            </tr>
+            @if($type === 'gaji')
+                <tr>
+                    <td>Gaji Pokok</td>
+                    <td class="amount">{{ $rp($payroll->base_salary) }}</td>
+                </tr>
+                <tr>
+                    <td>Hari Masuk ({{ $payroll->attendance_days }}/{{ $payroll->total_work_days }} hari)</td>
+                    <td class="amount">-</td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="background-color: #f5f5f5; font-weight: bold;">Potongan</td>
+                </tr>
+                <tr>
+                    <td>Potongan Absen ({{ $payroll->absent_days }} hari)</td>
+                    <td class="amount">{{ $rp($payroll->leave_deduction) }}</td>
+                </tr>
+                <tr>
+                    <td>BPJS Kesehatan</td>
+                    <td class="amount">{{ $rp($payroll->bpjs_kesehatan) }}</td>
+                </tr>
+                <tr>
+                    <td>BPJS Ketenagakerjaan</td>
+                    <td class="amount">{{ $rp($payroll->bpjs_ketenagakerjaan) }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td>TOTAL GAJI BULANAN</td>
+                    <td class="amount">{{ $rp($payroll->slipTotal('gaji')) }}</td>
+                </tr>
+            @elseif($type === 'operasional')
+                <tr>
+                    <td>Hari Masuk ({{ $payroll->attendance_days }}/{{ $payroll->total_work_days }} hari)</td>
+                    <td class="amount">-</td>
+                </tr>
+                @forelse($payroll->operational_items ?? [] as $item)
+                    <tr>
+                        <td>{{ $item['name'] }} ({{ $payroll->operationalFormula($item) }})</td>
+                        <td class="amount">{{ $rp($item['total']) }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td>Tidak ada biaya operasional</td>
+                        <td class="amount">-</td>
+                    </tr>
+                @endforelse
+                <tr class="total-row">
+                    <td>TOTAL OPERASIONAL</td>
+                    <td class="amount">{{ $rp($payroll->slipTotal('operasional')) }}</td>
+                </tr>
+            @else
+                <tr>
+                    <td>Bonus</td>
+                    <td class="amount">{{ $rp($payroll->bonus) }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td>TOTAL BONUS</td>
+                    <td class="amount">{{ $rp($payroll->slipTotal('bonus')) }}</td>
+                </tr>
+            @endif
         </tbody>
     </table>
 
@@ -163,5 +175,6 @@
             <p>HRD</p>
         </div>
     </div>
+@endforeach
 </body>
 </html>

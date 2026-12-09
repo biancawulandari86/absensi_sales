@@ -100,8 +100,8 @@ class PayrollController extends Controller
         return back()->with('success', 'Slip gaji diperbarui');
     }
 
-    public function download(Payroll $payroll)
+    public function download(Request $request, Payroll $payroll)
     {
-        return $this->payrollService->generateSlipPdf($payroll);
+        return $this->payrollService->generateSlipPdf($payroll, $request->query('slip'));
     }
 }

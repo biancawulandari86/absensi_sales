@@ -51,6 +51,25 @@ class Payroll extends Model
         };
     }
 
+    /** Slip dipecah 3: gaji bulanan, biaya operasional, bonus (jumlah ketiganya = total_salary). */
+    public const SLIPS = [
+        'gaji' => 'Slip Gaji Bulanan',
+        'operasional' => 'Slip Biaya Operasional',
+        'bonus' => 'Slip Bonus',
+    ];
+
+    /** Total per slip. gaji = gaji pokok - potongan absen - BPJS. */
+    public function slipTotal(string $type): float
+    {
+        return match ($type) {
+            'gaji' => (float) $this->base_salary - (float) $this->leave_deduction
+                - (float) $this->bpjs_kesehatan - (float) $this->bpjs_ketenagakerjaan,
+            'operasional' => (float) $this->operational_allowance,
+            'bonus' => (float) $this->bonus,
+            default => 0.0,
+        };
+    }
+
     /** Total dihitung dari komponen yang tersimpan. */
     public function computeTotal(): float
     {

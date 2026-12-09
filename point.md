@@ -386,3 +386,11 @@ Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BB
 1. Jawaban user "boleh" atas pilihan (batasi 7 hari / ACC admin) dibaca = batasi 7 hari. ACC admin TIDAK dibuat.
 2. `Attendance::FORGOT_CHECKOUT_DAYS = 7`. Banner hanya untuk tanggal dalam 7 hari terakhir; form/proses menolak lebih lama ("Lewat 7 hari, tidak bisa diisi sendiri. Hubungi admin."). Form menyebut batas 7 hari.
 3. Belum ada fitur admin edit jam pulang absensi. Kasus > 7 hari saat ini tidak bisa dikoreksi lewat aplikasi (ide: admin edit absensi). Ubah angka 7 di konstanta bila perlu. Tanpa migrasi tambahan; `view:clear`.
+
+## SUSULAN 9: SLIP GAJI DIPECAH 3 (2026-12-10)
+1. Slip gaji sekarang 3 slip terpisah: (a) Slip Gaji Bulanan = gaji pokok - potongan absen - BPJS Kesehatan - BPJS Ketenagakerjaan; (b) Slip Biaya Operasional = rincian item operasional + total; (c) Slip Bonus = bonus bulan itu. Jumlah ketiganya = `total_salary` (rumus `computeTotal` tidak berubah, payroll/DB tidak berubah).
+2. Halaman slip (sales `karyawan/payroll/show`, admin `admin/payrolls/show`): 3 kartu, masing-masing tombol "Unduh PDF" (satu slip), tombol atas "Unduh semua (3 slip)" (PDF 3 halaman), dan kartu "Total diterima (3 slip)". Form koreksi bonus/hari absen admin tetap di bawah.
+3. Unduh: rute download lama, tambah query `?slip=gaji|operasional|bonus`; tanpa query = 3 halaman. Nama file `slip-{gaji|operasional|bonus|gaji-lengkap}-{NIK}-{periode}.pdf`.
+4. File: `Models/Payroll` (`SLIPS`, `slipTotal()`), `components/salary-slip` (prop `type` + slot `actions`), `pdf/salary-slip` (loop per slip, page break), `Services/PayrollService::generateSlipPdf($payroll, $slip)`, `Karyawan|Admin/PayrollController::download`, dua view show. Tanpa SQL. `php artisan view:clear`. BELUM dites jalan.
+5. Tes: buka slip Testa Des 2026 -> 3 kartu, jumlah = Rp 4.600.000 (5.000.000 - 400.000 absen, op 0, bonus 0). Unduh per slip dan semua. Admin ubah bonus -> kartu bonus dan total ikut. `?slip=ngawur` -> jatuh ke 3 halaman. Slip karyawan lain -> 403.
+6. Catatan: slip Operasional dan Bonus tetap tampil walau Rp 0 (konsisten 3 slip). Bisa disembunyikan bila 0 (belum diputuskan).

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payroll;
+use Illuminate\Http\Request;
 use App\Services\PayrollService;
 
 class PayrollController extends Controller
@@ -31,13 +32,13 @@ class PayrollController extends Controller
         return view('karyawan.payroll.show', compact('payroll'));
     }
 
-    public function download(Payroll $payroll)
+    public function download(Request $request, Payroll $payroll)
     {
         // Ensure user can only download their own payroll
         if ($payroll->user_id !== auth()->id()) {
             abort(403);
         }
 
-        return $this->payrollService->generateSlipPdf($payroll);
+        return $this->payrollService->generateSlipPdf($payroll, $request->query('slip'));
     }
 }
