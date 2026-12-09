@@ -46,7 +46,7 @@ class DailyRouteReport
             }
             $stops[] = [
                 'type' => $v->is_off_location ? 'off' : 'visit',
-                'title' => $v->customer?->label ?? 'Customer',
+                'title' => $v->place_label,
                 'sub' => $v->purpose_label,
                 'lat' => (float) $v->check_in_latitude, 'lng' => (float) $v->check_in_longitude,
                 'arrive' => $v->check_in_at, 'depart' => $v->check_out_at,

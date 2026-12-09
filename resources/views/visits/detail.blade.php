@@ -7,8 +7,9 @@
         $pts[] = ['lat' => $visit->check_out_latitude, 'lng' => $visit->check_out_longitude, 'label' => 'B', 'type' => 'end', 'title' => 'Check-out kunjungan', 'time' => $visit->check_out_at?->format('H:i:s'), 'sub' => $visit->check_out_address];
     }
     $cust = $visit->customer;
-    if ($cust && $cust->hasCoordinates()) {
-        $pts[] = ['lat' => $cust->latitude, 'lng' => $cust->longitude, 'label' => 'C', 'type' => 'visit', 'title' => 'Titik customer: ' . $cust->label, 'time' => null, 'sub' => $cust->address];
+    $pl = $visit->place();
+    if ($cust && $pl['lat'] !== null && $pl['lng'] !== null) {
+        $pts[] = ['lat' => $pl['lat'], 'lng' => $pl['lng'], 'label' => 'C', 'type' => 'visit', 'title' => 'Titik customer: ' . $visit->place_label, 'time' => null, 'sub' => $pl['address']];
     }
 @endphp
 <x-app-layout>
@@ -22,6 +23,9 @@
                 <div>
                     <p class="text-xs text-slate-500 dark:text-slate-400">{{ $visit->user->name }} &middot; {{ $visit->visit_date->translatedFormat('d M Y') }}</p>
                     <h2 class="text-xl font-semibold text-slate-800 dark:text-white">{{ $cust?->label ?? 'Customer' }}</h2>
+                    @if($visit->customer_address_id)
+                        <p class="text-sm text-slate-700 dark:text-slate-200 mt-1">Alamat: {{ $pl['label'] }}@if($pl['address']) &middot; {{ $pl['address'] }}@endif</p>
+                    @endif
                     <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $visit->purpose_label }}</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">

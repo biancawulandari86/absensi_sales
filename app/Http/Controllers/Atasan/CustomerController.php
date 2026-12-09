@@ -25,7 +25,7 @@ class CustomerController extends Controller
         $employees = $this->team();
         $ids = $employees->pluck('id');
 
-        $query = Customer::with('owner')->withCount('visits')->whereIn('user_id', $ids);
+        $query = Customer::with('owner')->withCount(['visits', 'addresses'])->whereIn('user_id', $ids);
 
         if ($request->filled('q')) {
             $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $request->q) . '%';

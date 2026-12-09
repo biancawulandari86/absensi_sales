@@ -39,7 +39,7 @@ class RouteBuilder
         foreach ($visits as $v) {
             $points[] = [
                 'type' => $v->is_off_location ? 'off' : 'visit',
-                'title' => $v->customer?->label ?? 'Customer',
+                'title' => $v->place_label,
                 'sub' => $v->purpose_label,
                 'time' => $v->check_in_at->format('H:i') . ($v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : ' (berjalan)'),
                 'lat' => $v->check_in_latitude,
@@ -85,7 +85,7 @@ class RouteBuilder
             $points[] = [
                 'type' => $v->is_off_location ? 'off' : 'visit',
                 'label' => (string) (count($points) + 1),
-                'title' => $v->customer?->label ?? 'Customer',
+                'title' => $v->place_label,
                 'sub' => $v->purpose_label . ($v->is_off_location ? ' · di luar radius' : ''),
                 'time' => $v->check_in_at->translatedFormat('d M H:i') . ($v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : ' (berjalan)'),
                 'lat' => (float) $v->check_in_latitude,
@@ -134,7 +134,7 @@ class RouteBuilder
                 'label' => (string) $seq[$uid],
                 'color' => $colors[$uid],
                 'user_id' => $uid,
-                'title' => $v->customer?->label ?? 'Customer',
+                'title' => $v->place_label,
                 'sub' => ($names[$uid] ?? '-') . ' · ' . $v->purpose_label . ($v->is_off_location ? ' · di luar radius' : ''),
                 'time' => $v->check_in_at->format('H:i') . ($v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : ' (berjalan)'),
                 'lat' => (float) $v->check_in_latitude,

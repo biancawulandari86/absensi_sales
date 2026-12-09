@@ -11,7 +11,7 @@ class CustomerController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Customer::forSales(auth()->id())->withCount('visits');
+        $query = Customer::forSales(auth()->id())->withCount(['visits', 'addresses']);
 
         if ($request->filled('q')) {
             // ilike: Postgres case-sensitive untuk LIKE biasa
@@ -92,11 +92,15 @@ class CustomerController extends Controller
             'pic_name' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:1000',
+            'province_code' => 'nullable|string|max:13',
+            'regency_code' => 'nullable|string|max:13',
+            'district_code' => 'nullable|string|max:13',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'notes' => 'nullable|string|max:2000',
         ]);
 
+        $data = array_merge($data, \App\Support\Wilayah::resolve($data));
         $data['is_active'] = $request->boolean('is_active', true);
 
         return $data;

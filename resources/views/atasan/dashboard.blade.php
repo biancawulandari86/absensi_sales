@@ -15,7 +15,7 @@
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Saya hari ini, {{ now()->translatedFormat('l d F Y') }}</p>
                 @if($myOngoing)
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang kunjungan</p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $myOngoing->customer->label }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $myOngoing->place_label }}</p>
                 @elseif($out)
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Kerja selesai</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }} · pulang {{ $out }}</p>

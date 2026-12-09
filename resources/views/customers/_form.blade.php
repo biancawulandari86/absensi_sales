@@ -59,8 +59,10 @@
         </div>
     @endif
 
+    <x-region-select :customer="$customer" />
+
     <div>
-        <x-input-label for="address" value="Alamat" />
+        <x-input-label for="address" value="Alamat lengkap (jalan, nomor, RT/RW, kelurahan/desa)" />
         <textarea id="address" name="address" rows="2" maxlength="1000" class="glass-input">{{ old('address', $customer?->address) }}</textarea>
     </div>
 

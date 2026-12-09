@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-10 (klaim BBM + kendaraan + atasan kunjungan)
+Terakhir diupdate: 2026-12-10 (alamat tambahan customer)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -400,3 +400,49 @@ Ide lanjut (belum): widget klaim menunggu di dashboard admin, Excel/PDF audit BB
 2. Penyebab: kolom `attendances.close_type` / `close_reason` belum ada di DB Supabase (SQL belum dijalankan; sebelumnya notes salah menulis `php artisan migrate`). Perbaikan: file baru `supabase/12_absensi_lupa_checkout.sql` + `supabase/README.md` diperbarui. Jalankan sekali di SQL Editor.
 3. Pelajaran: SETIAP kolom/tabel baru = buat file SQL `supabase/NN_*.sql` (proyek ini Supabase + Vercel, bukan migrate otomatis).
 4. Tes ulang: jam pulang >= 14:17 (mis. 14:58) + alasan -> sukses, riwayat 08 Des terisi, admin lihat badge manual. Bila masih gagal: lihat log error Vercel (baris "Attendance forceCheckOut gagal").
+
+## SUSULAN 10: ALAMAT CUSTOMER DROPDOWN WILAYAH BERTINGKAT (2026-12-10)
+1. Permintaan: saat isi/tambah alamat customer ada dropdown provinsi > kabupaten/kota > kecamatan sesuai data wilayah Indonesia terbaru.
+2. Sumber data (hasil pencarian): repo `cahyadsn/wilayah` (GitHub), file `db/wilayah.sql` = Kepmendagri No 300.2.2-2430 Tahun 2025 (terbaru yang ditemukan; versi sebelumnya 300.2.2-2138/2025). Kode format `11`, `11.01`, `11.01.01`. API publik yang ditemukan hanya template/demo (versi data tidak jelas) -> TIDAK dipakai; data disimpan sendiri di Supabase.
+3. Kode (selesai, belum dites jalan): tabel `regions` (code, name, level 1/2/3, parent_code); kolom baru di `customers`: `province_code, province, regency_code, regency, district_code, district`; `Models/Region` (`resolve()`: nama diisi dari DB berdasarkan kode, validasi sejalur); `WilayahController@children` (route `wilayah.children`, `GET /wilayah?parent=`, cache 1 hari); komponen `components/region-select` (3 dropdown Alpine, preselect saat edit/old()); `customers/_form` (dipakai admin + sales + atasan) = 3 dropdown + textarea "Alamat lengkap (jalan, nomor, RT/RW, kelurahan/desa)"; `Customer::full_address` dipakai di tabel dan detail customer (admin, atasan, sales). Validasi di `Admin|Karyawan/CustomerController`.
+4. SQL: `supabase/13_wilayah.sql` (tabel + kolom, jalankan sekali di SQL Editor setelah 12). DATA wilayah: `supabase/13_wilayah_data.sql` BELUM ADA — sandbox tanpa internet. Langkah: user download `db/wilayah.sql` dari github.com/cahyadsn/wilayah, upload ke chat -> dikonversi ke Postgres (hanya level provinsi, kab/kota, kecamatan, sekitar 7.800 baris; desa/kelurahan tidak dimasukkan).
+5. Customer lama: alamat teks tetap, dropdown kosong (opsional diisi saat edit). Dropdown tidak wajib.
+6. Belum: level kelurahan/desa (opsional, ±84 ribu baris), pencarian peta otomatis dari wilayah terpilih.
+7. Tes: tambah customer, pilih provinsi -> kab/kota -> kecamatan terisi berantai; simpan; edit -> dropdown terpilih; ganti provinsi -> kab/kota dan kecamatan reset; kode ngawur dari browser -> nama kosong (ditolak diam-diam).
+
+## SUSULAN 10b: DATA WILAYAH SIAP (2026-12-10)
+1. User upload `wilayah-master.zip` (repo cahyadsn/wilayah). `db/wilayah.sql` berisi 91.599 baris: 38 provinsi, 514 kab/kota, 7.285 kecamatan, 83.762 desa/kelurahan. Header file menyebut Kepmendagri 300.2.2-2138/2025 (README repo menyebut 2430/2025), terakhir diedit 2026-02-13.
+2. Dibuat `supabase/13_wilayah_data.sql`: 7.837 baris (level 1-3, tanpa desa), batch 500 baris, `ON CONFLICT DO UPDATE` (aman diulang), ukuran ±290 KB. Dicek dengan sqlite sebagai proksi (tanpa Postgres di sandbox): jumlah per level cocok, semua parent_code valid, apostrof ter-escape. Contoh: 35 Jawa Timur > 35.73 Kota Malang > 35.73.01 Blimbing. Nama sudah berawalan "Kabupaten"/"Kota".
+3. Urutan jalan di Supabase SQL Editor: `12_absensi_lupa_checkout.sql` (bila belum), `13_wilayah.sql`, lalu `13_wilayah_data.sql`. Setelah itu deploy ulang Vercel. Bila editor lambat/terputus: jalankan per bagian (potong di baris `INSERT INTO`), atau minta dipecah jadi beberapa file.
+4. Cek setelah import: `SELECT level, count(*) FROM regions GROUP BY level;` harus 1=38, 2=514, 3=7285.
+5. Desa/kelurahan (83.762 baris) belum dimasukkan; bisa menyusul bila diminta (butuh level 4 di tabel dan dropdown keempat).
+
+## SUSULAN 10c: DATA WILAYAH PERMANEN DI PROJECT, BUKAN SQL (2026-12-10)
+1. Permintaan user: data wilayah jangan di SQL/database, jadikan data permanen di project. Dikerjakan: tabel `regions`, model `Region`, migrasi `create_regions_table`, dan `supabase/13_wilayah_data.sql` DIHAPUS.
+2. Data = 553 file JSON di `database/data/wilayah/`: `root.json` (38 provinsi), `{kode_prov}.json` (kab/kota, 514 total), `{kode_kab}.json` (kecamatan, 7.285 total); ±400 KB total. Desa/kelurahan tidak dimasukkan. Ikut ter-deploy bersama kode ke Vercel (tidak ada `.vercelignore`). `build.py` + `README.md` di folder itu (cara memperbarui dari `wilayah.sql` terbaru).
+3. Kode: `App\Support\Wilayah` (`children`, `find`, `resolve`; validasi kode regex, nama diisi dari data), `WilayahController@children` baca file langsung (tanpa DB, tanpa cache DB; header `Cache-Control: private, max-age=86400`), `Admin|Karyawan/CustomerController` pakai `Wilayah::resolve`. Komponen dropdown dan route `wilayah.children` tidak berubah.
+4. SQL yang tersisa untuk wilayah HANYA `supabase/13_wilayah.sql` (6 kolom di `customers`: province_code, province, regency_code, regency, district_code, district). Tidak perlu import data. Urutan: 12 (bila belum), lalu 13, lalu deploy ulang Vercel.
+5. Keuntungan: tidak ada import 7.837 baris, tidak ada query DB tiap pilih dropdown; kekurangan: memperbarui data = commit file JSON baru + deploy.
+6. Tes: tambah customer di admin dan sales, pilih Jawa Timur > Kota Malang > Blimbing, simpan; edit -> dropdown terpilih; `GET /wilayah` tanpa login -> redirect login; `GET /wilayah?parent=35` -> daftar kab/kota Jatim; `?parent=../x` -> `[]`.
+
+## ALAMAT TAMBAHAN CUSTOMER (2026-12-10) — baru
+Permintaan user: 1 customer bisa punya 2 atau 3 alamat (lebih juga tidak masalah), alamat dipilih saat kunjungan.
+CATATAN: status "model, SQL, controller, route alamat tambahan sudah jadi" TIDAK ditemukan di zip `absensi_sales-bbm` (tidak ada tabel/model/route alamat). Semua dibuat ulang di sesi ini. Bila ada versi lain di akun/sesi lain, JANGAN digabung mentah-mentah (nama tabel `customer_addresses` bisa bentrok).
+
+Keputusan desain:
+1. Alamat utama tetap di tabel `customers` (tidak dipindah, data lama aman). Alamat tambahan = tabel baru `customer_addresses` (label, alamat, wilayah prov/kab/kec, lat/lng, catatan, aktif). Tanpa batas jumlah.
+2. Kunjungan menyimpan alamat yang dikunjungi: kolom `visits.customer_address_id` (NULL = alamat utama). Cek radius, jarak, peta A->B, cap foto, rute harian, laporan rute memakai titik alamat terpilih (bukan selalu titik utama).
+3. Sales: tambah/edit/hapus alamat customer miliknya + pool (aturan sama seperti edit customer). Admin: semua customer. Atasan: read-only (lihat daftar + peta saja).
+4. Alamat yang sudah punya kunjungan tidak bisa dihapus (nonaktifkan lewat Edit). Alamat nonaktif tidak muncul di pilihan kunjungan.
+5. Form Mulai Kunjungan: dropdown "Alamat yang dikunjungi" muncul hanya bila customer punya >1 alamat aktif. Alamat utama tanpa titik tapi ada alamat tambahan bertitik = otomatis pilih yang bertitik.
+6. Link "Kunjungi" per alamat di halaman customer sales: `karyawan.visits.create?customer=ID&address=ID`.
+
+File baru: `Models/CustomerAddress`, `Http/Controllers/CustomerAddressController` (admin + sales, peran dari awalan rute), `database/migrations/2026_12_10_160000_create_customer_addresses`, `supabase/14_alamat_customer.sql`, view `customers/address-form`, `customers/_addresses` (daftar + peta semua titik).
+Diubah: `Customer` (relasi `addresses`, `visitPlaces()`, `placeFor()`, `hasAnyCoordinates()`), `Visit` (`customerAddress`, `place()`, `place_label`), `VisitService` (start/finish pakai titik alamat), `RouteBuilder`, `DailyRouteReport` (judul pin pakai `place_label`), `Karyawan/VisitController`, 3 `CustomerController` (`withCount addresses`), `routes/web.php` (`customers.addresses` di admin + karyawan), view: `karyawan/visits/{create,check-out,close,index}`, `visits/{detail,manage}`, 3 `customers/show` + 3 `customers/index`, dashboard karyawan + atasan.
+Rute baru: `{admin|karyawan}.customers.addresses.{create,store,edit,update,destroy}`.
+
+WAJIB: jalankan `supabase/14_alamat_customer.sql` SEKALI setelah 13 (atau `php artisan migrate`). Tanpa npm build baru. `php artisan view:clear`.
+Status: `php -l` semua file PHP lolos, `x-data` form kunjungan lolos `node`. BELUM dites jalan di Laravel (tanpa composer/DB di sandbox).
+
+Tes: sales buka customer -> Tambah Alamat (label, wilayah, titik peta) -> muncul di daftar + peta; Mulai Kunjungan pilih customer 2 alamat = dropdown alamat muncul, peta A->B pindah ke alamat terpilih; check-in dalam radius alamat 2 lolos, di luar = ditolak dengan nama alamat; check-out pakai titik alamat 2; detail kunjungan tampil "Alamat: label"; hapus alamat yang sudah dikunjungi = ditolak; nonaktifkan = hilang dari dropdown; atasan buka customer bawahan = daftar tanpa tombol; sales lain buka alamat customer orang = 403; customer 1 alamat = form kunjungan sama seperti lama.
+Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di Excel/PDF laporan, import CSV alamat, set alamat tambahan jadi utama, batasi jumlah alamat (kini tanpa batas).

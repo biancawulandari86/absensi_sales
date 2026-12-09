@@ -15,7 +15,7 @@
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Hari ini, {{ now()->translatedFormat('l d F Y') }}</p>
                 @if($ongoing)
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang kunjungan</p>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $ongoing->customer->label }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ $ongoing->place_label }}</p>
                 @elseif($todayLeave && ! $in)
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Izin / cuti: {{ $todayLeave->typeLabel() }}</p>
                 @elseif($out)

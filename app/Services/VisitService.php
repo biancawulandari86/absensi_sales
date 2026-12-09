@@ -48,6 +48,15 @@ class VisitService
             }
         }
 
+        // Alamat yang dikunjungi: kosong = alamat utama; selain itu harus alamat tambahan AKTIF milik customer ini
+        $addressId = !empty($data['customer_address_id']) ? (int) $data['customer_address_id'] : null;
+        $customer->loadMissing('addresses');
+        $place = $customer->placeFor($addressId);
+        if (!$place) {
+            return ['success' => false, 'message' => 'Alamat customer tidak ditemukan atau sudah nonaktif.'];
+        }
+        $placeLabel = $this->placeLabel($customer->label, $place);
+
         $lat = (float) $data['latitude'];
         $lng = (float) $data['longitude'];
         $accuracy = isset($data['accuracy']) ? (float) $data['accuracy'] : null;
@@ -57,19 +66,20 @@ class VisitService
             return ['success' => false, 'message' => $gps['message']];
         }
 
-        [$distance, $off] = $this->distanceToCustomer($customer, $lat, $lng);
-        if ($error = $this->radiusError($customer, $distance, $off, 'check-in')) {
+        [$distance, $off] = $this->distanceToPlace($place, $lat, $lng);
+        if ($error = $this->radiusError($placeLabel, $place, $distance, $off, 'check-in')) {
             return ['success' => false, 'message' => $error];
         }
 
         $now = Carbon::now();
         [$path, $hash] = $this->attendanceService->storeStampedPhoto(
-            $user, $data, 'check_in', 'VISIT IN', $now, $customer->label, 'visit'
+            $user, $data, 'check_in', 'VISIT IN', $now, $placeLabel, 'visit'
         );
 
         $visit = Visit::create([
             'user_id' => $user->id,
             'customer_id' => $customer->id,
+            'customer_address_id' => $addressId,
             'attendance_id' => $attendance->id,
             'visit_date' => $now->toDateString(),
             'purpose' => $data['purpose'] ?? 'visit',
@@ -108,15 +118,16 @@ class VisitService
             return ['success' => false, 'message' => $gps['message']];
         }
 
-        $visit->loadMissing('customer');
-        [$distance, $off] = $this->distanceToCustomer($visit->customer, $lat, $lng);
-        if ($error = $this->radiusError($visit->customer, $distance, $off, 'check-out')) {
+        $visit->loadMissing(['customer', 'customerAddress']);
+        $place = $visit->place();
+        [$distance, $off] = $this->distanceToPlace($place, $lat, $lng);
+        if ($error = $this->radiusError($visit->place_label, $place, $distance, $off, 'check-out')) {
             return ['success' => false, 'message' => $error];
         }
 
         $now = Carbon::now();
         [$path, $hash] = $this->attendanceService->storeStampedPhoto(
-            $user, $data, 'check_out', 'VISIT OUT', $now, $visit->customer->label, 'visit'
+            $user, $data, 'check_out', 'VISIT OUT', $now, $visit->place_label, 'visit'
         );
 
         $old = $visit->toArray();
@@ -197,31 +208,37 @@ class VisitService
         return $visits->count();
     }
 
-    /** Pesan error bila customer tanpa titik atau posisi di luar radius; null bila boleh lanjut. */
-    protected function radiusError(Customer $customer, ?int $distance, bool $off, string $aksi): ?string
+    /** Label tampil + cap foto: "Customer (PT)" + " - Label alamat" bila bukan alamat utama. */
+    protected function placeLabel(string $customerLabel, array $place): string
+    {
+        return $place['id'] === null ? $customerLabel : $customerLabel . ' - ' . $place['label'];
+    }
+
+    /** Pesan error bila alamat tanpa titik atau posisi di luar radius; null bila boleh lanjut. */
+    protected function radiusError(string $label, array $place, ?int $distance, bool $off, string $aksi): ?string
     {
         $radius = (int) Setting::get('visit_radius', 300);
         if ($radius <= 0) {
             return null;
         }
-        if (!$customer->hasCoordinates()) {
-            return "Customer {$customer->label} belum punya titik lokasi, jadi {$aksi} tidak bisa. Minta admin atau tambahkan titik lewat Edit customer.";
+        if ($place['lat'] === null || $place['lng'] === null) {
+            return "Lokasi {$label} belum punya titik lokasi, jadi {$aksi} tidak bisa. Minta admin atau tambahkan titik lewat Edit customer / alamat.";
         }
         if ($off) {
-            return "Anda berjarak {$distance} m dari lokasi {$customer->label}. {$aksi} hanya bisa dalam radius {$radius} m.";
+            return "Anda berjarak {$distance} m dari lokasi {$label}. {$aksi} hanya bisa dalam radius {$radius} m.";
         }
 
         return null;
     }
 
-    /** @return array{0:?int,1:bool} [jarak meter ke titik customer, di luar radius?] */
-    protected function distanceToCustomer(Customer $customer, float $lat, float $lng): array
+    /** @return array{0:?int,1:bool} [jarak meter ke titik alamat, di luar radius?] */
+    protected function distanceToPlace(array $place, float $lat, float $lng): array
     {
-        if (!$customer->hasCoordinates()) {
+        if ($place['lat'] === null || $place['lng'] === null) {
             return [null, false];
         }
 
-        $distance = (int) round(Geo::distance($lat, $lng, $customer->latitude, $customer->longitude));
+        $distance = (int) round(Geo::distance($lat, $lng, (float) $place['lat'], (float) $place['lng']));
         $radius = (int) Setting::get('visit_radius', 300);
 
         return [$distance, $radius > 0 && $distance > $radius];

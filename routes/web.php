@@ -14,6 +14,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Data wilayah (dropdown alamat bertingkat)
+    Route::get('/wilayah', [App\Http\Controllers\WilayahController::class, 'children'])->name('wilayah.children');
+
     // Dashboard redirect based on role
     Route::get('/dashboard', function () {
         $user = auth()->user();
@@ -37,6 +40,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     
     // Sales: customers + visits (lokasi kantor dihapus)
     Route::resource('customers', App\Http\Controllers\Admin\CustomerController::class);
+    Route::resource('customers.addresses', App\Http\Controllers\CustomerAddressController::class)->except(['index', 'show'])->scoped();
     Route::get('/visits', [App\Http\Controllers\Admin\VisitController::class, 'index'])->name('visits.index');
     Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Admin\VisitController::class, 'show'])->name('visits.show');
@@ -183,6 +187,7 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     
     // Customers + kunjungan (sales)
     Route::resource('customers', App\Http\Controllers\Karyawan\CustomerController::class);
+    Route::resource('customers.addresses', App\Http\Controllers\CustomerAddressController::class)->except(['index', 'show'])->scoped();
     Route::get('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'index'])->name('visits.index');
     Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
     Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');

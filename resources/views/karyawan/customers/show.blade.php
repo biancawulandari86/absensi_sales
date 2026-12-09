@@ -8,7 +8,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-semibold text-slate-800 dark:text-white">{{ $customer->label }}</h2>
-                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $customer->address ?: 'Alamat belum diisi' }}</p>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $customer->full_address ?: 'Alamat belum diisi' }}</p>
                 </div>
                 <div class="flex gap-2 flex-wrap">
                     @if($customer->is_active)
@@ -30,12 +30,7 @@
             @if($customer->notes)<p class="mt-4 text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line">{{ $customer->notes }}</p>@endif
         </div>
 
-        @if($customer->hasCoordinates())
-            <div class="glass-panel liquid-card rounded-3xl p-6">
-                <h3 class="text-base font-medium text-slate-800 dark:text-white mb-4">Lokasi</h3>
-                <x-route-map :points="[['lat' => $customer->latitude, 'lng' => $customer->longitude, 'label' => 'B', 'type' => 'visit', 'title' => $customer->label, 'sub' => $customer->address]]" :road="false" size="gm-sm" />
-            </div>
-        @endif
+        @include('customers._addresses', ['customer' => $customer, 'prefix' => 'karyawan', 'editable' => true, 'canVisit' => true])
 
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <h3 class="text-base font-medium text-slate-800 dark:text-white mb-4">Riwayat kunjungan</h3>

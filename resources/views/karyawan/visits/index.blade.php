@@ -8,7 +8,7 @@
             <div class="glass-panel liquid-card rounded-3xl p-6">
                 @if($ongoing)
                     <p class="text-xs text-slate-500 dark:text-slate-400">Kunjungan berjalan</p>
-                    <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->customer->label }}</p>
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white">{{ $ongoing->place_label }}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mulai {{ $ongoing->check_in_at->format('H:i') }} &middot; {{ $ongoing->purpose_label }}</p>
                     <a href="{{ route(my_route_name('visits.check-out'), $ongoing) }}" class="btn-primary mt-4">Check-out Kunjungan</a>
                     <a href="{{ route(my_route_name('visits.close'), $ongoing) }}" class="btn-glass glass-panel mt-4">Lupa check-out? Tutup kunjungan</a>
@@ -116,7 +116,7 @@
                         @forelse($visits as $v)
                             <tr>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ $v->check_in_at->translatedFormat('d M Y') }}</td>
-                                <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->customer->label }}</td>
+                                <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->place_label }}</td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                                     {{ $v->check_in_at->format('H:i') }}{{ $v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : '' }}
                                     @if($v->duration_minutes)<span class="text-xs text-slate-500 dark:text-slate-400">({{ $v->duration_minutes }} m)</span>@endif

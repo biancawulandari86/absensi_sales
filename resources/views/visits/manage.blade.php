@@ -149,7 +149,7 @@
                             <tr>
                                 <td class="py-3 pr-4 whitespace-nowrap text-slate-600 dark:text-slate-300">{{ $v->visit_date->translatedFormat('d M Y') }}</td>
                                 <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->user->name }}</td>
-                                <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->customer->label }}</td>
+                                <td class="py-3 pr-4 text-slate-800 dark:text-white">{{ $v->place_label }}</td>
                                 <td class="py-3 pr-4 whitespace-nowrap text-slate-600 dark:text-slate-300">
                                     {{ $v->check_in_at->format('H:i') }}{{ $v->check_out_at ? ' - ' . $v->check_out_at->format('H:i') : '' }}
                                     @if($v->duration_minutes)<span class="text-xs text-slate-500 dark:text-slate-400">({{ $v->duration_minutes }} m)</span>@endif

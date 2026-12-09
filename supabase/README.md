@@ -18,3 +18,5 @@ Alternatif tanpa SQL Editor: `php artisan migrate --force && php artisan db:seed
 - `10_visit_lupa_checkout.sql`: kolom `close_type`, `close_reason` di `visits`. Jalankan sekali setelah 09.
 - `11_bbm.sql`: tabel `vehicles` + `fuel_claims` (klaim BBM). Jalankan sekali setelah 10.
 - `12_absensi_lupa_checkout.sql`: kolom `close_type`, `close_reason` di `attendances` (lupa check-out kerja). Jalankan sekali setelah 11.
+- `13_wilayah.sql`: kolom wilayah (`province_code`, `province`, `regency_code`, `regency`, `district_code`, `district`) di `customers`. Jalankan sekali setelah 12. Data wilayah = file JSON di `database/data/wilayah` (bukan SQL).
+- `14_alamat_customer.sql`: tabel `customer_addresses` (alamat tambahan customer) + kolom `visits.customer_address_id`. Jalankan sekali setelah 13.

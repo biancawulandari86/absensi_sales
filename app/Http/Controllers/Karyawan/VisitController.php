@@ -88,18 +88,20 @@ class VisitController extends Controller
             return redirect()->route(my_route_name('visits.index'))->with('error', 'Masih ada kunjungan berjalan. Check-out kunjungan itu dulu.');
         }
 
-        $customers = Customer::visitableBy($user)->where('is_active', true)->orderBy('name')->get();
+        $customers = Customer::visitableBy($user)->where('is_active', true)->with('addresses')->orderBy('name')->get();
         $selected = $request->integer('customer') ?: null;
+        $selectedAddress = $request->integer('address') ?: null;
 
         $radius = (int) \App\Models\Setting::get('visit_radius', 300);
 
-        return view('karyawan.visits.create', compact('customers', 'selected', 'radius'));
+        return view('karyawan.visits.create', compact('customers', 'selected', 'selectedAddress', 'radius'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             'customer_id' => 'required|integer|exists:customers,id',
+            'customer_address_id' => 'nullable|integer',
             'purpose' => 'required|in:' . implode(',', array_keys(Visit::PURPOSES)),
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
@@ -109,7 +111,7 @@ class VisitController extends Controller
             'address' => 'nullable|string|max:1000',
         ]);
 
-        $customer = Customer::visitableBy(auth()->user())->where('is_active', true)->find($data['customer_id']);
+        $customer = Customer::visitableBy(auth()->user())->where('is_active', true)->with('addresses')->find($data['customer_id']);
         if (!$customer) {
             return back()->withInput($request->except('photo_data', 'photo_stamped'))->with('error', 'Customer tidak ditemukan atau tidak aktif.');
         }
@@ -132,7 +134,7 @@ class VisitController extends Controller
     public function show(Visit $visit)
     {
         abort_unless($visit->user_id === auth()->id(), 403);
-        $visit->load('customer');
+        $visit->load(['customer', 'customerAddress']);
 
         $prefix = my_route_prefix();
 
@@ -147,7 +149,7 @@ class VisitController extends Controller
             return redirect()->route(my_route_name('visits.index'))->with('error', 'Kunjungan ini sudah selesai.');
         }
 
-        $visit->load('customer');
+        $visit->load(['customer', 'customerAddress']);
 
         $radius = (int) \App\Models\Setting::get('visit_radius', 300);
 
@@ -189,7 +191,7 @@ class VisitController extends Controller
             return redirect()->route(my_route_name('visits.index'))->with('error', 'Kunjungan ini sudah selesai.');
         }
 
-        $visit->load('customer');
+        $visit->load(['customer', 'customerAddress']);
 
         return view('karyawan.visits.close', compact('visit'));
     }

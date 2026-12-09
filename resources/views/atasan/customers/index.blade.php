@@ -51,7 +51,7 @@
                                 </td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $c->owner?->name }}</td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $c->pic_name }}<br><span class="text-xs">{{ $c->phone }}</span></td>
-                                <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 max-w-xs truncate">{{ $c->address }}</td>
+                                <td class="py-3 pr-4 text-slate-600 dark:text-slate-300 max-w-xs"><p class="truncate">{{ $c->full_address }}</p>@if($c->addresses_count)<span class="badge bg-sky-400/20 text-sky-700 dark:text-sky-300 border-sky-400/30">+{{ $c->addresses_count }} alamat lain</span>@endif</td>
                                 <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $c->visits_count }}</td>
                                 <td class="py-3">
                                     <div class="flex flex-wrap gap-2 justify-end">
