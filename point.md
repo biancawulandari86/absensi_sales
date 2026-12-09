@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-10 (alamat tambahan customer)
+Terakhir diupdate: 2026-12-10 (alamat tambahan customer + cari di dropdown)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -446,3 +446,12 @@ Status: `php -l` semua file PHP lolos, `x-data` form kunjungan lolos `node`. BEL
 
 Tes: sales buka customer -> Tambah Alamat (label, wilayah, titik peta) -> muncul di daftar + peta; Mulai Kunjungan pilih customer 2 alamat = dropdown alamat muncul, peta A->B pindah ke alamat terpilih; check-in dalam radius alamat 2 lolos, di luar = ditolak dengan nama alamat; check-out pakai titik alamat 2; detail kunjungan tampil "Alamat: label"; hapus alamat yang sudah dikunjungi = ditolak; nonaktifkan = hilang dari dropdown; atasan buka customer bawahan = daftar tanpa tombol; sales lain buka alamat customer orang = 403; customer 1 alamat = form kunjungan sama seperti lama.
 Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di Excel/PDF laporan, import CSV alamat, set alamat tambahan jadi utama, batasi jumlah alamat (kini tanpa batas).
+
+## PENCARIAN DI DROPDOWN (WILAYAH) (2026-12-10) — baru
+1. Permintaan user: dropdown wilayah (Provinsi, Kab/Kota, Kecamatan) perlu kolom cari (daftar panjang).
+2. Dibuat di `resources/js/glass-select.js` (BUKAN khusus wilayah): semua `<select>` dengan >= 8 opsi otomatis punya kolom cari di panel. Cocok di bagian mana pun teks (case-insensitive), pesan "Tidak ditemukan", panah/Enter/Esc jalan, kolom cari dikosongkan tiap panel dibuka. Fokus otomatis hanya di perangkat mouse (`pointer: fine`). `data-search` = paksa, `data-no-search` = matikan. Font kolom cari 16px (cegah zoom iOS).
+3. Efek samping: select lain dengan >= 8 opsi (mis. daftar customer panjang, filter karyawan) juga dapat kolom cari. Ini disengaja.
+4. CSS: `.gs-searchbar`, `.gs-search`, `.gs-empty` di `resources/css/app.css`. Dicatat di `design.md` Bagian 3.
+5. WAJIB `npm run build` (JS + CSS berubah). Tanpa SQL. `node --check` lolos, BELUM dites di browser.
+6. Tes: buka form customer/alamat -> klik Provinsi -> ketik "jawa" = tersaring; ketik ngawur = "Tidak ditemukan"; panah bawah + Enter memilih; Esc menutup; buka lagi = kolom cari kosong; pilih provinsi -> Kab/Kota terisi, cari "malang"; dark mode; HP: tap kolom cari baru keyboard muncul; select <8 opsi (Tujuan kunjungan) TANPA kolom cari.
+

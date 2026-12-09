@@ -63,6 +63,7 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Input angka | Tanpa panah naik/turun (CSS global), scroll mouse tidak mengubah nilai |
 | Brand/nama app/role | Tidak ditampilkan di header/drawer (kiri atas kosong, hanya tombol hamburger di mobile). Role tidak ditampilkan di layout (dropdown avatar hanya nama + email). Judul tab dari `APP_NAME` (default `Absensi`) |
 | Menambah select baru | Tulis `<select>` biasa dengan class lebar (`w-full`, `mt-1`, dst; class layout disalin ke pembungkus). Jangan bikin dropdown buatan sendiri |
+| Pencarian di dropdown | Otomatis: panel punya kolom cari `.gs-search` (sticky, pil glass) bila opsi >= 8 (provinsi, kab/kota, kecamatan, daftar customer panjang). Cocok di bagian mana pun teks, tanpa peduli huruf besar/kecil; panah + Enter + Esc jalan; fokus otomatis hanya di perangkat mouse (di HP keyboard menutupi daftar). Paksa dengan `data-search`, matikan dengan `data-no-search` |
 
 - Popup apa pun di dalam `glass-panel` (dropdown, picker, menu besar) WAJIB di-portal ke `<body>` dan `position: fixed`. Kartu glass membuat stacking context + containing block (backdrop-filter/transform), jadi `absolute`/`z-index` di dalamnya ketimpa kartu lain dan posisi `fixed` meleset.
 

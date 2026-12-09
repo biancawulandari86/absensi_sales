@@ -315,7 +315,15 @@ html.dark .gs-opt { color: #e2e8f0; }
 .gs-opt:hover, .gs-opt.is-active { background: rgba(74,144,226,0.14); }
 .gs-opt.is-selected { background: rgba(74,144,226,0.22); font-weight: 500; color: #0f172a; }
 html.dark .gs-opt.is-selected { color: #fff; }
+.gs-opt { scroll-margin-top: 3rem; }
 .gs-opt:disabled { opacity: 0.4; cursor: not-allowed; }
+.gs-searchbar { position: sticky; top: -0.375rem; z-index: 1; margin: -0.375rem -0.375rem 0.25rem; padding: 0.5rem 0.5rem 0.4rem; border-radius: 1.25rem 1.25rem 0 0; background: rgba(255,255,255,0.55); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html.dark .gs-searchbar { background: rgba(30,41,59,0.55); }
+.gs-search { width: 100%; padding: 0.45rem 0.8rem; border-radius: 9999px; font-size: 16px; color: inherit; background: rgba(148,163,184,0.15); border: 1px solid rgba(148,163,184,0.3); outline: none; }
+.gs-search:focus { border-color: #4a90e2; box-shadow: 0 0 0 3px rgba(74,144,226,0.2); }
+.gs-empty { padding: 0.75rem; text-align: center; font-size: 0.8rem; color: #64748b; }
+html.dark .gs-empty { color: #94a3b8; }
+.gs-opt[hidden], .gs-empty[hidden] { display: none; }
 .gs-group { padding: 0.5rem 0.75rem 0.25rem; font-size: 0.75rem; font-weight: 500; color: #64748b; }
 html.dark .gs-group { color: #94a3b8; }
 

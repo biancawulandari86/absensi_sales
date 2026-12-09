@@ -952,3 +952,8 @@ Satu hari satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja. P
 - CATATAN: catatan sesi sebelumnya bilang model/SQL/controller/route alamat "sudah jadi", tetapi tidak ada di zip `absensi_sales-bbm`; dibuat ulang di sini. Jangan gabung dengan versi lain tanpa cek bentrok nama tabel.
 - Tanpa npm build. `php artisan view:clear`. `php -l` lolos; BELUM dites jalan. Detail + checklist tes di `point.md`.
 
+## Bagian 30. Pencarian di dropdown glass (2026-12-10)
+- `resources/js/glass-select.js`: select dengan >= 8 opsi (`SEARCH_MIN`) otomatis punya kolom cari (`.gs-search`, sticky di panel). `data-search` paksa, `data-no-search` matikan. Dipakai wilayah (provinsi/kab/kota/kecamatan) tanpa ubah view. Keyboard panah/Enter/Esc, fokus otomatis hanya `pointer: fine`.
+- CSS `.gs-searchbar`, `.gs-search`, `.gs-empty` di `resources/css/app.css`; `design.md` Bagian 3 diperbarui.
+- WAJIB `npm run build`. Tanpa SQL. Belum dites browser. Detail + tes di `point.md`.
+
