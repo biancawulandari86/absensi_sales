@@ -508,3 +508,26 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 2. Dihapus dari UI + validasi: modal Tambah User + kolom tabel Jabatan (`admin/users/index`, `colspan` 5->4), `admin/users/create`, `admin/users/edit`, `admin/users/show` (judul + daftar bawahan), `admin/attendances/show`, `atasan/overtimes/show` (blok "Position"), `pdf/salary-slip` (baris Jabatan), `Admin/UserController` store + update (validasi `position` + simpan).
 3. TIDAK diubah (sengaja, aman): kolom DB `users.position` tetap (nullable, data lama tidak hilang, tanpa SQL Supabase), `User::$fillable` tetap, `UserSeeder` tetap isi `position`. Ingin hapus kolom juga: migrasi `dropColumn('position')` + SQL Supabase + bersihkan fillable + seeder (belum dilakukan).
 4. Tes: Tambah User tanpa Jabatan -> sukses; edit user -> tidak error; slip gaji PDF tidak ada baris Jabatan; detail absensi tampil NIK saja. `php artisan view:clear`, deploy ulang. BELUM dites jalan.
+
+## BUG LAPORAN RUTE RINCI (KM + WAKTU PER KUNJUNGAN) ERROR 500 (2026-12-10)
+1. Gejala (akun karyawan): Kunjungan -> Laporan rute rinci -> 500 `Carbon\Exceptions\InvalidFormatException: Could not parse '2026-12-10 2026-12-10 09:47:41' ... Double date specification`, di `App\Services\DailyRouteReport` baris 35.
+2. Penyebab: `Attendance` cast `check_in` / `check_out` = `datetime:H:i` -> mengembalikan objek Carbon (tanggal HARI INI + jam). Kode `Carbon::parse($date . ' ' . $attendance->check_in)` menyambung string tanggal + string datetime penuh = tanggal ganda. Pola sama dengan bug lama di `AttendanceService::forceCheckOut` yang sudah pakai `getRawOriginal`.
+3. Fix: `DailyRouteReport` baris check-in + check-out pakai `$attendance->getRawOriginal('check_in'|'check_out')` (string jam murni). Sekaligus benar untuk tanggal lampau (sebelumnya jam jatuh ke tanggal hari ini).
+4. Cek lain: tidak ada penyambungan `tanggal . ' ' . check_in` lain di `app/` + `resources/views`. Pemakaian lain hanya `Carbon::parse($x->check_in)->format('H:i')` = aman.
+5. Aturan: JANGAN sambung `$attendance->check_in` ke string tanggal; pakai `getRawOriginal()`.
+6. BELUM dites jalan. Tes: karyawan sudah check-in + ada kunjungan -> laporan rute rinci tanggal hari ini + tanggal lampau tampil; admin + atasan juga (`VisitRouteReportController`).
+
+## PESAN "Check-in kerja dulu (dan belum check-out)..." DARI MENU CUSTOMER (2026-12-10)
+1. Gejala: Customer -> Action "Kunjungan" -> pindah ke halaman Absensi + popup "Gagal! Check-in kerja dulu (dan belum check-out) sebelum mulai kunjungan."
+2. Bukan bug: aturan bisnis (lihat ringkasan awal point.md) = kunjungan hanya boleh bila hari ini SUDAH check-in kerja DAN BELUM check-out kerja. Guard di `Karyawan/VisitController::create` (+ `VisitService::start` sebagai server cek final).
+3. Masalah: satu pesan untuk dua kondisi berbeda -> bingung. Fix: pisah pesan. Belum check-in: "Kamu belum check-in kerja hari ini. Check-in dulu di menu Absensi, baru bisa mulai kunjungan." Sudah check-out: "Kamu sudah check-out kerja hari ini, jadi tidak bisa mulai kunjungan baru."
+4. Tidak diubah: aturan itu sendiri. Ide lanjut (belum dibuat): tombol "Kunjungan" di daftar customer disembunyikan/abu-abu bila belum bisa mulai, + tombol cepat "Check-in kerja" di popup.
+5. File: `app/Http/Controllers/Karyawan/VisitController.php`. Tanpa migrasi. BELUM dites jalan.
+
+## TOMBOL KUNJUNGAN ABU-ABU + CHECK-IN CEPAT (2026-12-10)
+1. Daftar customer sales (`karyawan/customers/index`): tombol sesuai status absensi hari ini (`CustomerController::index` -> `$visitState`). `ok` = "Kunjungan" normal. `need_checkin` = abu-abu "Check-in dulu" -> `check-in?customer=ID`. `checked_out` = "Kunjungan" redup, tidak bisa diklik (tooltip "Sudah check-out kerja hari ini").
+2. Form check-in kerja (`AttendanceController::checkInForm`): terima `?customer=ID`, dropdown "Kunjungan pertama" langsung terpilih (hanya bila customer boleh dikunjungi). Setelah check-in alur lama jalan: redirect ke form mulai kunjungan customer itu (`first_customer_id`).
+3. Popup error "belum check-in" (`VisitController::create`): kirim flash `error_action` (label "Check-in kerja sekarang" + url check-in dengan customer). `layouts/app.blade.php` SweetAlert: bila `error_action` ada, muncul tombol aksi + "Tutup"; klik aksi = pindah ke form check-in. Pesan lain tetap tombol OK biasa.
+4. Pakai `my_route_name()` jadi jalan juga untuk atasan (`atasan.saya.*`); tombol daftar customer hanya di menu sales.
+5. File: `Karyawan/CustomerController`, `Karyawan/AttendanceController`, `Karyawan/VisitController`, `karyawan/customers/index`, `karyawan/attendance/check-in`, `layouts/app`. Tanpa migrasi. `php artisan view:clear`. BELUM dites jalan.
+6. Belum: halaman customer show + `_addresses` masih tombol Kunjungan biasa (guard server tetap jalan + popup aksi).

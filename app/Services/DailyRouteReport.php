@@ -32,7 +32,7 @@ class DailyRouteReport
         $stops = [];
 
         if ($attendance && $attendance->check_in_latitude !== null && $attendance->check_in) {
-            $at = Carbon::parse($date . ' ' . $attendance->check_in);
+            $at = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_in'));
             $stops[] = [
                 'type' => 'start', 'title' => 'Check-in kerja', 'sub' => $attendance->check_in_address,
                 'lat' => (float) $attendance->check_in_latitude, 'lng' => (float) $attendance->check_in_longitude,
@@ -55,7 +55,7 @@ class DailyRouteReport
         }
 
         if ($attendance && $attendance->check_out && $attendance->check_out_latitude !== null) {
-            $at = Carbon::parse($date . ' ' . $attendance->check_out);
+            $at = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_out'));
             $stops[] = [
                 'type' => 'end', 'title' => 'Check-out kerja', 'sub' => $attendance->check_out_address,
                 'lat' => (float) $attendance->check_out_latitude, 'lng' => (float) $attendance->check_out_longitude,

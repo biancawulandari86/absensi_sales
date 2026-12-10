@@ -148,8 +148,14 @@
                 text: '{{ session('error') }}',
                 showConfirmButton: true,
                 confirmButtonColor: '#EF4444',
+                @if (session('error_action'))
+                showCancelButton: true,
+                confirmButtonText: @json(session('error_action.label')),
+                cancelButtonText: 'Tutup',
+                cancelButtonColor: '#64748b',
+                @endif
                 customClass: { popup: 'glass-swal' }
-            });
+            })@if (session('error_action')).then((r) => { if (r.isConfirmed) { window.location.href = @json(session('error_action.url')); } })@endif;
         @endif
 
         @if (session('warning'))

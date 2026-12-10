@@ -25,7 +25,11 @@ class CustomerController extends Controller
 
         $customers = $query->orderBy('name')->paginate(15)->withQueryString();
 
-        return view('karyawan.customers.index', compact('customers'));
+        // Status tombol Kunjungan: ok | need_checkin | checked_out
+        $att = \App\Models\Attendance::where('user_id', auth()->id())->whereDate('date', \Carbon\Carbon::today())->first();
+        $visitState = (!$att || !$att->check_in) ? 'need_checkin' : ($att->check_out ? 'checked_out' : 'ok');
+
+        return view('karyawan.customers.index', compact('customers', 'visitState'));
     }
 
     public function create()

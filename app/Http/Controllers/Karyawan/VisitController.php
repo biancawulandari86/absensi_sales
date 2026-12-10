@@ -80,8 +80,16 @@ class VisitController extends Controller
         $user = auth()->user();
 
         $attendance = Attendance::where('user_id', $user->id)->whereDate('date', Carbon::today())->first();
-        if (!$attendance || !$attendance->check_in || $attendance->check_out) {
-            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Check-in kerja dulu (dan belum check-out) sebelum mulai kunjungan.');
+        if (!$attendance || !$attendance->check_in) {
+            return redirect()->route(my_route_name('attendance.index'))
+                ->with('error', 'Kamu belum check-in kerja hari ini. Check-in dulu, baru bisa mulai kunjungan.')
+                ->with('error_action', [
+                    'label' => 'Check-in kerja sekarang',
+                    'url' => route(my_route_name('attendance.check-in'), array_filter(['customer' => $request->integer('customer') ?: null])),
+                ]);
+        }
+        if ($attendance->check_out) {
+            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Kamu sudah check-out kerja hari ini, jadi tidak bisa mulai kunjungan baru.');
         }
 
         if (Visit::where('user_id', $user->id)->where('status', 'ongoing')->exists()) {

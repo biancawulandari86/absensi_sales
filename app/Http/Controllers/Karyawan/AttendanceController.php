@@ -38,11 +38,13 @@ class AttendanceController extends Controller
         ));
     }
 
-    public function checkInForm()
+    public function checkInForm(Request $request)
     {
         $customers = Customer::visitableBy(auth()->user())->where('is_active', true)->orderBy('name')->get();
+        // ?customer=ID dari tombol Kunjungan / popup: kunjungan pertama langsung terpilih
+        $preselect = $customers->contains('id', $request->integer('customer')) ? $request->integer('customer') : null;
 
-        return view('karyawan.attendance.check-in', compact('customers'));
+        return view('karyawan.attendance.check-in', compact('customers', 'preselect'));
     }
 
     public function checkIn(Request $request)

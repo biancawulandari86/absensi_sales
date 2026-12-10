@@ -12,7 +12,7 @@
                     <select id="first_customer_id" name="first_customer_id" class="glass-input w-full mt-1">
                         <option value="">Belum tentukan</option>
                         @foreach($customers as $c)
-                            <option value="{{ $c->id }}" @selected((string) old('first_customer_id') === (string) $c->id)>{{ $c->label }}</option>
+                            <option value="{{ $c->id }}" @selected((string) old('first_customer_id', $preselect ?? '') === (string) $c->id)>{{ $c->label }}</option>
                         @endforeach
                     </select>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pilih customer yang mau dikunjungi dulu. Setelah check-in langsung masuk ke form mulai kunjungan.</p>

@@ -41,7 +41,13 @@
                                 <td class="py-3">
                                     <div class="flex flex-wrap gap-2">
                                         @if($c->is_active)
-                                            <a href="{{ route('karyawan.visits.create', ['customer' => $c->id]) }}" class="act-btn act-view">Kunjungan</a>
+                                            @if($visitState === 'ok')
+                                                <a href="{{ route('karyawan.visits.create', ['customer' => $c->id]) }}" class="act-btn act-view">Kunjungan</a>
+                                            @elseif($visitState === 'need_checkin')
+                                                <a href="{{ route('karyawan.attendance.check-in', ['customer' => $c->id]) }}" class="act-btn act-view opacity-60" title="Check-in kerja dulu, lalu langsung mulai kunjungan ke customer ini">Check-in dulu</a>
+                                            @else
+                                                <span class="act-btn act-view opacity-40 cursor-not-allowed" title="Sudah check-out kerja hari ini">Kunjungan</span>
+                                            @endif
                                         @endif
                                         <a href="{{ route('karyawan.customers.show', $c) }}" class="act-btn act-view">Lihat</a>
                                         @if($c->user_id === auth()->id() || $c->user_id === null)
