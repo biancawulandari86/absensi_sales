@@ -172,7 +172,7 @@ class AttendanceController extends Controller
         abort_unless($attendance->user_id === auth()->id(), 403);
 
         $data = $request->validate([
-            'end_time' => 'required|date_format:H:i',
+            'end_at' => 'required|date_format:Y-m-d\TH:i',
             'reason' => 'required|string|min:5|max:500',
         ]);
 

@@ -171,9 +171,15 @@ class AttendanceService
 
         $date = $attendance->date->toDateString();
         $start = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_in'));
-        $end = Carbon::parse($date . ' ' . $data['end_time']);
+        $end = Carbon::createFromFormat('Y-m-d\TH:i', $data['end_at']);
         if ($end->lt($start)) {
-            return ['success' => false, 'message' => 'Jam pulang tidak boleh lebih awal dari jam check-in (' . $start->format('H:i') . ').'];
+            return ['success' => false, 'message' => 'Waktu pulang (' . $end->translatedFormat('d M H:i') . ') tidak boleh lebih awal dari check-in (' . $start->translatedFormat('d M H:i') . ').'];
+        }
+        if ($end->gt(Carbon::now())) {
+            return ['success' => false, 'message' => 'Waktu pulang tidak boleh di masa depan.'];
+        }
+        if ($end->gt($start->copy()->addHours(24))) {
+            return ['success' => false, 'message' => 'Durasi kerja maksimal 24 jam dari check-in. Hubungi admin.'];
         }
 
         $old = $attendance->toArray();

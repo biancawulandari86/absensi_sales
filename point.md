@@ -455,3 +455,19 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 5. WAJIB `npm run build` (JS + CSS berubah). Tanpa SQL. `node --check` lolos, BELUM dites di browser.
 6. Tes: buka form customer/alamat -> klik Provinsi -> ketik "jawa" = tersaring; ketik ngawur = "Tidak ditemukan"; panah bawah + Enter memilih; Esc menutup; buka lagi = kolom cari kosong; pilih provinsi -> Kab/Kota terisi, cari "malang"; dark mode; HP: tap kolom cari baru keyboard muncul; select <8 opsi (Tujuan kunjungan) TANPA kolom cari.
 
+
+## KLARIFIKASI PESAN "JAM PULANG TIDAK BOLEH LEBIH AWAL" (2026-12-10)
+1. Keluhan: lupa check-out hari sebelumnya, muncul "Jam pulang tidak boleh lebih awal dari jam check-in (HH:MM)" -> terkesan bandingkan dengan check-in hari ini.
+2. Cek kode: BUKAN bug. `AttendanceService::forceCheckOut` pakai `$date = $attendance->date` (hari yang terlewat) untuk `$start` (check-in hari itu) DAN `$end` (jam pulang input). Jadi jam yang dibandingkan sama-sama di tanggal absensi lama, bukan hari ini. Jam pulang harus >= jam check-in hari itu.
+3. Masalah sebenarnya: pesan tidak menyebut tanggal -> membingungkan. Fix: pesan jadi "Jam pulang untuk {tgl} tidak boleh lebih awal dari jam check-in hari itu (HH:MM)." + teks form `karyawan/attendance/forgot.blade.php` sebut tanggal absensi + "bukan hari ini".
+4. Keterbatasan diketahui: shift lewat tengah malam (pulang jam 01:00 hari berikutnya) tidak bisa diisi, karena jam pulang dipaksa di tanggal yang sama. Belum diubah. Opsi: tambah pilihan "pulang hari berikutnya" (end = date+1 bila checkbox dicentang).
+5. File diubah: `app/Services/AttendanceService.php`, `resources/views/karyawan/attendance/forgot.blade.php`. Tanpa migrasi. Jalankan `php artisan view:clear`, deploy ulang.
+6. Belum dites jalan.
+
+## LUPA CHECK-OUT: TANGGAL + JAM PULANG OTOMATIS (2026-12-10)
+1. Permintaan: sistem baca hari realtime, tahu pulang itu hari yang sama / besok / lusa (shift lewat tengah malam).
+2. Form `karyawan/attendance/forgot.blade.php`: input `end_time` (jam saja) diganti `end_at` (`datetime-local`). `min` = tanggal+jam check-in, `max` = lebih kecil dari (sekarang, check-in + 24 jam). Label Alpine realtime: "Hari yang sama" / "Besoknya (+1 hari)" / "Lusanya (+2 hari)" dihitung dari tanggal absensi.
+3. Controller `Karyawan/AttendanceController::forgot`: validasi `end_at` format `Y-m-d\TH:i`.
+4. Service `AttendanceService::forceCheckOut`: `$end` dari `end_at` penuh. Tolak bila < check-in (pesan sebut tanggal+jam), > sekarang, atau > check-in + 24 jam. `work_duration` = selisih menit (benar lintas hari).
+5. Batasan: kolom `attendances.check_out` bertipe TIME saja -> tanggal pulang tidak tersimpan, hanya jam. Durasi benar, tampilan admin hanya jam (pulang besok tidak ada penanda "+1"). Ide: tambah kolom `check_out_date` / badge "+1 hari".
+6. Tanpa migrasi. `php artisan view:clear`, deploy ulang. BELUM dites jalan.
