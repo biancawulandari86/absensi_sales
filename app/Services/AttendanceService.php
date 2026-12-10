@@ -185,7 +185,7 @@ class AttendanceService
         $old = $attendance->toArray();
         $attendance->update([
             'check_out' => $end->format('H:i:s'),
-            'work_duration' => $end->diffInMinutes($start, true),
+            'work_duration' => (int) $end->diffInMinutes($start, true),
             'early_leave_duration' => 0,
             'close_type' => 'manual',
             'close_reason' => $data['reason'],
@@ -232,7 +232,7 @@ class AttendanceService
     protected function calculateWorkDuration(string $checkIn, Carbon $checkOut): int
     {
         $start = Carbon::parse($checkIn);
-        return $checkOut->diffInMinutes($start, true);
+        return (int) $checkOut->diffInMinutes($start, true);
     }
 
     public function getUserAttendanceHistory(User $user, ?string $month = null)

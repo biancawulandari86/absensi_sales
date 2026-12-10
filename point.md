@@ -471,3 +471,26 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 4. Service `AttendanceService::forceCheckOut`: `$end` dari `end_at` penuh. Tolak bila < check-in (pesan sebut tanggal+jam), > sekarang, atau > check-in + 24 jam. `work_duration` = selisih menit (benar lintas hari).
 5. Batasan: kolom `attendances.check_out` bertipe TIME saja -> tanggal pulang tidak tersimpan, hanya jam. Durasi benar, tampilan admin hanya jam (pulang besok tidak ada penanda "+1"). Ide: tambah kolom `check_out_date` / badge "+1 hari".
 6. Tanpa migrasi. `php artisan view:clear`, deploy ulang. BELUM dites jalan.
+
+## BUG "Proses gagal. Coba lagi" LUPA CHECK-OUT (2026-12-10, lanjutan)
+1. Gejala: setelah ganti ke `end_at`, simpan lupa check-out tetap "Proses gagal. Coba lagi. Jika berulang, hubungi admin." (catch di `Karyawan/AttendanceController::forgot`).
+2. Dugaan penyebab utama: Carbon 3.10.3 (`composer.lock`) -> `diffInMinutes()` return FLOAT (ada pecahan detik, check_in punya detik, jam pulang detik 0). Kolom `attendances.work_duration` = integer di Postgres/Supabase -> insert "40.43..." ditolak (invalid input syntax for type integer). Kemungkinan ini juga penyebab gagal 14:58 sebelumnya, bukan cuma kolom `close_type`.
+3. Fix: `(int)` di `AttendanceService::forceCheckOut` (`work_duration`) dan `calculateWorkDuration()` (check-out biasa). Pola sama sudah dipakai di `VisitService` (`(int) ...diffInMinutes`).
+4. Cek lain bila masih gagal: (a) `supabase/12_absensi_lupa_checkout.sql` sudah dijalankan (kolom `close_type`, `close_reason`); (b) lihat log error Vercel, cari baris "Attendance forceCheckOut gagal" -> kirim isi pesan.
+5. Belum dites jalan.
+
+## PWA UNTUK iOS (2026-12-10)
+1. Tujuan: pakai gratis di iPhone tanpa Apple Developer ($99). Cara pakai: Safari -> buka URL Vercel -> Share -> Add to Home Screen. Jalan fullscreen (tanpa bar Safari), ikon di home screen. Wajib Safari (Chrome iOS tidak bisa install PWA, kecuali iOS 16.4+ lewat menu Share Chrome).
+2. File baru: `public/manifest.webmanifest` (name "Absensi Sales", standalone, theme #0b1120), `public/sw.js` (cache aset `/build/` + `/icons/` saja; HTML + POST TIDAK di-cache; offline -> halaman "Tidak ada koneksi"), `public/icons/icon-192.png|icon-512.png|icon-maskable-512.png`, `public/apple-touch-icon.png` (ikon PLACEHOLDER gradient + centang, ganti dengan logo asli, ukuran sama).
+3. Diubah: `vercel.json` (route `/icons`, `/apple-touch-icon.png`, `/manifest.webmanifest`, `/sw.js` + header; tanpa ini semua jatuh ke Laravel -> 404). `layouts/app.blade.php` + `layouts/guest.blade.php`: link manifest, meta `apple-mobile-web-app-*` (status bar style `black`, bukan translucent, supaya konten tidak ketimpa jam/baterai), apple-touch-icon, register service worker.
+4. Batasan iOS PWA: kamera live + GPS jalan (izin tiap kali bisa diminta ulang); tidak ada GPS background; app tidak di App Store; data Safari terpisah dari PWA (login ulang sekali setelah install); iOS bisa hapus cache bila lama tak dipakai; push notif butuh iOS 16.4+ + install ke home screen (belum dibuat).
+5. Tes: deploy -> buka di Safari iPhone -> Add to Home Screen -> buka dari ikon -> login -> check-in (kamera + GPS minta izin) -> matikan internet = halaman "Tidak ada koneksi". Bila ikon/judul lama masih muncul, hapus ikon lalu Add lagi.
+6. BELUM dites di perangkat. Ide lanjut: logo asli, tombol/banner "Pasang ke Home Screen" khusus iOS, push notifikasi.
+
+## LOGO BARU + FAVICON (2026-12-10)
+1. Logo dari user: `Ikon_Penanda_Putih_Minimalis.png` (pin lokasi putih + orang, latar merah #AB011B). File asli RGB dengan sudut hitam (rounded baked) -> sudut diganti merah (flood fill + dilate) untuk ikon full-bleed; versi transparan rounded untuk favicon/logo UI.
+2. Dibuat (semua dari logo itu): `public/favicon.ico` (16/32/48, ganti file kosong 0 byte lama), `public/icons/favicon-16.png|favicon-32.png`, `public/icons/icon-192.png|icon-512.png` (full-bleed merah), `public/icons/icon-maskable-512.png` (logo 72% di tengah, safe zone), `public/apple-touch-icon.png` (180, full-bleed; iOS bulatkan sendiri), `public/icons/logo.png` (512 rounded transparan, dipakai di UI).
+3. Diubah: `layouts/app.blade.php` + `layouts/guest.blade.php` (link favicon ico/16/32, sebelum link manifest); `components/application-logo.blade.php` (SVG Laravel -> `<img src="/icons/logo.png">`, dipakai di `layouts/navigation` + `layouts/guest`); `public/manifest.webmanifest` (`background_color` #aa011b = splash merah); `public/sw.js` cache `absensi-static-v2` (buang ikon lama yang ter-cache cache-first).
+4. Route `/icons/*` dan `/favicon.ico` sudah ada di `vercel.json`, tidak diubah.
+5. Tes: deploy -> hard refresh (Ctrl+Shift+R) -> tab browser tampil pin merah; login page + navbar tampil logo baru. iPhone: HAPUS ikon PWA lama lalu Add to Home Screen lagi (iOS cache ikon). Favicon browser sering ter-cache lama, tunggu / tab baru.
+6. Belum dites jalan. Ide lanjut: nama app final (`short_name` "Absensi"), banner "Pasang ke Home Screen".
