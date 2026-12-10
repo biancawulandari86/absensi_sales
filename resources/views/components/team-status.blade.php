@@ -3,7 +3,7 @@
     $badge = [
         'visit' => ['Sedang kunjungan', 'bg-sky-400/20 text-sky-700 dark:text-sky-300 border-sky-400/30'],
         'working' => ['Bekerja', 'bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30'],
-        'none' => ['Belum check-in', 'bg-slate-400/20 text-slate-600 dark:text-slate-300 border-slate-400/30'],
+        'none' => ['Belum mulai kerja', 'bg-slate-400/20 text-slate-600 dark:text-slate-300 border-slate-400/30'],
         'leave' => ['Izin / cuti', 'bg-amber-400/20 text-amber-700 dark:text-amber-300 border-amber-400/30'],
         'done' => ['Selesai', 'bg-indigo-400/20 text-indigo-700 dark:text-indigo-300 border-indigo-400/30'],
     ];

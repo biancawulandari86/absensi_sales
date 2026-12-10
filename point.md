@@ -546,3 +546,11 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 3. Tidak ada `input type=submit/button`, `role=button`, atau `summary` di views. Elemen klik non-button hanya backdrop (tutup sidebar/dropdown) = memang tidak perlu efek.
 4. Hover tetap hanya `@media (hover: hover)`. `prefers-reduced-motion` dihormati.
 5. Perlu `npm run build` (Vercel otomatis). BELUM dites di perangkat.
+
+## ISTILAH BARU: MULAI KERJA / SELESAI KERJA (2026-12-10)
+1. Permintaan: check-in/out harian = "Mulai Kerja" / "Selesai Kerja". "Check-in" / "Check-out" HANYA untuk kunjungan ke customer.
+2. Alur: Mulai Kerja (foto+GPS, 1x/hari) -> per customer: Check-in kunjungan -> Check-out kunjungan (radius dicek) -> Selesai Kerja (kunjungan berjalan ditutup otomatis).
+3. Yang diganti (teks tampilan saja): menu/tombol Absensi ("Mulai Kerja", "Selesai Kerja"), header halaman, tombol submit ("Mulai Kerja Sekarang"/"Selesai Kerja Sekarang"), dasbor sales + atasan, label kolom (admin absensi: "Mulai Kerja"/"Selesai Kerja"; tim/rekap: "Mulai"/"Selesai"), PDF absensi, detail absensi admin (lokasi/foto), status "Belum mulai kerja", banner lupa ("Kamu lupa selesai kerja", tombol "isi jam selesai", form "Lupa Selesai Kerja", "Simpan jam selesai"), pesan error/sukses (`AttendanceService`, `AttendanceController`, `VisitService`, `VisitController`), legenda peta + judul titik rute ("Mulai kerja"/"Selesai kerja", `RouteBuilder`), tombol customer ("Mulai kerja dulu"), popup aksi ("Mulai kerja sekarang"), teks Fuel audit.
+4. Cap foto (stempel di gambar): absensi = "MULAI KERJA" / "SELESAI KERJA"; kunjungan = "CHECK-IN" / "CHECK-OUT" (sebelumnya "VISIT IN/OUT"). Foto lama tetap cap lama. Default komponen `capture-form` + `capture-form.js` = "MULAI KERJA".
+5. TIDAK diubah (sengaja): nama route (`attendance.check-in`...), kolom DB (`check_in`, `check_out`), nama method/variabel, nama file view, komentar kode. "Lupa check-out" untuk KUNJUNGAN tetap (tombol, badge, filter, kolom rekap). Data lama di DB: `close_reason` "Ditutup otomatis saat check-out kerja" tetap teks lama; baris baru pakai "selesai kerja".
+6. BELUM dites jalan. `php artisan view:clear` + `npm run build` (js diubah), deploy ulang.

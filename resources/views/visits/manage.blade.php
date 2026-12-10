@@ -124,7 +124,7 @@
                 @else
                 <x-route-map :route="$route" size="gm-lg" distance-id="route-distance" />
                 <a href="{{ route($prefix . '.visits.route-report', ['user_id' => request('user_id'), 'date' => request('date')]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, lalu kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = mulai kerja, lalu kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
                 @endif
             </div>
         @endif

@@ -44,9 +44,9 @@
                                             @if($visitState === 'ok')
                                                 <a href="{{ route('karyawan.visits.create', ['customer' => $c->id]) }}" class="act-btn act-view">Kunjungan</a>
                                             @elseif($visitState === 'need_checkin')
-                                                <a href="{{ route('karyawan.attendance.check-in', ['customer' => $c->id]) }}" class="act-btn act-view opacity-60" title="Check-in kerja dulu, lalu langsung mulai kunjungan ke customer ini">Check-in dulu</a>
+                                                <a href="{{ route('karyawan.attendance.check-in', ['customer' => $c->id]) }}" class="act-btn act-view opacity-60" title="Mulai kerja dulu, lalu langsung mulai kunjungan ke customer ini">Mulai kerja dulu</a>
                                             @else
-                                                <span class="act-btn act-view opacity-40 cursor-not-allowed" aria-disabled="true" title="Sudah check-out kerja hari ini">Kunjungan</span>
+                                                <span class="act-btn act-view opacity-40 cursor-not-allowed" aria-disabled="true" title="Sudah selesai kerja hari ini">Kunjungan</span>
                                             @endif
                                         @endif
                                         <a href="{{ route('karyawan.customers.show', $c) }}" class="act-btn act-view">Lihat</a>

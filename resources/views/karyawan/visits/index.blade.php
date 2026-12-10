@@ -90,7 +90,7 @@
             @if($single)
                 <x-route-map :route="$route" distance-id="route-distance" />
                 <a href="{{ route(my_route_name('visits.route-report'), ['date' => $from]) }}" class="btn-glass glass-panel mt-4 text-sm">Laporan rute rinci (km + waktu per kunjungan)</a>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = mulai kerja, titik berikutnya = kunjungan sesuai urutan waktu. Pin oranye = di luar radius customer.</p>
             @else
                 <x-route-map :route="$route" :road="false" :line="false" />
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Angka = urutan waktu kunjungan (sesuai filter, maks 300 titik). Pin merah = di luar radius customer. Pilih satu hari untuk rute + laporan rinci.</p>

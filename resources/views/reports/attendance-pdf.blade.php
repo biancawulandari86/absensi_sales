@@ -69,8 +69,8 @@
             <tr>
                 <th>Tanggal</th>
                 <th>Karyawan</th>
-                <th>Check-in</th>
-                <th>Check-out</th>
+                <th>Mulai Kerja</th>
+                <th>Selesai Kerja</th>
                 <th>Status</th>
                 <th>Terlambat</th>
             </tr>

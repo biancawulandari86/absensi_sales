@@ -29,7 +29,7 @@ class AttendanceService
             ->first();
 
         if ($existing && $existing->check_in) {
-            return ['success' => false, 'message' => 'Anda sudah check-in hari ini'];
+            return ['success' => false, 'message' => 'Anda sudah mulai kerja hari ini'];
         }
 
         $gps = $this->gpsService->validateCoordinates(
@@ -42,7 +42,7 @@ class AttendanceService
         }
 
         $now = Carbon::now();
-        [$photoPath, $photoHash] = $this->storeStampedPhoto($user, $data, 'check_in', 'CHECK-IN', $now);
+        [$photoPath, $photoHash] = $this->storeStampedPhoto($user, $data, 'check_in', 'MULAI KERJA', $now);
 
         $faceScore = null;
         if ($this->faceService->isEnabled()) {
@@ -76,7 +76,7 @@ class AttendanceService
 
         return [
             'success' => true,
-            'message' => 'Check-in kerja berhasil',
+            'message' => 'Mulai kerja berhasil',
             'attendance' => $attendance,
             'late_duration' => $lateDuration,
         ];
@@ -92,11 +92,11 @@ class AttendanceService
             ->first();
 
         if (!$attendance || !$attendance->check_in) {
-            return ['success' => false, 'message' => 'Anda belum check-in hari ini'];
+            return ['success' => false, 'message' => 'Anda belum mulai kerja hari ini'];
         }
 
         if ($attendance->check_out) {
-            return ['success' => false, 'message' => 'Anda sudah check-out hari ini'];
+            return ['success' => false, 'message' => 'Anda sudah selesai kerja hari ini'];
         }
 
         $gps = $this->gpsService->validateCoordinates(
@@ -109,7 +109,7 @@ class AttendanceService
         }
 
         $now = Carbon::now();
-        [$photoPath, $photoHash] = $this->storeStampedPhoto($user, $data, 'check_out', 'CHECK-OUT', $now);
+        [$photoPath, $photoHash] = $this->storeStampedPhoto($user, $data, 'check_out', 'SELESAI KERJA', $now);
 
         $faceScore = null;
         if ($this->faceService->isEnabled()) {
@@ -140,14 +140,14 @@ class AttendanceService
 
         return [
             'success' => true,
-            'message' => 'Check-out kerja berhasil' . ($autoClosed ? " ({$autoClosed} kunjungan berjalan ditutup otomatis)" : ''),
+            'message' => 'Selesai kerja berhasil' . ($autoClosed ? " ({$autoClosed} kunjungan berjalan ditutup otomatis)" : ''),
             'attendance' => $attendance,
             'work_duration' => $workDuration,
         ];
     }
 
     /**
-     * Lupa check-out kerja (hari sebelumnya): isi jam pulang + alasan, tanpa foto/GPS.
+     * Lupa selesai kerja (hari sebelumnya): isi jam pulang + alasan, tanpa foto/GPS.
      * Hanya untuk tanggal yang sudah lewat; ditandai close_type=manual supaya admin bisa meninjau.
      */
     public function forceCheckOut(User $user, Attendance $attendance, array $data): array
@@ -156,13 +156,13 @@ class AttendanceService
             return ['success' => false, 'message' => 'Absensi ini bukan milik Anda.'];
         }
         if (!$attendance->check_in) {
-            return ['success' => false, 'message' => 'Absensi ini belum check-in.'];
+            return ['success' => false, 'message' => 'Absensi ini belum mulai kerja.'];
         }
         if ($attendance->check_out) {
-            return ['success' => false, 'message' => 'Absensi ini sudah check-out.'];
+            return ['success' => false, 'message' => 'Absensi ini sudah selesai kerja.'];
         }
         if (!$attendance->date->lt(Carbon::today())) {
-            return ['success' => false, 'message' => 'Absensi hari ini: pakai Check-out biasa (foto + lokasi).'];
+            return ['success' => false, 'message' => 'Absensi hari ini: pakai Selesai Kerja biasa (foto + lokasi).'];
         }
 
         if ($attendance->date->lt(Carbon::today()->subDays(Attendance::FORGOT_CHECKOUT_DAYS))) {
@@ -173,13 +173,13 @@ class AttendanceService
         $start = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_in'));
         $end = Carbon::createFromFormat('Y-m-d\TH:i', $data['end_at']);
         if ($end->lt($start)) {
-            return ['success' => false, 'message' => 'Waktu pulang (' . $end->translatedFormat('d M H:i') . ') tidak boleh lebih awal dari check-in (' . $start->translatedFormat('d M H:i') . ').'];
+            return ['success' => false, 'message' => 'Waktu pulang (' . $end->translatedFormat('d M H:i') . ') tidak boleh lebih awal dari mulai kerja (' . $start->translatedFormat('d M H:i') . ').'];
         }
         if ($end->gt(Carbon::now())) {
             return ['success' => false, 'message' => 'Waktu pulang tidak boleh di masa depan.'];
         }
         if ($end->gt($start->copy()->addHours(24))) {
-            return ['success' => false, 'message' => 'Durasi kerja maksimal 24 jam dari check-in. Hubungi admin.'];
+            return ['success' => false, 'message' => 'Durasi kerja maksimal 24 jam dari mulai kerja. Hubungi admin.'];
         }
 
         $old = $attendance->toArray();
@@ -196,7 +196,7 @@ class AttendanceService
         // Kunjungan yang masih berjalan sampai tanggal itu ikut ditutup otomatis
         app(VisitService::class)->autoCloseOngoing($user, $date);
 
-        return ['success' => true, 'message' => 'Check-out ' . $attendance->date->translatedFormat('d M Y') . ' dicatat (lupa check-out).', 'attendance' => $attendance];
+        return ['success' => true, 'message' => 'Selesai kerja ' . $attendance->date->translatedFormat('d M Y') . ' dicatat (lupa selesai kerja).', 'attendance' => $attendance];
     }
 
     /**

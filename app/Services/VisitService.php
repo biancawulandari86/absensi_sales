@@ -30,10 +30,10 @@ class VisitService
             ->first();
 
         if (!$attendance || !$attendance->check_in) {
-            return ['success' => false, 'message' => 'Check-in kerja dulu sebelum mulai kunjungan.'];
+            return ['success' => false, 'message' => 'Mulai kerja dulu sebelum mulai kunjungan.'];
         }
         if ($attendance->check_out) {
-            return ['success' => false, 'message' => 'Anda sudah check-out kerja hari ini.'];
+            return ['success' => false, 'message' => 'Anda sudah selesai kerja hari ini.'];
         }
 
         if (Visit::where('user_id', $user->id)->where('status', 'ongoing')->exists()) {
@@ -73,7 +73,7 @@ class VisitService
 
         $now = Carbon::now();
         [$path, $hash] = $this->attendanceService->storeStampedPhoto(
-            $user, $data, 'check_in', 'VISIT IN', $now, $placeLabel, 'visit'
+            $user, $data, 'check_in', 'CHECK-IN', $now, $placeLabel, 'visit'
         );
 
         $visit = Visit::create([
@@ -127,7 +127,7 @@ class VisitService
 
         $now = Carbon::now();
         [$path, $hash] = $this->attendanceService->storeStampedPhoto(
-            $user, $data, 'check_out', 'VISIT OUT', $now, $visit->place_label, 'visit'
+            $user, $data, 'check_out', 'CHECK-OUT', $now, $visit->place_label, 'visit'
         );
 
         $old = $visit->toArray();
@@ -187,7 +187,7 @@ class VisitService
         return ['success' => true, 'message' => 'Kunjungan ditutup (lupa check-out).', 'visit' => $visit];
     }
 
-    /** Tutup otomatis semua kunjungan berjalan milik sales (dipanggil saat check-out kerja). Durasi tidak dihitung. */
+    /** Tutup otomatis semua kunjungan berjalan milik sales (dipanggil saat selesai kerja). Durasi tidak dihitung. */
     public function autoCloseOngoing(User $user, ?string $untilDate = null): int
     {
         $visits = Visit::where('user_id', $user->id)->where('status', 'ongoing')
@@ -199,7 +199,7 @@ class VisitService
             $visit->update([
                 'status' => 'done',
                 'close_type' => 'auto',
-                'close_reason' => 'Ditutup otomatis saat check-out kerja',
+                'close_reason' => 'Ditutup otomatis saat selesai kerja',
                 'duration_minutes' => null,
             ]);
             AuditLog::log('visit_auto_close', 'Visit', $visit->id, $old, $visit->toArray());

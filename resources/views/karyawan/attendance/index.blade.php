@@ -14,7 +14,7 @@
             @if($todayAttendance)
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Check-in</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Mulai kerja</p>
                         <p class="text-3xl font-semibold text-slate-800 dark:text-white">
                             {{ $todayAttendance->check_in ? \Carbon\Carbon::parse($todayAttendance->check_in)->format('H:i') : '-' }}
                         </p>
@@ -28,7 +28,7 @@
                         @endif
                     </div>
                     <div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Check-out</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Selesai kerja</p>
                         <p class="text-3xl font-semibold text-slate-800 dark:text-white">
                             {{ $todayAttendance->check_out ? \Carbon\Carbon::parse($todayAttendance->check_out)->format('H:i') : '-' }}
                         </p>
@@ -48,11 +48,11 @@
 
             <div class="mt-6 flex flex-wrap gap-3">
                 @if($canCheckIn)
-                    <a href="{{ route(my_route_name('attendance.check-in')) }}" class="btn-primary flex-1">Check-in</a>
+                    <a href="{{ route(my_route_name('attendance.check-in')) }}" class="btn-primary flex-1">Mulai Kerja</a>
                 @endif
                 @if($canCheckOut)
                     <a href="{{ route(my_route_name('visits.index')) }}" class="btn-glass glass-panel flex-1">Kunjungan hari ini</a>
-                    <a href="{{ route(my_route_name('attendance.check-out')) }}" class="btn-primary flex-1">Check-out</a>
+                    <a href="{{ route(my_route_name('attendance.check-out')) }}" class="btn-primary flex-1">Selesai Kerja</a>
                 @endif
                 <a href="{{ route(my_route_name('attendance.history')) }}" class="btn-glass glass-panel flex-1">Riwayat</a>
             </div>

@@ -1,11 +1,11 @@
 <x-app-layout>
-    <x-slot name="header">Lupa Check-out Kerja</x-slot>
+    <x-slot name="header">Lupa Selesai Kerja</x-slot>
 
     <div class="max-w-2xl mx-auto glass-panel liquid-card rounded-3xl p-6">
         <h2 class="text-base font-medium text-slate-800 dark:text-white mb-1">{{ $attendance->date->translatedFormat('l, d F Y') }}</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
             Check-in pukul {{ \Carbon\Carbon::parse($attendance->getRawOriginal('check_in'))->format('H:i') }}.
-            Pilih tanggal dan jam kamu selesai kerja. Sistem otomatis menunjukkan apakah itu hari yang sama, besoknya, atau lusanya dari tanggal check-in. Maksimal 24 jam dari check-in dan tidak boleh di masa depan. Bisa diisi maksimal {{ \App\Models\Attendance::FORGOT_CHECKOUT_DAYS }} hari ke belakang. Tidak perlu foto atau lokasi, tetapi admin melihat tanda "pulang manual" beserta alasannya.
+            Pilih tanggal dan jam kamu selesai kerja. Sistem otomatis menunjukkan apakah itu hari yang sama, besoknya, atau lusanya dari tanggal mulai kerja. Maksimal 24 jam dari mulai kerja dan tidak boleh di masa depan. Bisa diisi maksimal {{ \App\Models\Attendance::FORGOT_CHECKOUT_DAYS }} hari ke belakang. Tidak perlu foto atau lokasi, tetapi admin melihat tanda "pulang manual" beserta alasannya.
         </p>
 
         <form method="POST" action="{{ route(my_route_name('attendance.forgot.submit'), $attendance) }}" class="space-y-4">
@@ -20,7 +20,7 @@
                         if (!this.v) return '';
                         const d = Math.round((new Date(this.v.slice(0,10)) - new Date(this.base)) / 86400000);
                         const t = ['Hari yang sama', 'Besoknya (+1 hari)', 'Lusanya (+2 hari)'][d];
-                        return t ?? (d + ' hari setelah check-in');
+                        return t ?? (d + ' hari setelah mulai kerja');
                     } }">
                 <label for="end_at" class="block text-xs text-slate-500 dark:text-slate-400">Tanggal &amp; jam pulang</label>
                 <input id="end_at" type="datetime-local" name="end_at" x-model="v" min="{{ $minAt }}" max="{{ $maxAt }}" required class="glass-input w-full mt-1">
@@ -28,12 +28,12 @@
                 <x-input-error :messages="$errors->get('end_at')" class="mt-2" />
             </div>
             <div>
-                <label for="reason" class="block text-xs text-slate-500 dark:text-slate-400">Alasan lupa check-out</label>
+                <label for="reason" class="block text-xs text-slate-500 dark:text-slate-400">Alasan lupa selesai kerja</label>
                 <textarea id="reason" name="reason" rows="3" required minlength="5" maxlength="500" class="glass-input w-full mt-1">{{ old('reason') }}</textarea>
                 <x-input-error :messages="$errors->get('reason')" class="mt-2" />
             </div>
             <div class="flex flex-wrap gap-3">
-                <button type="submit" class="btn-primary">Simpan check-out</button>
+                <button type="submit" class="btn-primary">Simpan jam selesai</button>
                 <a href="{{ route(my_route_name('attendance.index')) }}" class="btn-glass glass-panel">Batal</a>
             </div>
         </form>

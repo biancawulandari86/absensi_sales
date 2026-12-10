@@ -23,7 +23,7 @@
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang bekerja</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }}</p>
                 @else
-                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum check-in</p>
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum mulai kerja</p>
                 @endif
             </div>
             <div class="flex flex-wrap gap-3">
@@ -32,9 +32,9 @@
                     <a href="{{ route('atasan.saya.visits.close', $myOngoing) }}" class="btn-glass glass-panel">Lupa check-out?</a>
                 @elseif($in && ! $out)
                     <a href="{{ route('atasan.saya.visits.create') }}" class="btn-primary">Mulai kunjungan</a>
-                    <a href="{{ route('atasan.saya.attendance.check-out') }}" class="btn-glass glass-panel">Check-out kerja</a>
+                    <a href="{{ route('atasan.saya.attendance.check-out') }}" class="btn-glass glass-panel">Selesai kerja</a>
                 @elseif(! $in)
-                    <a href="{{ route('atasan.saya.attendance.check-in') }}" class="btn-primary">Check-in sekarang</a>
+                    <a href="{{ route('atasan.saya.attendance.check-in') }}" class="btn-primary">Mulai kerja sekarang</a>
                 @endif
                 <a href="{{ route('atasan.saya.bbm.create') }}" class="btn-glass glass-panel">Klaim BBM</a>
             </div>
@@ -51,7 +51,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $counts['visit'] }} sedang kunjungan</p>
             </article>
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Belum check-in</p>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Belum mulai kerja</p>
                 <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $counts['none'] }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $counts['leave'] }} izin / cuti hari ini</p>
             </article>

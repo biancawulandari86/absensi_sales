@@ -2,7 +2,7 @@
 <div class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
     <table class="w-full text-sm text-left whitespace-nowrap">
         <thead class="text-xs text-slate-500 dark:text-slate-400">
-            <tr><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Check-in</th><th class="py-2 pr-4 font-medium">Check-out</th><th class="py-2 pr-4 font-medium">Durasi</th><th class="py-2 font-medium">Status</th></tr>
+            <tr><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Mulai</th><th class="py-2 pr-4 font-medium">Selesai</th><th class="py-2 pr-4 font-medium">Durasi</th><th class="py-2 font-medium">Status</th></tr>
         </thead>
         <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200">
             @forelse($rows as $row)

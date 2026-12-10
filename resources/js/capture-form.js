@@ -7,7 +7,7 @@
  */
 export function registerCapture(Alpine) {
     Alpine.data('captureForm', (cfg = {}) => ({
-        label: cfg.label || 'CHECK-IN',
+        label: cfg.label || 'MULAI KERJA',
         extra: cfg.extra || '',
         userName: cfg.userName || '',
         tz: cfg.tz || 'Asia/Jakarta',

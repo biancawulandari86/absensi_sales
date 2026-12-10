@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Laporan rute harian satu sales: check-in kerja (A) -> kunjungan 1..n -> check-out kerja.
+ * Laporan rute harian satu sales: mulai kerja (A) -> kunjungan 1..n -> selesai kerja.
  * Jarak per ruas = jarak jalan dari OSRM (server). OSRM gagal = garis lurus x faktor, ditandai estimasi.
  * Waktu: tempuh nyata (check-out sebelumnya -> check-in berikutnya) + durasi di lokasi customer.
  * Kunjungan tertutup paksa (lupa check-out) tidak dihitung waktunya.
@@ -34,7 +34,7 @@ class DailyRouteReport
         if ($attendance && $attendance->check_in_latitude !== null && $attendance->check_in) {
             $at = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_in'));
             $stops[] = [
-                'type' => 'start', 'title' => 'Check-in kerja', 'sub' => $attendance->check_in_address,
+                'type' => 'start', 'title' => 'Mulai kerja', 'sub' => $attendance->check_in_address,
                 'lat' => (float) $attendance->check_in_latitude, 'lng' => (float) $attendance->check_in_longitude,
                 'arrive' => $at, 'depart' => $at, 'visit' => null, 'forced' => false, 'ongoing' => false,
             ];
@@ -57,7 +57,7 @@ class DailyRouteReport
         if ($attendance && $attendance->check_out && $attendance->check_out_latitude !== null) {
             $at = Carbon::parse($date . ' ' . $attendance->getRawOriginal('check_out'));
             $stops[] = [
-                'type' => 'end', 'title' => 'Check-out kerja', 'sub' => $attendance->check_out_address,
+                'type' => 'end', 'title' => 'Selesai kerja', 'sub' => $attendance->check_out_address,
                 'lat' => (float) $attendance->check_out_latitude, 'lng' => (float) $attendance->check_out_longitude,
                 'arrive' => $at, 'depart' => $at, 'visit' => null, 'forced' => false, 'ongoing' => false,
             ];

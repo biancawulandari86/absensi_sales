@@ -60,7 +60,7 @@
             <div class="glass-panel liquid-card rounded-3xl p-6">
                 <h3 class="text-base font-medium text-slate-800 dark:text-white mb-4">Peta rute</h3>
                 <x-route-map :points="$data['map_points']" size="gm-lg" />
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = check-in kerja, B dst = kunjungan urut waktu, titik terakhir = check-out kerja. Pin oranye = di luar radius customer.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">A = mulai kerja, B dst = kunjungan urut waktu, titik terakhir = selesai kerja. Pin oranye = di luar radius customer.</p>
             </div>
 
             {{-- Rincian --}}

@@ -82,7 +82,7 @@
                     <span x-show="dist !== null" x-text="inRadius ? 'Jarak ' + dist + ' m. Dalam radius ' + radius + ' m, check-in bisa.' : 'Jarak ' + dist + ' m. Di luar radius ' + radius + ' m, check-in ditolak. Dekati lokasi customer.'"></span>
                 </p>
 
-                <x-capture-form :action="route(my_route_name('visits.store'))" label="VISIT IN" submit-text="Check-in Kunjungan" facing="environment">
+                <x-capture-form :action="route(my_route_name('visits.store'))" label="CHECK-IN" submit-text="Check-in Kunjungan" facing="environment">
                     <x-slot name="fields">
                         <div>
                             <x-input-label for="customer_id" value="Customer" />

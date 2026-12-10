@@ -105,13 +105,13 @@ class AttendanceController extends Controller
         if (!$todayAttendance || !$todayAttendance->check_in) {
             return redirect()
                 ->route(my_route_name('attendance.index'))
-                ->with('error', 'Anda belum check-in hari ini');
+                ->with('error', 'Anda belum mulai kerja hari ini');
         }
 
         if ($todayAttendance->check_out) {
             return redirect()
                 ->route(my_route_name('attendance.index'))
-                ->with('error', 'Anda sudah check-out hari ini');
+                ->with('error', 'Anda sudah selesai kerja hari ini');
         }
 
         return view('karyawan.attendance.check-out', compact('todayAttendance'));
@@ -159,7 +159,7 @@ class AttendanceController extends Controller
         abort_unless($attendance->user_id === auth()->id(), 403);
 
         if ($attendance->check_out || !$attendance->check_in || !$attendance->date->lt(Carbon::today())) {
-            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Absensi ini tidak perlu diisi check-out manual.');
+            return redirect()->route(my_route_name('attendance.index'))->with('error', 'Absensi ini tidak perlu diisi selesai kerja manual.');
         }
 
         if ($attendance->date->lt(Carbon::today()->subDays(Attendance::FORGOT_CHECKOUT_DAYS))) {

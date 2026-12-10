@@ -8,7 +8,7 @@ use App\Support\Geo;
 use Carbon\Carbon;
 
 /**
- * Susun titik rute sales dalam satu hari: check-in kerja (A) -> kunjungan -> check-out kerja.
+ * Susun titik rute sales dalam satu hari: mulai kerja (A) -> kunjungan -> selesai kerja.
  * Hasil dikirim ke Leaflet (resources/js/route-map.js) lewat <x-route-map>.
  */
 class RouteBuilder
@@ -28,7 +28,7 @@ class RouteBuilder
         if ($attendance && $attendance->check_in_latitude !== null) {
             $points[] = [
                 'type' => 'start',
-                'title' => 'Check-in kerja',
+                'title' => 'Mulai kerja',
                 'sub' => $attendance->check_in_address,
                 'time' => Carbon::parse($attendance->check_in)->format('H:i'),
                 'lat' => (float) $attendance->check_in_latitude,
@@ -52,7 +52,7 @@ class RouteBuilder
         if ($attendance && $attendance->check_out && $attendance->check_out_latitude !== null) {
             $points[] = [
                 'type' => 'end',
-                'title' => 'Check-out kerja',
+                'title' => 'Selesai kerja',
                 'sub' => $attendance->check_out_address,
                 'time' => Carbon::parse($attendance->check_out)->format('H:i'),
                 'lat' => (float) $attendance->check_out_latitude,

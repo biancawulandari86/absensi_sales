@@ -25,7 +25,7 @@
                     <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Sedang bekerja</p>
                     <p class="text-sm text-slate-500 dark:text-slate-400">Masuk {{ $in }}</p>
                 @else
-                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum check-in</p>
+                    <p class="text-xl font-semibold text-slate-800 dark:text-white mt-1">Belum mulai kerja</p>
                 @endif
             </div>
             <div class="flex flex-wrap gap-3">
@@ -34,9 +34,9 @@
                     <a href="{{ route('karyawan.visits.close', $ongoing) }}" class="btn-glass glass-panel">Lupa check-out?</a>
                 @elseif($in && ! $out)
                     <a href="{{ route('karyawan.visits.create') }}" class="btn-primary">Mulai kunjungan</a>
-                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-glass glass-panel">Check-out kerja</a>
+                    <a href="{{ route('karyawan.attendance.check-out') }}" class="btn-glass glass-panel">Selesai kerja</a>
                 @elseif(! $in && ! $todayLeave)
-                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary">Check-in sekarang</a>
+                    <a href="{{ route('karyawan.attendance.check-in') }}" class="btn-primary">Mulai kerja sekarang</a>
                 @endif
             </div>
         </section>

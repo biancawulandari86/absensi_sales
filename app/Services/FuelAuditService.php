@@ -154,7 +154,7 @@ class FuelAuditService
             $out['gps_estimated'] = $est;
 
             if ($gps <= 0) {
-                $out['flags'][] = ['level' => 'amber', 'text' => 'Tidak ada data GPS kerja (check-in/kunjungan) di rentang ini, odometer tidak bisa dibandingkan.'];
+                $out['flags'][] = ['level' => 'amber', 'text' => 'Tidak ada data GPS kerja (mulai kerja/kunjungan) di rentang ini, odometer tidak bisa dibandingkan.'];
             } else {
                 if ($odo < $gps * (1 - $tol / 100)) {
                     $out['flags'][] = ['level' => 'red', 'text' => "Odometer ({$odo} km) lebih kecil dari km GPS kerja ({$gps} km). Angka odometer tidak masuk akal."];

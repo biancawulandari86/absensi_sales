@@ -101,7 +101,7 @@
                         <span></span>
                     @else
                         <a href="{{ route($prefix . '.visits.index', ['date' => $c['date']]) }}"
-                           title="{{ $c['visits'] }} kunjungan oleh {{ $c['sales'] }} sales · {{ $c['checkins'] }} check-in kerja"
+                           title="{{ $c['visits'] }} kunjungan oleh {{ $c['sales'] }} sales · {{ $c['checkins'] }}x mulai kerja"
                            class="aspect-square rounded-xl flex flex-col items-center justify-center text-xs leading-tight transition hover:scale-105 {{ $heat[$c['level']] }} {{ $c['today'] ? 'ring-2 ring-primary' : '' }} {{ $c['future'] ? 'opacity-40' : '' }}">
                             <span class="font-medium">{{ $c['day'] }}</span>
                             @if($c['visits'] > 0)<span class="text-[10px] opacity-90">{{ $c['visits'] }}</span>@endif

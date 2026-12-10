@@ -12,7 +12,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $counts['visit'] }} sedang kunjungan</p>
             </article>
             <article class="glass-panel liquid-card glass-card-hover rounded-3xl p-5">
-                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Belum check-in</p>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Belum mulai kerja</p>
                 <p class="text-3xl font-semibold text-slate-800 dark:text-white mt-1.5">{{ $counts['none'] }}</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $counts['leave'] }} izin / cuti hari ini</p>
             </article>

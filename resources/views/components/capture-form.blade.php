@@ -1,6 +1,6 @@
 @props([
     'action',
-    'label' => 'CHECK-IN',          // teks pertama pada cap foto
+    'label' => 'MULAI KERJA',          // teks pertama pada cap foto
     'submitText' => 'Submit',
     'extra' => '',                   // teks tambahan di cap (mis. nama customer)
     'facing' => 'user',              // 'user' = kamera depan, 'environment' = belakang
