@@ -29,3 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.activeElement && document.activeElement.type === 'number' && document.activeElement === e.target) document.activeElement.blur();
     }, { passive: true });
 });
+
+// iOS Safari: :active (efek tekan tombol) baru jalan bila ada listener touchstart di dokumen
+document.addEventListener('touchstart', function () {}, { passive: true });

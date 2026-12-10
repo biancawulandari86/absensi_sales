@@ -484,3 +484,102 @@ body.login-app {
 @supports (min-height: 100dvh) {
     .min-h-screen { min-height: 100dvh; }
 }
+
+/* ==========================================================================
+ * INTERAKSI TOMBOL (semua button / link tombol terasa hidup)
+ * - Desktop: hover (angkat + glow). Hanya di perangkat yang punya hover supaya tidak "nyangkut" di layar sentuh.
+ * - Layar sentuh + desktop: efek tekan (:active) mengecil sedikit + lebih gelap.
+ * - Keyboard: ring fokus. Disabled: redup, tanpa efek.
+ * ========================================================================== */
+.glass-app :is(button, a, [role="button"], summary, label[for]) {
+    -webkit-tap-highlight-color: rgba(74, 144, 226, 0.25); /* ganti kilatan abu-abu bawaan iOS/Android */
+    touch-action: manipulation;                            /* hilangkan delay 300ms + zoom dobel-tap */
+}
+.btn-primary, .btn-glass, .act-btn, .liquid-pill-btn, .glass-app button, .glass-app a.rounded-full {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Hover: hanya perangkat dengan mouse */
+@media (hover: hover) {
+    .btn-glass:hover {
+        transform: translateY(-1px);
+        border-color: rgba(74, 144, 226, 0.55);
+        box-shadow: 0 10px 24px -10px rgba(74, 144, 226, 0.55);
+    }
+    .btn-primary:hover { box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.5), 0 12px 28px -6px rgba(74,144,226,0.7); }
+    .glass-app :is(a, button):is(.bg-green-600, .bg-red-600, .bg-yellow-600, .bg-gray-600, .bg-gray-300, .bg-gray-200, .bg-red-500, .bg-emerald-600):hover {
+        filter: brightness(1.1); transform: translateY(-1px);
+    }
+    .glass-app button.glass-panel:hover, .glass-app a.glass-panel.rounded-full:hover { transform: translateY(-1px); border-color: rgba(74, 144, 226, 0.5); }
+}
+
+/* Tekan: sentuh + klik. Di iOS :active baru jalan bila ada listener touch (lihat resources/js/app.js). */
+.btn-primary:active, .btn-glass:active, .act-btn:active, .liquid-pill-btn:active,
+.glass-app :is(button, a.rounded-full, [role="button"]):active,
+.glass-sidebar nav a:active {
+    transform: scale(0.96) translateY(0);
+    filter: brightness(0.94);
+    transition-duration: 0.06s;
+}
+
+/* Fokus keyboard */
+.glass-app :is(a, button, [role="button"], summary):focus-visible {
+    outline: 2px solid #4a90e2; outline-offset: 2px;
+}
+
+/* Disabled: redup, tanpa angkat/tekan */
+.glass-app :is(button, input[type="submit"], .btn-primary, .btn-glass):disabled,
+.glass-app :is(a, span)[aria-disabled="true"], .glass-app button[aria-disabled="true"] {
+    opacity: 0.5; cursor: not-allowed; filter: none; transform: none; box-shadow: none;
+}
+.glass-app :is(button, input[type="submit"]):disabled:hover, .glass-app :is(button, input[type="submit"]):disabled:active,
+.glass-app [aria-disabled="true"]:hover, .glass-app [aria-disabled="true"]:active { transform: none; filter: none; }
+
+/* Hormati pengaturan "kurangi gerakan" */
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary, .btn-glass, .act-btn, .glass-app button, .glass-app a { transition: none !important; }
+    .btn-primary:hover, .btn-glass:hover, .act-btn:hover, .btn-primary:active, .btn-glass:active, .act-btn:active,
+    .glass-app :is(button, a):active { transform: none !important; }
+}
+
+/* ---- Interaksi tambahan (audit ke-2): elemen yang belum kena blok di atas ---- */
+.glass-app :is(a.glass-card-hover, a.hover\:opacity-80, .hover\:underline, nav[aria-label*="agination"] a, a.block.hover\:bg-primary\/10) {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.2s ease, color 0.15s ease;
+}
+/* kartu link (dashboard) */
+.glass-app a.glass-card-hover:active { transform: scale(0.98) translateY(0); transition-duration: 0.06s; }
+/* baris link + link teks */
+.glass-app a.hover\:opacity-80:active, .glass-app a.hover\:underline:active { opacity: 0.6; }
+/* item dropdown (profil/menu) */
+.glass-app a.block.hover\:bg-primary\/10:active, .glass-app a.block.hover\:bg-gray-100:active { background-color: rgba(74, 144, 226, 0.22); }
+/* pagination bawaan Laravel */
+.glass-app nav[aria-label*="agination"] a { border-radius: 9999px; }
+@media (hover: hover) {
+    .glass-app nav[aria-label*="agination"] a:hover { background-color: rgba(74, 144, 226, 0.16); color: #4a90e2; transform: translateY(-1px); }
+}
+.glass-app nav[aria-label*="agination"] a:active { transform: scale(0.94); background-color: rgba(74, 144, 226, 0.28); }
+
+/* field: hover lembut + cursor untuk label checkbox/radio */
+@media (hover: hover) {
+    .glass-input:hover:not(:focus):not(:disabled) { border-color: rgba(74, 144, 226, 0.55); }
+}
+.glass-app label:has(> input[type="checkbox"], > input[type="radio"]) { cursor: pointer; }
+.glass-app input[type="checkbox"], .glass-app input[type="radio"], .glass-app select { cursor: pointer; }
+.glass-app input[type="checkbox"]:active, .glass-app input[type="radio"]:active { transform: scale(0.88); }
+
+/* tombol "Pilih file" bawaan input file */
+.glass-app input[type="file"]::file-selector-button {
+    margin-right: 0.75rem; padding: 0.4rem 0.9rem; border: 1px solid rgba(74, 144, 226, 0.4); border-radius: 9999px;
+    background: rgba(74, 144, 226, 0.14); color: #4a90e2; font-weight: 500; cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.glass-app input[type="file"]::file-selector-button:hover { background: rgba(74, 144, 226, 0.26); }
+.glass-app input[type="file"]::file-selector-button:active { transform: scale(0.95); }
+
+/* kontrol peta Leaflet (zoom +/-) */
+.glass-app .leaflet-bar a { transition: background-color 0.15s ease, transform 0.15s ease; }
+.glass-app .leaflet-bar a:active { transform: scale(0.92); background-color: #e2e8f0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-app :is(a.glass-card-hover, nav[aria-label*="agination"] a, input[type="checkbox"], input[type="radio"]):active { transform: none !important; }
+}

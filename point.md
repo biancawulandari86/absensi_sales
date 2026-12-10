@@ -531,3 +531,18 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 4. Pakai `my_route_name()` jadi jalan juga untuk atasan (`atasan.saya.*`); tombol daftar customer hanya di menu sales.
 5. File: `Karyawan/CustomerController`, `Karyawan/AttendanceController`, `Karyawan/VisitController`, `karyawan/customers/index`, `karyawan/attendance/check-in`, `layouts/app`. Tanpa migrasi. `php artisan view:clear`. BELUM dites jalan.
 6. Belum: halaman customer show + `_addresses` masih tombol Kunjungan biasa (guard server tetap jalan + popup aksi).
+
+## SEMUA TOMBOL INTERAKTIF: HOVER + TEKAN (2026-12-10)
+1. Permintaan: tombol tidak statis, ada efek saat disentuh/hover.
+2. Sudah ada sebelumnya (desktop saja): hover `.btn-primary`, `.act-btn`, `.login-btn`, nav sidebar, baris tabel. Belum ada: efek tekan (`:active`), hover `.btn-glass`, tombol Tailwind berwarna (`bg-red-600` dll), fokus keyboard, state disabled, tap highlight.
+3. Ditambah di akhir `resources/css/app.css` (blok "INTERAKSI TOMBOL"): (a) transisi halus semua tombol; (b) hover (hanya `@media (hover: hover)` supaya tidak nyangkut di layar sentuh): `.btn-glass` naik + glow, `.btn-primary` glow kuat, tombol berwarna terang + naik; (c) `:active` untuk sentuh + klik: mengecil `scale(0.96)` + gelap sedikit; (d) `:focus-visible` ring biru untuk keyboard; (e) `:disabled` / `aria-disabled="true"`: redup, tanpa efek; (f) `prefers-reduced-motion`: efek gerak dimatikan; (g) `-webkit-tap-highlight-color` biru lembut + `touch-action: manipulation` (hilang delay 300ms).
+4. `resources/js/app.js`: listener `touchstart` kosong, wajib supaya `:active` jalan di iOS Safari / PWA.
+5. `karyawan/customers/index`: tombol "Kunjungan" redup (sudah check-out) diberi `aria-disabled="true"` agar tidak ikut efek hover.
+6. Perlu build ulang aset (`npm run build`, Vercel jalan otomatis saat deploy). Hard refresh / hapus ikon PWA tidak perlu; service worker cache `/build/` berhash nama file, otomatis ganti. BELUM dites di perangkat.
+
+## AUDIT KE-2 TOMBOL INTERAKTIF (2026-12-10)
+1. Dicek ulang semua elemen klik di `resources/views`: `<button>` (semua kena blok awal), `.btn-primary/.btn-glass/.act-btn` + tab (bbm/cuti/settings = btn-*), tombol sidebar/avatar/tema, popup SweetAlert (tombol di dalam `body.glass-app`), pemilih tanggal/select kustom (`.gs-*`, `.gp-*` = button).
+2. Terlewat lalu ditambah (blok kedua di akhir `app.css`): kartu link dashboard `a.glass-card-hover` (tekan), baris link `hover:opacity-80`, link teks `hover:underline` (tekan = redup), item dropdown profil (`hover:bg-primary/10` + tekan), pagination bawaan Laravel (pill + hover + tekan), hover border `.glass-input`, cursor checkbox/radio/select/label, tombol "Pilih file" pada `input[type=file]` (BBM struk, lampiran cuti), tombol zoom peta Leaflet (tekan).
+3. Tidak ada `input type=submit/button`, `role=button`, atau `summary` di views. Elemen klik non-button hanya backdrop (tutup sidebar/dropdown) = memang tidak perlu efek.
+4. Hover tetap hanya `@media (hover: hover)`. `prefers-reduced-motion` dihormati.
+5. Perlu `npm run build` (Vercel otomatis). BELUM dites di perangkat.
