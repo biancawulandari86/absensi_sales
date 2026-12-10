@@ -80,15 +80,6 @@
                         @enderror
                     </div>
 
-                    <!-- Position -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jabatan *</label>
-                        <input type="text" name="position" value="{{ old('position', $user->position) }}" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
-                        @error('position')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
 
                     <!-- Base Salary -->
                     <div>

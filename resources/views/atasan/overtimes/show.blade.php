@@ -41,10 +41,6 @@
                     <p class="text-gray-900 dark:text-white font-medium">{{ $overtime->user->name }}</p>
                     <p class="text-xs text-gray-500 dark:text-gray-400">{{ $overtime->user->employee_id }}</p>
                 </div>
-                <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Position</p>
-                    <p class="text-gray-900 dark:text-white font-medium">{{ $overtime->user->position }}</p>
-                </div>
             </div>
 
             <!-- Request Details -->

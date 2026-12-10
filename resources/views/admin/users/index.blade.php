@@ -32,7 +32,6 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Nama</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Email</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Role</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Jabatan</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
@@ -61,9 +60,6 @@
                                 {{ ucfirst($user->role->name) }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {{ $user->position }}
-                        </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center gap-2">
                                 <a href="{{ route('admin.users.show', $user) }}" class="act-btn act-view" title="Lihat">
@@ -90,7 +86,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                        <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
                             Tidak ada user
                         </td>
                     </tr>
@@ -144,11 +140,6 @@
                         <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">NIK *</label>
                         <input type="text" name="employee_id" value="{{ old('employee_id') }}" required class="w-full glass-input">
                         @error('employee_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Jabatan *</label>
-                        <input type="text" name="position" value="{{ old('position') }}" required class="w-full glass-input">
-                        @error('position')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Gaji Pokok (Rp) *</label>

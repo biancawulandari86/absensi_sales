@@ -43,7 +43,6 @@ class UserController extends Controller
             'employee_id' => 'required|string|unique:users,employee_id',
             'base_salary' => 'required|numeric|min:0',
             'leave_deduction_per_day' => 'nullable|numeric|min:0',
-            'position' => 'required|string|max:100',
             'role_id' => 'required|exists:roles,id',
             'supervisor_id' => 'nullable|exists:users,id',
         ]);
@@ -56,7 +55,6 @@ class UserController extends Controller
             'employee_id' => $request->employee_id,
             'base_salary' => $request->base_salary,
             'leave_deduction_per_day' => $request->input('leave_deduction_per_day') ?: 0,
-            'position' => $request->position,
             'role_id' => $request->role_id,
             'supervisor_id' => $request->supervisor_id,
         ]);
@@ -94,7 +92,6 @@ class UserController extends Controller
             'employee_id' => 'required|string|unique:users,employee_id,' . $user->id,
             'base_salary' => 'required|numeric|min:0',
             'leave_deduction_per_day' => 'nullable|numeric|min:0',
-            'position' => 'required|string|max:100',
             'role_id' => 'required|exists:roles,id',
             'supervisor_id' => 'nullable|exists:users,id',
         ]);
@@ -108,7 +105,6 @@ class UserController extends Controller
             'employee_id' => $request->employee_id,
             'base_salary' => $request->base_salary,
             'leave_deduction_per_day' => $request->input('leave_deduction_per_day') ?: 0,
-            'position' => $request->position,
             'role_id' => $request->role_id,
             'supervisor_id' => $request->supervisor_id,
         ];

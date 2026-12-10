@@ -95,7 +95,6 @@
     <table class="info-table">
         <tr><td>Nama Karyawan</td><td>: {{ $user->name }}</td></tr>
         <tr><td>NIK</td><td>: {{ $user->employee_id }}</td></tr>
-        <tr><td>Jabatan</td><td>: {{ $user->position }}</td></tr>
         <tr><td>Periode</td><td>: {{ $payroll->getFormattedPeriod() }} ({{ $payroll->getRangeLabel() }})</td></tr>
     </table>
 

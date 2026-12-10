@@ -47,7 +47,6 @@
                 </div>
                 <div>
                     <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $user->name }}</h2>
-                    <p class="text-gray-600 dark:text-gray-400">{{ $user->position }}</p>
                     <span class="inline-block mt-2 px-3 py-1 text-sm font-semibold rounded-full 
                         {{ $user->role->name === 'admin' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : '' }}
                         {{ $user->role->name === 'atasan' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
@@ -102,7 +101,6 @@
                                 </div>
                                 <div>
                                     <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $subordinate->name }}</p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $subordinate->position }}</p>
                                 </div>
                             </div>
                             <a href="{{ route('admin.users.show', $subordinate) }}" 

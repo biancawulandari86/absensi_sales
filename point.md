@@ -494,3 +494,17 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 4. Route `/icons/*` dan `/favicon.ico` sudah ada di `vercel.json`, tidak diubah.
 5. Tes: deploy -> hard refresh (Ctrl+Shift+R) -> tab browser tampil pin merah; login page + navbar tampil logo baru. iPhone: HAPUS ikon PWA lama lalu Add to Home Screen lagi (iOS cache ikon). Favicon browser sering ter-cache lama, tunggu / tab baru.
 6. Belum dites jalan. Ide lanjut: nama app final (`short_name` "Absensi"), banner "Pasang ke Home Screen".
+
+## AUDIT FORM "TAMBAH USER BARU" (2026-12-10)
+1. Form = modal di `admin/users/index.blade.php` -> `Admin/UserController::store`. Semua 10 isian tersimpan (fillable `User`): name, email, password (di-hash), phone, employee_id (NIK), position, base_salary, leave_deduction_per_day, role_id, supervisor_id.
+2. Terpakai di project: email+password = login (`LoginRequest`, login pakai email, BUKAN NIK). NIK = ditampilkan di banyak laporan (absensi, payroll, kunjungan, cuti, lembur, BBM, pelanggan). Gaji Pokok + Potongan Absen = `PayrollService` (potongan = hari absen x tarif). Peran = menu/akses 3 role. Atasan = `supervisor_id`: atasan hanya lihat customer/kunjungan/pengajuan sales bawahannya.
+3. Terpakai lemah (hanya tampil, tanpa logika): Telepon cuma di halaman user (show/edit). Jabatan tampil di halaman user + detail absensi admin + detail lembur atasan. Aman dikosongkan telepon.
+4. Catatan: form tidak punya Bonus/bulan, BPJS Kesehatan, BPJS Ketenagakerjaan, Operasional. User baru = 0 semua; isi di menu Gaji (`SalarySettingController`) setelah user dibuat. Gaji Pokok + Jabatan wajib walau peran admin (admin tidak ikut payroll: `staff()` hanya karyawan+atasan).
+5. Dropdown Atasan hanya berisi user peran `atasan` (admin tidak bisa jadi atasan).
+6. Tidak ada kode diubah.
+
+## HAPUS FIELD JABATAN (2026-12-10)
+1. Permintaan: Jabatan (`users.position`) dihapus.
+2. Dihapus dari UI + validasi: modal Tambah User + kolom tabel Jabatan (`admin/users/index`, `colspan` 5->4), `admin/users/create`, `admin/users/edit`, `admin/users/show` (judul + daftar bawahan), `admin/attendances/show`, `atasan/overtimes/show` (blok "Position"), `pdf/salary-slip` (baris Jabatan), `Admin/UserController` store + update (validasi `position` + simpan).
+3. TIDAK diubah (sengaja, aman): kolom DB `users.position` tetap (nullable, data lama tidak hilang, tanpa SQL Supabase), `User::$fillable` tetap, `UserSeeder` tetap isi `position`. Ingin hapus kolom juga: migrasi `dropColumn('position')` + SQL Supabase + bersihkan fillable + seeder (belum dilakukan).
+4. Tes: Tambah User tanpa Jabatan -> sukses; edit user -> tidak error; slip gaji PDF tidak ada baris Jabatan; detail absensi tampil NIK saja. `php artisan view:clear`, deploy ulang. BELUM dites jalan.

@@ -7,7 +7,7 @@
         <div class="glass-panel liquid-card rounded-3xl p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $attendance->user->employee_id }} &middot; {{ $attendance->user->position }}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $attendance->user->employee_id }}</p>
                     <h2 class="text-xl font-semibold text-slate-800 dark:text-white">{{ $attendance->user->name }}</h2>
                     <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">{{ $attendance->date->translatedFormat('d F Y') }}</p>
                 </div>
