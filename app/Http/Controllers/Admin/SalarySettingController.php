@@ -18,6 +18,7 @@ class SalarySettingController extends Controller
         'leave_deduction_per_day' => 'Potongan absen / hari',
         'bpjs_kesehatan' => 'BPJS Kesehatan / bulan',
         'bpjs_ketenagakerjaan' => 'BPJS Ketenagakerjaan / bulan',
+        'pph21' => 'PPh 21 / bulan',
     ];
 
     private function staff()

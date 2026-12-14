@@ -56,8 +56,17 @@
                         </a>
                         <a href="{{ route('karyawan.payrolls.download', $payroll) }}" 
                            class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-center text-sm rounded-lg transition">
-                            Unduh
+                            Unduh Semua
                         </a>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        @foreach(['gaji' => 'Gaji', 'operasional' => 'Operasional', 'bonus' => 'Bonus'] as $slip => $short)
+                            <a href="{{ route('karyawan.payrolls.download', $payroll) }}?slip={{ $slip }}"
+                               title="Unduh {{ \App\Models\Payroll::SLIPS[$slip] }}"
+                               class="px-2 py-2 border border-green-600 text-green-700 dark:text-green-400 hover:bg-green-600 hover:text-white text-center text-xs rounded-lg transition">
+                                &darr; {{ $short }}
+                            </a>
+                        @endforeach
                     </div>
                 </div>
             </div>

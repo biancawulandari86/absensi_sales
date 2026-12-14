@@ -19,7 +19,7 @@ class Payroll extends Model
         'overtime_bonus',
         'leave_deduction',
         'operational_allowance',
-        'operational_items', 'bonus', 'absent_days', 'absent_rate', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
+        'operational_items', 'bonus', 'absent_days', 'absent_rate', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan', 'pph21',
         'total_salary',
         'generated_at',
         'generated_by',
@@ -58,23 +58,35 @@ class Payroll extends Model
         'bonus' => 'Slip Bonus',
     ];
 
-    /** Total per slip. gaji = gaji pokok - potongan absen - BPJS. */
+    /** Total per slip. gaji = gaji pokok - potongan absen - BPJS - PPh 21. */
     public function slipTotal(string $type): float
     {
         return match ($type) {
             'gaji' => (float) $this->base_salary - (float) $this->leave_deduction
-                - (float) $this->bpjs_kesehatan - (float) $this->bpjs_ketenagakerjaan,
+                - (float) $this->bpjs_kesehatan - (float) $this->bpjs_ketenagakerjaan - (float) $this->pph21,
             'operasional' => (float) $this->operational_allowance,
             'bonus' => (float) $this->bonus,
             default => 0.0,
         };
     }
 
+    /** Total kotor = gaji pokok + biaya operasional + bonus (sebelum potongan). */
+    public function getGrossAttribute(): float
+    {
+        return (float) $this->base_salary + (float) $this->operational_allowance + (float) $this->bonus;
+    }
+
+    /** Total potongan = potongan absen + BPJS Kesehatan + BPJS Ketenagakerjaan + PPh 21. */
+    public function getTotalDeductionAttribute(): float
+    {
+        return (float) $this->leave_deduction + (float) $this->bpjs_kesehatan + (float) $this->bpjs_ketenagakerjaan + (float) $this->pph21;
+    }
+
     /** Total dihitung dari komponen yang tersimpan. */
     public function computeTotal(): float
     {
         return (float) $this->base_salary + (float) $this->operational_allowance + (float) $this->bonus
-            - (float) $this->leave_deduction - (float) $this->bpjs_kesehatan - (float) $this->bpjs_ketenagakerjaan;
+            - (float) $this->leave_deduction - (float) $this->bpjs_kesehatan - (float) $this->bpjs_ketenagakerjaan - (float) $this->pph21;
     }
 
     public function user()

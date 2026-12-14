@@ -370,12 +370,15 @@ html.dark .gp-dow span { color: #94a3b8; }
 .act-btn:hover { transform: translateY(-1px); }
 .act-view   { color: #0369a1; background: rgba(14,165,233,0.12); border-color: rgba(14,165,233,0.35); }
 .act-edit   { color: #b45309; background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.40); }
+.act-ok     { color: #047857; background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.38); }
 .act-delete { color: #b91c1c; background: rgba(239,68,68,0.12);  border-color: rgba(239,68,68,0.38); }
 .act-view:hover   { background: rgba(14,165,233,0.24); box-shadow: 0 6px 16px -8px rgba(14,165,233,0.7); }
 .act-edit:hover   { background: rgba(245,158,11,0.26); box-shadow: 0 6px 16px -8px rgba(245,158,11,0.7); }
+.act-ok:hover     { background: rgba(16,185,129,0.24); box-shadow: 0 6px 16px -8px rgba(16,185,129,0.7); }
 .act-delete:hover { background: rgba(239,68,68,0.24);  box-shadow: 0 6px 16px -8px rgba(239,68,68,0.7); }
 html.dark .act-view   { color: #7dd3fc; }
 html.dark .act-edit   { color: #fcd34d; }
+html.dark .act-ok     { color: #6ee7b7; }
 html.dark .act-delete { color: #fca5a5; }
 
 /* ============================================================

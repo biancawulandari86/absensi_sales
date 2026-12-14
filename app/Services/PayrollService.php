@@ -96,6 +96,7 @@ class PayrollService
             'leave_deduction' => $absentDays * $absentRate,
             'bpjs_kesehatan' => (float) $user->bpjs_kesehatan,
             'bpjs_ketenagakerjaan' => (float) $user->bpjs_ketenagakerjaan,
+            'pph21' => (float) $user->pph21,
             'generated_at' => now(),
             'generated_by' => auth()->id(),
         ]);
@@ -148,6 +149,40 @@ class PayrollService
     }
 
     /**
+     * Rekap angka kartu halaman payroll admin dari kumpulan payroll (satu periode, sudah terfilter).
+     * $visitCounts = [user_id => jumlah kunjungan di periode].
+     */
+    public function recap($payrolls, array $visitCounts = []): array
+    {
+        $sum = fn (string $col) => (float) $payrolls->sum($col);
+        $n = $payrolls->count();
+
+        $gaji = $sum('base_salary');
+        $ops = $sum('operational_allowance');
+        $bonus = $sum('bonus');
+        $absen = $sum('leave_deduction');
+        $kes = $sum('bpjs_kesehatan');
+        $tk = $sum('bpjs_ketenagakerjaan');
+        $pph = $sum('pph21');
+
+        return [
+            'sales' => $n,
+            'operasional' => $ops,
+            'gaji' => $gaji,
+            'bonus' => $bonus,
+            'bruto' => $gaji + $ops + $bonus,
+            'avg_hadir' => $n > 0 ? round((float) $payrolls->avg('attendance_days'), 1) : 0,
+            'kunjungan' => (int) $payrolls->sum(fn ($p) => $visitCounts[$p->user_id] ?? 0),
+            'absen' => $absen,
+            'bpjs_kes' => $kes,
+            'bpjs_tk' => $tk,
+            'pph21' => $pph,
+            'potongan' => $absen + $kes + $tk + $pph,
+            'bersih' => $sum('total_salary'),
+        ];
+    }
+
+    /**
      * Get payroll summary for a period
      */
     public function getPayrollSummary(string $period): array
@@ -157,7 +192,7 @@ class PayrollService
         return [
             'total_employees' => $payrolls->count(),
             'total_base_salary' => $payrolls->sum('base_salary'),
-            'total_penalties' => $payrolls->sum('late_penalty') + $payrolls->sum('early_leave_penalty') + $payrolls->sum('leave_deduction') + $payrolls->sum('bpjs_kesehatan') + $payrolls->sum('bpjs_ketenagakerjaan'),
+            'total_penalties' => $payrolls->sum('late_penalty') + $payrolls->sum('early_leave_penalty') + $payrolls->sum('leave_deduction') + $payrolls->sum('bpjs_kesehatan') + $payrolls->sum('bpjs_ketenagakerjaan') + $payrolls->sum('pph21'),
             'total_bonuses' => $payrolls->sum('bonus') + $payrolls->sum('operational_allowance'),
             'total_payroll' => $payrolls->sum('total_salary'),
             'average_salary' => $payrolls->count() > 0 ? $payrolls->sum('total_salary') / $payrolls->count() : 0,

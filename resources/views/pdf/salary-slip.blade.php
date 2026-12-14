@@ -36,6 +36,7 @@
                         <tr><td>Potongan Absen ({{ $payroll->absent_days }} hari)</td><td class="r">{{ $rp($payroll->leave_deduction) }}</td></tr>
                         <tr class="alt"><td>BPJS Kesehatan</td><td class="r">{{ $rp($payroll->bpjs_kesehatan) }}</td></tr>
                         <tr><td>BPJS Ketenagakerjaan</td><td class="r">{{ $rp($payroll->bpjs_ketenagakerjaan) }}</td></tr>
+                        <tr class="alt"><td>PPh 21</td><td class="r">{{ $rp($payroll->pph21) }}</td></tr>
                         <tr class="total"><td>TOTAL GAJI BULANAN</td><td class="r">{{ $rp($payroll->slipTotal('gaji')) }}</td></tr>
                     @elseif($type === 'operasional')
                         <tr><td>Hari Masuk ({{ $payroll->attendance_days }}/{{ $payroll->total_work_days }} hari)</td><td class="r">-</td></tr>

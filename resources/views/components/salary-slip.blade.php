@@ -27,6 +27,7 @@
             <div class="flex justify-between"><span>Potongan absen</span><span>{{ $rp($payroll->leave_deduction) }}</span></div>
             <div class="flex justify-between"><span>BPJS Kesehatan</span><span>{{ $rp($payroll->bpjs_kesehatan) }}</span></div>
             <div class="flex justify-between"><span>BPJS Ketenagakerjaan</span><span>{{ $rp($payroll->bpjs_ketenagakerjaan) }}</span></div>
+            <div class="flex justify-between"><span>PPh 21</span><span>{{ $rp($payroll->pph21) }}</span></div>
         </div>
     @elseif($type === 'operasional')
         <div class="space-y-2">

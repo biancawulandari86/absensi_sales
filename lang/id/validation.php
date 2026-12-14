@@ -144,6 +144,7 @@ return [
         'monthly_bonus' => 'bonus bulanan',
         'bpjs_kesehatan' => 'BPJS Kesehatan',
         'bpjs_ketenagakerjaan' => 'BPJS Ketenagakerjaan',
+        'pph21' => 'PPh 21',
         'leave_deduction_per_day' => 'potongan absen per hari',
     ],
 ];

@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-14 (semua PDF pindah ke layout baru)
+Terakhir diupdate: 2026-12-14 (redesign halaman payroll admin: kartu rekap + tabel rinci)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -583,3 +583,19 @@ Dihapus: `reports/overtime-pdf` (yatim).
 Gaya tabel: header `#4a90e2` + garis bawah `#6366f1`, zebra `#f6f9fe`, badge status, `.pin` bernomor. Class pembantu: `.c .r .nowrap .muted .badge b-green|amber|red|blue .kpi .section .kv .total .group .sign .page-break`.
 Catatan: Dompdf tidak dukung gradient CSS -> dua warna solid. Font DejaVu Sans (Outfit butuh TTF).
 Berikutnya: PDF Customers, rekap Payroll semua user, rekap kunjungan per sales (banyak sales sekaligus); tes semua tombol Unduh di app asli.
+
+## UNDUH SLIP PER JENIS DI DAFTAR PAYROLL (2026-12-14) — SUDAH DIKODE
+- Backend sudah dari dulu: `GET .../payrolls/{payroll}/download?slip=gaji|operasional|bonus` (tanpa `slip` = ketiganya, 1 halaman per slip). `PayrollService::generateSlipPdf`, nama file `slip-{jenis}-{NIK}-{periode}.pdf`.
+- Halaman detail (admin + karyawan) sudah punya tombol per slip + "Unduh semua".
+- BARU: daftar payroll admin (`admin/payrolls/index`) dan karyawan (`karyawan/payroll/index`) kini punya tombol Gaji / Operasional / Bonus / Semua per baris. Tanpa route atau controller baru.
+- Atasan tidak punya menu payroll sendiri (route payroll hanya admin + karyawan).
+
+## REDESIGN HALAMAN PAYROLL ADMIN (2026-12-14) — SUDAH DIKODE, RENDER DITES LOKAL (data palsu)
+Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, bukan spesifikasi ketat.
+- Kartu rekap (11): Total Sales (+ periode), Biaya Operasional, Gaji Bulanan, Bonus, Total Keseluruhan (sebelum potongan), Rata-rata Hari Hadir, Total Kunjungan, Potongan Absen, BPJS Kesehatan, BPJS Ketenagakerjaan, Total Gaji Bersih. Angka = semua baris yang lolos filter (bukan hanya halaman 1). Gaya ikut design.md (glass-panel liquid-card, chip ikon gradient, pill).
+- Tabel: Nama Sales (avatar + NIK, klik = detail/koreksi), Hari Kerja, Hadir (pill), Total Kunjungan, Biaya Operasional, Gaji Bulanan, Bonus, Total Gaji, Potongan Absen, BPJS Kesehatan, BPJS TK, Total Potongan, Gaji Bersih, Slip (chip Operasional / Bulanan / Bonus + link Unduh semua). Paginasi 25.
+- Rumus: Total Gaji = base_salary + operational_allowance + bonus (accessor `Payroll::gross`). Total Potongan = leave_deduction + bpjs_kesehatan + bpjs_ketenagakerjaan (`Payroll::total_deduction`). Gaji Bersih = `total_salary` (= computeTotal).
+- Total Kunjungan = count `visits.visit_date` dalam rentang periode payroll, satu query grup (`PayrollController::visitCounts`).
+- Kode: `PayrollService::recap()`, `PayrollController::index` (rewrite), accessor di model Payroll, CSS baru `.act-ok` (chip emerald, `resources/css/app.css` -> perlu `npm run build`/redeploy).
+- PPh 21 TIDAK ADA di sistem (contoh gambar punya). Belum dibuat: butuh kolom `users.pph21` + `payrolls.pph21` + SQL Supabase + ubah computeTotal/slip. Opsi: isi manual per user (seperti BPJS). Hitung otomatis pajak = urusan aturan pajak, perlu keputusan user/akuntan. Tanyakan user.
+- Sort "Total tertinggi/terendah" diganti label "Gaji bersih tertinggi/terendah".

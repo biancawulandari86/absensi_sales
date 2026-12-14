@@ -27,7 +27,7 @@ class User extends Authenticatable
         'base_salary',
         'leave_deduction_per_day',
         'operational_items',
-        'operational_daily_rate', 'monthly_bonus', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan',
+        'operational_daily_rate', 'monthly_bonus', 'bpjs_kesehatan', 'bpjs_ketenagakerjaan', 'pph21',
         'position',
         'supervisor_id',
     ];

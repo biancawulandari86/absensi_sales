@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payroll;
 use App\Models\User;
+use App\Models\Visit;
 use App\Services\PayrollService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -27,21 +28,49 @@ class PayrollController extends Controller
         $period = $request->get('period', Carbon::now()->format('Y-m'));
         $q = mb_strtolower(trim((string) $request->get('q', '')));
 
-        $payrolls = Payroll::where('period', $period)
+        $base = Payroll::where('period', $period)
             ->with('user')
             ->when($q !== '', fn ($query) => $query->whereHas('user', fn ($u) => $u->where(function ($w) use ($q) {
                 $w->whereRaw('LOWER(name) LIKE ?', ["%{$q}%"])->orWhereRaw('LOWER(employee_id) LIKE ?', ["%{$q}%"]);
             })))
-            ->when($request->filled('role'), fn ($query) => $query->whereHas('user.role', fn ($r) => $r->where('name', $request->role)))
+            ->when($request->filled('role'), fn ($query) => $query->whereHas('user.role', fn ($r) => $r->where('name', $request->role)));
+
+        // Kartu rekap = semua baris yang lolos filter (bukan hanya halaman ini)
+        $all = (clone $base)->get();
+        $visitCounts = $this->visitCounts($all, $period);
+        $stats = $this->payrollService->recap($all, $visitCounts);
+
+        $payrolls = $base
             ->when($request->sort === 'total_desc', fn ($query) => $query->orderByDesc('total_salary'))
             ->when($request->sort === 'total_asc', fn ($query) => $query->orderBy('total_salary'))
             ->when(! in_array($request->sort, ['total_desc', 'total_asc'], true), fn ($query) => $query->orderBy(User::select('name')->whereColumn('users.id', 'payrolls.user_id')))
-            ->paginate(15)
+            ->paginate(25)
             ->withQueryString();
 
-        $summary = $this->payrollService->getPayrollSummary($period);
+        $periodLabel = Carbon::createFromFormat('Y-m-d', $period . '-01')->translatedFormat('F Y');
 
-        return view('admin.payrolls.index', compact('payrolls', 'period', 'summary'));
+        return view('admin.payrolls.index', compact('payrolls', 'period', 'periodLabel', 'stats', 'visitCounts'));
+    }
+
+    /** Jumlah kunjungan per sales dalam rentang periode payroll (satu query). [user_id => jumlah] */
+    protected function visitCounts($payrolls, string $period): array
+    {
+        if ($payrolls->isEmpty()) {
+            return [];
+        }
+
+        [$defStart, $defEnd] = PayrollService::periodRange($period);
+        $start = $payrolls->pluck('period_start')->filter()->min() ?? $defStart;
+        $end = $payrolls->pluck('period_end')->filter()->max() ?? $defEnd;
+
+        return Visit::whereIn('user_id', $payrolls->pluck('user_id'))
+            ->whereDate('visit_date', '>=', Carbon::parse($start)->toDateString())
+            ->whereDate('visit_date', '<=', Carbon::parse($end)->toDateString())
+            ->selectRaw('user_id, count(*) as total')
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id')
+            ->map(fn ($v) => (int) $v)
+            ->all();
     }
 
     public function generate(Request $request)
