@@ -1,54 +1,113 @@
-@extends('pdf.layouts.report')
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Laporan Izin / Cuti</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+        .header p {
+            margin: 5px 0;
+            color: #666;
+        }
+        .meta {
+            margin-bottom: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+        .status-approved { color: green; }
+        .status-pending { color: orange; }
+        .status-rejected { color: red; }
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ config('app.name') }}</h1>
+        <p>Laporan Izin / Cuti</p>
+    </div>
 
-@php
-    $count = fn ($s) => $leaves->where('status', $s)->count();
-@endphp
+    <div class="meta">
+        <strong>Periode:</strong> {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} - {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}<br>
+        <strong>Dibuat:</strong> {{ now()->translatedFormat('d M Y H:i') }}
+    </div>
 
-@section('title', 'Laporan Izin')
-@section('subtitle')
-    {{ \Carbon\Carbon::parse($startDate)->translatedFormat('d M Y') }} &ndash; {{ \Carbon\Carbon::parse($endDate)->translatedFormat('d M Y') }}
-@endsection
-
-@section('content')
-    <table class="kpi">
-        <tr>
-            <td><div class="lbl">Total pengajuan</div><div class="val">{{ $leaves->count() }}</div></td>
-            <td><div class="lbl">Disetujui</div><div class="val">{{ $count('approved') }}</div></td>
-            <td class="warn"><div class="lbl">Menunggu</div><div class="val">{{ $count('pending') }}</div></td>
-            <td class="warn"><div class="lbl">Ditolak</div><div class="val">{{ $count('rejected') }}</div></td>
-        </tr>
-    </table>
-
-    <table class="data">
+    <table>
         <thead>
             <tr>
-                <th style="width:92px">Tanggal</th>
+                <th>Rentang Tanggal</th>
                 <th>Karyawan</th>
-                <th style="width:60px">Jenis</th>
-                <th class="c" style="width:28px">Hari</th>
+                <th>Jenis</th>
+                <th>Hari</th>
                 <th>Alasan</th>
-                <th style="width:58px">Status</th>
-                <th style="width:60px">Approver</th>
+                <th>Status</th>
+                <th>Approver</th>
             </tr>
         </thead>
         <tbody>
             @forelse($leaves as $leave)
-                <tr class="{{ $loop->even ? 'alt' : '' }}">
-                    <td class="nowrap">{{ \Carbon\Carbon::parse($leave->start_date)->format('d/m/Y') }} &ndash; {{ \Carbon\Carbon::parse($leave->end_date)->format('d/m/Y') }}</td>
-                    <td><b>{{ $leave->user->name }}</b></td>
-                    <td>{{ $leave->typeLabel() }}</td>
-                    <td class="c">{{ $leave->days }}</td>
-                    <td>{{ \Illuminate\Support\Str::limit((string) $leave->reason, 120) }}</td>
+                <tr>
                     <td>
-                        @if($leave->status === 'approved')<span class="badge b-green">Disetujui</span>
-                        @elseif($leave->status === 'pending')<span class="badge b-amber">Menunggu</span>
-                        @else<span class="badge b-red">Ditolak</span>@endif
+                        {{ \Carbon\Carbon::parse($leave->start_date)->format('d/m/Y') }} - 
+                        {{ \Carbon\Carbon::parse($leave->end_date)->format('d/m/Y') }}
+                    </td>
+                    <td>{{ $leave->user->name }}</td>
+                    <td>{{ $leave->typeLabel() }}</td>
+                    <td>{{ $leave->days }}</td>
+                    <td>{{ $leave->reason }}</td>
+                    <td>
+                        @if($leave->status === 'approved')
+                            <span class="status-approved">Disetujui</span>
+                        @elseif($leave->status === 'pending')
+                            <span class="status-pending">Menunggu</span>
+                        @else
+                            <span class="status-rejected">Ditolak</span>
+                        @endif
                     </td>
                     <td>{{ $leave->approver ? $leave->approver->name : '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="c" style="padding:22px; color:#64748b">Tidak ada data izin pada periode ini.</td></tr>
+                <tr>
+                    <td colspan="7" style="text-align: center;">Tidak ada data izin pada periode ini.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>
-@endsection
+
+    <div class="footer">
+        Generated by {{ config('app.name') }} System
+    </div>
+</body>
+</html>

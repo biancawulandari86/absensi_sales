@@ -1,35 +1,39 @@
-@extends('pdf.layouts.report')
-
 @php $fmt = fn ($n, $d = 0) => number_format($n, $d, ',', '.'); @endphp
-
-@section('title', 'Rekap Klaim BBM ' . ($period === 'week' ? 'Mingguan' : 'Bulanan'))
-@section('subtitle')
-    {{ \Carbon\Carbon::parse($from)->format('d/m/Y') }} &ndash; {{ \Carbon\Carbon::parse($to)->format('d/m/Y') }}
-@endsection
-
-@section('content')
-    <table class="kpi">
-        <tr>
-            <td><div class="lbl">Klaim disetujui</div><div class="val">{{ $totals['claims'] }}</div></td>
-            <td><div class="lbl">Total liter</div><div class="val">{{ $fmt($totals['liters'], 2) }} L</div></td>
-            <td><div class="lbl">Total biaya</div><div class="val" style="font-size:12px">Rp {{ $fmt($totals['total']) }}</div></td>
-            <td class="warn"><div class="lbl">Menunggu</div><div class="val" style="font-size:11px">{{ $totals['pending_claims'] }} klaim<br>Rp {{ $fmt($totals['pending_total']) }}</div></td>
-        </tr>
-    </table>
-
-    <table class="data">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Rekap BBM</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 11px; }
+        .header { text-align: center; margin-bottom: 14px; }
+        .header h1 { margin: 0; font-size: 16px; text-transform: uppercase; }
+        .header p { margin: 4px 0; color: #666; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+        th { background-color: #f4f4f4; font-weight: bold; }
+        tfoot td { font-weight: bold; background-color: #f9f9f9; }
+        .note { margin-top: 10px; color: #666; font-size: 9px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Rekap Klaim BBM {{ $period === 'week' ? 'Mingguan' : 'Bulanan' }}</h1>
+        <p>Periode: {{ \Carbon\Carbon::parse($from)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($to)->format('d/m/Y') }}</p>
+    </div>
+    <table>
         <thead>
-            <tr><th>Periode</th><th>Nama</th><th>Peran</th><th class="c">Klaim</th><th class="r">Liter</th><th class="r">Total</th><th>Menunggu</th></tr>
+            <tr><th>Periode</th><th>Nama</th><th>Peran</th><th>Klaim</th><th>Liter</th><th>Total</th><th>Menunggu</th></tr>
         </thead>
         <tbody>
             @foreach($rows as $r)
-                <tr class="{{ $loop->even ? 'alt' : '' }}">
-                    <td class="nowrap">{{ $r['label'] }}</td>
-                    <td><b>{{ $r['user'] }}</b></td>
+                <tr>
+                    <td>{{ $r['label'] }}</td>
+                    <td>{{ $r['user'] }}</td>
                     <td>{{ $r['role'] }}</td>
-                    <td class="c">{{ $r['claims'] }}</td>
-                    <td class="r nowrap">{{ $fmt($r['liters'], 2) }} L</td>
-                    <td class="r nowrap">Rp {{ $fmt($r['total']) }}</td>
+                    <td>{{ $r['claims'] }}</td>
+                    <td>{{ $fmt($r['liters'], 2) }} L</td>
+                    <td>Rp {{ $fmt($r['total']) }}</td>
                     <td>{{ $r['pending_claims'] ? $r['pending_claims'] . ' klaim · Rp ' . $fmt($r['pending_total']) : '-' }}</td>
                 </tr>
             @endforeach
@@ -37,13 +41,13 @@
         <tfoot>
             <tr>
                 <td colspan="3">Total</td>
-                <td class="c">{{ $totals['claims'] }}</td>
-                <td class="r">{{ $fmt($totals['liters'], 2) }} L</td>
-                <td class="r">Rp {{ $fmt($totals['total']) }}</td>
+                <td>{{ $totals['claims'] }}</td>
+                <td>{{ $fmt($totals['liters'], 2) }} L</td>
+                <td>Rp {{ $fmt($totals['total']) }}</td>
                 <td>{{ $totals['pending_claims'] }} klaim · Rp {{ $fmt($totals['pending_total']) }}</td>
             </tr>
         </tfoot>
     </table>
-
-    <p class="note">Total hanya klaim disetujui. Klaim menunggu dihitung terpisah, klaim ditolak tidak dihitung.</p>
-@endsection
+    <p class="note">Total hanya klaim disetujui. Klaim menunggu dihitung terpisah, klaim ditolak tidak dihitung. Dicetak {{ now()->format('d/m/Y H:i') }}.</p>
+</body>
+</html>

@@ -35,14 +35,6 @@ return [
         'fallback_factor' => (float) env('OSRM_FALLBACK_FACTOR', 1.3),
     ],
 
-    'static_map' => [
-        // Peta statis di PDF. OSM publik ada batas pemakaian; produksi besar = ganti PDF_MAP_TILE_URL ke provider tile sendiri.
-        'tile_url' => env('PDF_MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
-        'user_agent' => env('PDF_MAP_USER_AGENT', 'AbsensiSales/1.0 (laporan PDF)'),
-        'max_maps' => (int) env('PDF_MAP_MAX', 5),
-        'budget_seconds' => (float) env('PDF_MAP_BUDGET', 12),
-    ],
-
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

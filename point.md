@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-14 (semua PDF pindah ke layout baru)
+Terakhir diupdate: 2026-12-10 (alamat tambahan customer + cari di dropdown)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -554,32 +554,3 @@ Belum / ide lanjut: filter kunjungan per alamat di admin/atasan, kolom alamat di
 4. Cap foto (stempel di gambar): absensi = "MULAI KERJA" / "SELESAI KERJA"; kunjungan = "CHECK-IN" / "CHECK-OUT" (sebelumnya "VISIT IN/OUT"). Foto lama tetap cap lama. Default komponen `capture-form` + `capture-form.js` = "MULAI KERJA".
 5. TIDAK diubah (sengaja): nama route (`attendance.check-in`...), kolom DB (`check_in`, `check_out`), nama method/variabel, nama file view, komentar kode. "Lupa check-out" untuk KUNJUNGAN tetap (tombol, badge, filter, kolom rekap). Data lama di DB: `close_reason` "Ditutup otomatis saat check-out kerja" tetap teks lama; baris baru pakai "selesai kerja".
 6. BELUM dites jalan. `php artisan view:clear` + `npm run build` (js diubah), deploy ulang.
-
-
-## PDF KUNJUNGAN PER SALES + PETA STATIS (2026-12-14) — SUDAH DIKODE, BELUM DITES DI APP
-Keputusan user: header tabel + elemen ikut design.md (aksen #4a90e2 -> #6366f1); isi tabel cukup ganti font (DejaVu Sans, Outfit tidak ada TTF). Laporan pertama = kunjungan per sales. Peta rute ikut masuk PDF sebagai gambar dengan titik.
-File baru:
-- `app/Services/StaticMapImage.php` — tempel tile OSM jadi PNG (GD), garis rute OSRM (fallback garis lurus), pin bernomor A,B,C (hijau mulai, biru kunjungan, oranye luar lokasi, abu selesai). Tile di-cache 14 hari. Gagal/GD mati = return null, PDF tetap jadi tanpa peta. Lulus tes lokal dengan tile palsu.
-- `app/Services/VisitSalesReport.php` — data per hari + ringkasan; peta dibatasi `PDF_MAP_MAX` (default 5 hari) dan `PDF_MAP_BUDGET` (12 detik) agar tidak kena timeout Vercel.
-- `app/Http/Controllers/VisitSalesReportController.php` — route `*.visits.sales-report` di 4 grup (admin, atasan, atasan.saya, karyawan). Param `user_id` (wajib admin/atasan), `from`, `to` (default awal bulan - hari ini, maks 31 hari). Atasan hanya bawahan, admin semua.
-- `app/Support/PdfFooter.php` — footer "Hal X / Y" tanpa enable_php Dompdf (reusable untuk laporan lain).
-- `resources/views/pdf/layouts/report.blade.php` — layout induk PDF (band header, KPI, seksi, tabel, badge). Laporan lain tinggal extend.
-- `resources/views/reports/visit-sales-pdf.blade.php` — isi laporan.
-- `config/services.php` — blok `static_map` (env: `PDF_MAP_TILE_URL`, `PDF_MAP_USER_AGENT`, `PDF_MAP_MAX`, `PDF_MAP_BUDGET`).
-Diubah: `routes/web.php` (4 route), `visits/manage.blade.php` + `karyawan/visits/index.blade.php` (tombol "Unduh PDF + peta").
-Catatan/risiko:
-- Tile OSM publik ada batas pemakaian; trafik besar = set `PDF_MAP_TILE_URL` ke provider sendiri.
-- Domain tile + OSRM harus terjangkau dari Vercel. Cek `maxDuration` fungsi di `vercel.json` (PDF + peta bisa 5-15 detik).
-- Cek GD aktif di `vercel-php` (tanpa GD = PDF tanpa peta, ada catatan).
-- Tes: login admin -> Kunjungan -> pilih sales + rentang -> Unduh PDF; ulang sebagai atasan (bawahan lain = 403) dan karyawan.
-Berikutnya: pindahkan PDF lama (absensi, izin, rute, BBM, slip) ke layout `pdf.layouts.report`; hapus `reports/overtime-pdf` yatim; PDF Customers + rekap Payroll.
-
-## SEMUA PDF LAMA PINDAH KE LAYOUT BARU (2026-12-14) — SUDAH DIKODE, RENDER DITES LOKAL
-Dites render Dompdf nyata (vendor dari composer.lock, data palsu) -> PDF jadi, tampilan dicek lewat gambar. Belum dites dengan data + DB asli.
-Layout: `pdf/layouts/report.blade.php` (+ partial `pdf/partials/band.blade.php`). Child pakai `@extends`, `@section('title'|'subtitle'|'content')`; `@section('no_band','1')` bila band diulang manual (slip).
-Sudah pindah: `reports/attendance-pdf` (kolom Terlambat dibuang, jam kerja sudah dihapus), `leave-pdf`, `route-pdf` (+ gambar peta, 1100x250), `fuel-audit-pdf`, `fuel-recap-pdf`, `pdf/salary-slip` (1 band per slip, tanpa footer halaman). Tiap laporan ada kartu KPI di atas tabel.
-Controller: `Admin/ReportController` (absensi portrait, izin landscape), `Admin/FuelClaimController` (audit landscape, rekap portrait), `VisitRouteReportController` (inject `StaticMapImage`), semua panggil `PdfFooter::apply`. Atasan extend Admin report, ikut otomatis.
-Dihapus: `reports/overtime-pdf` (yatim).
-Gaya tabel: header `#4a90e2` + garis bawah `#6366f1`, zebra `#f6f9fe`, badge status, `.pin` bernomor. Class pembantu: `.c .r .nowrap .muted .badge b-green|amber|red|blue .kpi .section .kv .total .group .sign .page-break`.
-Catatan: Dompdf tidak dukung gradient CSS -> dua warna solid. Font DejaVu Sans (Outfit butuh TTF).
-Berikutnya: PDF Customers, rekap Payroll semua user, rekap kunjungan per sales (banyak sales sekaligus); tes semua tombol Unduh di app asli.

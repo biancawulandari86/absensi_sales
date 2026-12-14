@@ -12,7 +12,6 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Support\PdfFooter;
 
 class ReportController extends Controller
 {
@@ -107,10 +106,8 @@ class ReportController extends Controller
         $name = 'attendance-report-' . $startDate->format('Y-m-d') . '-to-' . $endDate->format('Y-m-d');
 
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('reports.attendance-pdf', compact('attendances', 'startDate', 'endDate', 'leaveMap'))->setPaper('a4', 'portrait');
-            PdfFooter::apply($pdf, 'Laporan Absensi');
-
-            return $pdf->download($name . '.pdf');
+            return Pdf::loadView('reports.attendance-pdf', compact('attendances', 'startDate', 'endDate', 'leaveMap'))
+                ->download($name . '.pdf');
         }
 
         $rows = $attendances->map(fn ($a) => [
@@ -134,10 +131,8 @@ class ReportController extends Controller
         $name = 'leave-report-' . $startDate->format('Y-m-d') . '-to-' . $endDate->format('Y-m-d');
 
         if ($format === 'pdf') {
-            $pdf = Pdf::loadView('reports.leave-pdf', compact('leaves', 'startDate', 'endDate'))->setPaper('a4', 'landscape');
-            PdfFooter::apply($pdf, 'Laporan Izin');
-
-            return $pdf->download($name . '.pdf');
+            return Pdf::loadView('reports.leave-pdf', compact('leaves', 'startDate', 'endDate'))
+                ->download($name . '.pdf');
         }
 
         $rows = $leaves->map(fn ($l) => [

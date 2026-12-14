@@ -54,9 +54,6 @@
                 @if(request()->hasAny(['user_id', 'customer_id', 'date', 'from', 'to', 'status', 'off']))
                     <a href="{{ url()->current() }}" class="btn-glass glass-panel">Reset</a>
                 @endif
-                @if(request()->filled('user_id'))
-                    <a href="{{ route($prefix . '.visits.sales-report', array_filter(['user_id' => request('user_id'), 'from' => request('date') ?: request('from'), 'to' => request('date') ?: request('to')])) }}" class="btn-glass glass-panel">Unduh PDF + peta</a>
-                @endif
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Pilih satu sales + satu tanggal untuk menampilkan peta rute harian.</p>
         </form>

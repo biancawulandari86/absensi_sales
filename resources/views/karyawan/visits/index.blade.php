@@ -73,7 +73,6 @@
                 @if($filtered)
                     <a href="{{ route(my_route_name('visits.index')) }}" class="btn-glass glass-panel text-sm">Reset</a>
                 @endif
-                <a href="{{ route(my_route_name('visits.sales-report'), ['from' => $from, 'to' => $to]) }}" class="btn-glass glass-panel text-sm">Unduh PDF + peta</a>
             </div>
         </form>
 
