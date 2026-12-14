@@ -7,11 +7,13 @@ use App\Services\DailyRouteReport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Services\StaticMapImage;
+use App\Support\PdfFooter;
 
 /** Laporan rute harian per sales. Dipakai 3 role: admin (semua sales), atasan (bawahan), karyawan (diri sendiri). */
 class VisitRouteReportController extends Controller
 {
-    public function __construct(protected DailyRouteReport $report) {}
+    public function __construct(protected DailyRouteReport $report, protected StaticMapImage $map) {}
 
     public function __invoke(Request $request)
     {
@@ -45,9 +47,13 @@ class VisitRouteReportController extends Controller
         $data = $sales ? $this->report->build($sales->id, $date) : null;
 
         if ($data && $request->input('format') === 'pdf') {
-            return Pdf::loadView('reports.route-pdf', ['data' => $data, 'sales' => $sales, 'date' => $date])
-                ->setPaper('a4', 'landscape')
-                ->download('laporan-rute-' . \Illuminate\Support\Str::slug($sales->name) . '-' . $date . '.pdf');
+            $pdf = Pdf::loadView('reports.route-pdf', [
+                'data' => $data, 'sales' => $sales, 'date' => $date,
+                'map' => $this->map->render($data['map_points'], 1100, 250),
+            ])->setPaper('a4', 'landscape');
+            PdfFooter::apply($pdf, 'Laporan Rute - ' . $sales->name);
+
+            return $pdf->download('laporan-rute-' . \Illuminate\Support\Str::slug($sales->name) . '-' . $date . '.pdf');
         }
 
         return view('visits.route-report', compact('data', 'sales', 'date', 'employees', 'prefix'));

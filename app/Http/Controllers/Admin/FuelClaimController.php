@@ -14,6 +14,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Support\PdfFooter;
 
 /** Klaim BBM: review + ACC admin, dan audit km vs liter per kendaraan. */
 class FuelClaimController extends Controller
@@ -146,9 +147,10 @@ class FuelClaimController extends Controller
         $name = 'audit-bbm-' . $from->format('Y-m-d') . '-to-' . $to->format('Y-m-d');
 
         if ($request->input('format') === 'pdf') {
-            return Pdf::loadView('reports.fuel-audit-pdf', compact('rows', 'from', 'to', 'tolerance'))
-                ->setPaper('a4', 'landscape')
-                ->download($name . '.pdf');
+            $pdf = Pdf::loadView('reports.fuel-audit-pdf', compact('rows', 'from', 'to', 'tolerance'))->setPaper('a4', 'landscape');
+            PdfFooter::apply($pdf, 'Audit Km vs Liter BBM');
+
+            return $pdf->download($name . '.pdf');
         }
 
         $flagText = fn (array $flags) => collect($flags)->map(fn ($f) => (['red' => 'MERAH', 'amber' => 'KUNING'][$f['level']] ?? 'INFO') . ': ' . $f['text'])->implode(' | ');
@@ -229,7 +231,10 @@ class FuelClaimController extends Controller
         $name = 'rekap-bbm-' . $d['period'] . '-' . $d['from'] . '-to-' . $d['to'];
 
         if ($request->input('format') === 'pdf') {
-            return Pdf::loadView('reports.fuel-recap-pdf', $d)->setPaper('a4', 'portrait')->download($name . '.pdf');
+            $pdf = Pdf::loadView('reports.fuel-recap-pdf', $d)->setPaper('a4', 'portrait');
+            PdfFooter::apply($pdf, 'Rekap Klaim BBM');
+
+            return $pdf->download($name . '.pdf');
         }
 
         $data = array_map(fn ($r) => [
