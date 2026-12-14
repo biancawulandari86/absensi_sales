@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('customers.addresses', App\Http\Controllers\CustomerAddressController::class)->except(['index', 'show'])->scoped();
     Route::get('/visits', [App\Http\Controllers\Admin\VisitController::class, 'index'])->name('visits.index');
     Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
+    Route::get('/visits/sales-report', App\Http\Controllers\VisitSalesReportController::class)->name('visits.sales-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Admin\VisitController::class, 'show'])->name('visits.show');
 
     // Attendance management
@@ -115,6 +116,7 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
     // Kunjungan tim
     Route::get('/visits', [App\Http\Controllers\Atasan\VisitController::class, 'index'])->name('visits.index');
     Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
+    Route::get('/visits/sales-report', App\Http\Controllers\VisitSalesReportController::class)->name('visits.sales-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Atasan\VisitController::class, 'show'])->name('visits.show');
 
     // Customer milik bawahan (read-only)
@@ -157,6 +159,7 @@ Route::middleware(['auth', 'role:atasan'])->prefix('atasan')->name('atasan.')->g
         Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
         Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');
         Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
+        Route::get('/visits/sales-report', App\Http\Controllers\VisitSalesReportController::class)->name('visits.sales-report');
         Route::get('/visits/{visit}', [App\Http\Controllers\Karyawan\VisitController::class, 'show'])->name('visits.show');
         Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
         Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
@@ -192,6 +195,7 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::get('/visits/create', [App\Http\Controllers\Karyawan\VisitController::class, 'create'])->name('visits.create');
     Route::post('/visits', [App\Http\Controllers\Karyawan\VisitController::class, 'store'])->name('visits.store');
     Route::get('/visits/route-report', App\Http\Controllers\VisitRouteReportController::class)->name('visits.route-report');
+    Route::get('/visits/sales-report', App\Http\Controllers\VisitSalesReportController::class)->name('visits.sales-report');
     Route::get('/visits/{visit}', [App\Http\Controllers\Karyawan\VisitController::class, 'show'])->name('visits.show');
     Route::get('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOutForm'])->name('visits.check-out');
     Route::post('/visits/{visit}/check-out', [App\Http\Controllers\Karyawan\VisitController::class, 'checkOut'])->name('visits.check-out.submit');
