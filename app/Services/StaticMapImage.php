@@ -109,7 +109,32 @@ class StaticMapImage
         try {
             $path = $line && count($points) > 1 ? ($this->roadPath($points) ?? $this->straightPath($points)) : [];
 
-            return 'data:image/svg+xml;base64,' . base64_encode($this->buildSvg($points, $path, $width, $height));
+            // Peta dasar: tile JPEG (Dompdf tanpa GD hanya bisa JPEG; PNG = exception). Gagal = peta skema polos.
+            // Kanvas = kelipatan tile utuh (svg-lib tidak mendukung clip, tile yang keluar kotak akan bocor ke halaman).
+            $frame = null;
+            $tpl = (string) config('services.static_map.jpeg_tile_url');
+            if ($tpl !== '') {
+                $all = array_merge(array_map(fn ($p) => [(float) $p['lat'], (float) $p['lng']], $points), $path);
+                $win = $this->tileWindow($all, 4, $height > 280 ? 2 : 1);
+                $tiles = array_values(array_filter(
+                    $this->fetchTiles($win['z'], $win['ox'], $win['oy'], $win['w'], $win['h'], $tpl),
+                    fn ($t) => str_starts_with((string) $t['body'], "\xFF\xD8") // hanya JPEG
+                        && $t['x'] * self::TILE >= $win['ox'] && $t['x'] * self::TILE < $win['ox'] + $win['w']   // hanya tile di dalam kanvas
+                        && $t['y'] * self::TILE >= $win['oy'] && $t['y'] * self::TILE < $win['oy'] + $win['h']
+                ));
+                if ($tiles) {
+                    $frame = ['z' => $win['z'], 'ox' => $win['ox'], 'oy' => $win['oy'], 'tiles' => $tiles];
+                    $width = $win['w'];
+                    $height = $win['h'];
+                } else {
+                    Log::info('StaticMapImage: tile JPEG tidak tersedia, pakai peta skema polos. ' . ($this->error ?? ''));
+                }
+            }
+            $this->error = null;
+
+            $svg = $this->buildSvg($points, $path, $width, $height, $frame, (string) config('services.static_map.jpeg_attribution'));
+
+            return 'data:image/svg+xml;base64,' . base64_encode($svg);
         } catch (\Throwable $e) {
             $this->error = 'error ' . class_basename($e) . ': ' . mb_substr($e->getMessage(), 0, 120);
             Log::warning('StaticMapImage SVG gagal: ' . $e->getMessage());
@@ -124,8 +149,9 @@ class StaticMapImage
      *
      * @param  array  $points  [['lat','lng','label','type'], ...]
      * @param  array  $path    [[lat,lng], ...] jalur garis (boleh kosong)
+     * @param  array|null  $frame  ['z','ox','oy','tiles'=>[['x','y','body'(JPEG)]]] = pakai peta dasar tile pada zoom bulat; null = skema polos (fit otomatis)
      */
-    public function buildSvg(array $points, array $path, int $width, int $height): string
+    public function buildSvg(array $points, array $path, int $width, int $height, ?array $frame = null, string $attribution = ''): string
     {
         $ll = array_map(fn ($p) => [(float) $p['lat'], (float) $p['lng']], $points);
         $all = array_merge($ll, $path);
@@ -147,6 +173,14 @@ class StaticMapImage
 
         $pad = 50;
         $scale = min(($width - 2 * $pad) / $spanX, ($height - 2 * $pad) / $spanY);
+        if ($frame) {
+            // Proyeksi sama dengan tile: piksel dunia pada zoom bulat dikurangi offset kanvas
+            $z = (int) $frame['z'];
+            $cx = $frame['ox'] + $width / 2;
+            $cy = $frame['oy'] + $height / 2;
+            $scale = 1.0;
+            $mpp0 = 40075016.686 * cos(deg2rad($midLat)) / (self::TILE * (2 ** $z));
+        }
         $to = function (float $lat, float $lng) use ($z, $cx, $cy, $scale, $width, $height): array {
             [$x, $y] = $this->px($lat, $lng, $z);
 
@@ -154,13 +188,22 @@ class StaticMapImage
         };
 
         $o = [];
-        $o[] = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $width . '" height="' . $height . '" viewBox="0 0 ' . $width . ' ' . $height . '">';
+        $o[] = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' . $width . '" height="' . $height . '" viewBox="0 0 ' . $width . ' ' . $height . '">';
         $o[] = '<rect x="0" y="0" width="' . $width . '" height="' . $height . '" fill="#eef2f7"/>';
-        for ($gx = 50; $gx < $width; $gx += 50) {
-            $o[] = '<line x1="' . $gx . '" y1="0" x2="' . $gx . '" y2="' . $height . '" stroke="#dde4ee" stroke-width="1"/>';
-        }
-        for ($gy = 50; $gy < $height; $gy += 50) {
-            $o[] = '<line x1="0" y1="' . $gy . '" x2="' . $width . '" y2="' . $gy . '" stroke="#dde4ee" stroke-width="1"/>';
+        if ($frame) {
+            $o[] = '<defs><clipPath id="cv"><rect x="0" y="0" width="' . $width . '" height="' . $height . '"/></clipPath></defs><g clip-path="url(#cv)">';
+            foreach ($frame['tiles'] as $t) {
+                $o[] = '<image x="' . (int) round($t['x'] * self::TILE - $frame['ox']) . '" y="' . (int) round($t['y'] * self::TILE - $frame['oy'])
+                    . '" width="' . self::TILE . '" height="' . self::TILE . '" xlink:href="data:image/jpeg;base64,' . base64_encode($t['body']) . '"/>';
+            }
+            $o[] = '</g>';
+        } else {
+            for ($gx = 50; $gx < $width; $gx += 50) {
+                $o[] = '<line x1="' . $gx . '" y1="0" x2="' . $gx . '" y2="' . $height . '" stroke="#dde4ee" stroke-width="1"/>';
+            }
+            for ($gy = 50; $gy < $height; $gy += 50) {
+                $o[] = '<line x1="0" y1="' . $gy . '" x2="' . $width . '" y2="' . $gy . '" stroke="#dde4ee" stroke-width="1"/>';
+            }
         }
 
         // Garis rute (maks ±400 titik)
@@ -222,11 +265,42 @@ class StaticMapImage
             $o[] = '<line x1="' . (14 + $len) . '" y1="' . ($y - 5) . '" x2="' . (14 + $len) . '" y2="' . ($y + 5) . '" stroke="#334155" stroke-width="2"/>';
             $o[] = '<text x="' . (14 + $len + 8) . '" y="' . ($y + 4) . '" font-family="Helvetica" font-size="11" fill="#334155">' . $label . '</text>';
         }
-        $o[] = '<text x="' . ($width - 10) . '" y="' . ($height - 10) . '" text-anchor="end" font-family="Helvetica" font-size="10" fill="#64748b">Peta skema (tanpa peta dasar)</text>';
+        $note = $frame ? ($attribution !== '' ? $attribution : 'Peta dasar') : 'Peta skema (tanpa peta dasar)';
+        $o[] = '<rect x="' . ($width - 8 - strlen($note) * 5.4) . '" y="' . ($height - 22) . '" width="' . (strlen($note) * 5.4 + 8) . '" height="16" fill="#ffffff" fill-opacity="0.75"/>';
+        $o[] = '<text x="' . ($width - 10) . '" y="' . ($height - 10) . '" text-anchor="end" font-family="Helvetica" font-size="10" fill="#475569">' . htmlspecialchars($note, ENT_XML1) . '</text>';
         $o[] = '<rect x="0.5" y="0.5" width="' . ($width - 1) . '" height="' . ($height - 1) . '" fill="none" stroke="#cbd5e1" stroke-width="1"/>';
         $o[] = '</svg>';
 
         return implode('', $o);
+    }
+
+    /**
+     * Jendela tile $cols x $rows (kelipatan utuh) pada zoom terbesar yang memuat semua titik + margin.
+     *
+     * @return array{z:int,ox:float,oy:float,w:int,h:int}
+     */
+    public function tileWindow(array $latLngs, int $cols, int $rows, int $pad = 30): array
+    {
+        $single = count(array_unique(array_map(fn ($p) => round($p[0], 5) . ',' . round($p[1], 5), $latLngs))) === 1;
+        for ($z = $single ? 16 : 17; $z >= 2; $z--) {
+            $xs = $ys = [];
+            foreach ($latLngs as [$lat, $lng]) {
+                [$x, $y] = $this->px($lat, $lng, $z);
+                $xs[] = $x;
+                $ys[] = $y;
+            }
+            $tx = (int) floor((min($xs) - $pad) / self::TILE);
+            $ty = (int) floor((min($ys) - $pad) / self::TILE);
+            $n = 2 ** $z;
+            if ($ty < 0 || $ty + $rows > $n) {
+                continue;
+            }
+            if (max($xs) + $pad <= ($tx + $cols) * self::TILE && max($ys) + $pad <= ($ty + $rows) * self::TILE) {
+                return ['z' => $z, 'ox' => (float) ($tx * self::TILE), 'oy' => (float) ($ty * self::TILE), 'w' => $cols * self::TILE, 'h' => $rows * self::TILE];
+            }
+        }
+
+        return ['z' => 2, 'ox' => 0.0, 'oy' => 0.0, 'w' => $cols * self::TILE, 'h' => $rows * self::TILE];
     }
 
     /** Zoom terbesar (maks 17) yang membuat semua titik muat di kanvas dengan margin. */
@@ -296,20 +370,22 @@ class StaticMapImage
     }
 
     /** Ambil semua tile yang menutup kanvas: cache dulu, sisanya paralel. */
-    protected function fetchTiles(int $z, float $ox, float $oy, int $width, int $height): array
+    protected function fetchTiles(int $z, float $ox, float $oy, int $width, int $height, ?string $tpl = null): array
     {
+        $tpl = $tpl ?: (string) config('services.static_map.tile_url');
+        $tplKey = substr(md5($tpl), 0, 8);
         $n = 2 ** $z;
         $x0 = (int) floor($ox / self::TILE);
-        $x1 = (int) floor(($ox + $width) / self::TILE);
+        $x1 = (int) ceil(($ox + $width) / self::TILE) - 1;
         $y0 = max(0, (int) floor($oy / self::TILE));
-        $y1 = min($n - 1, (int) floor(($oy + $height) / self::TILE));
+        $y1 = min($n - 1, (int) ceil(($oy + $height) / self::TILE) - 1);
 
         $have = [];
         $missing = [];
         for ($x = $x0; $x <= $x1; $x++) {
             for ($y = $y0; $y <= $y1; $y++) {
                 $wx = (($x % $n) + $n) % $n;
-                $key = "staticmap:tile:{$z}:{$wx}:{$y}";
+                $key = "staticmap:tile:{$tplKey}:{$z}:{$wx}:{$y}";
                 $hit = null;
                 try {
                     $hit = Cache::get($key);
@@ -325,7 +401,6 @@ class StaticMapImage
         }
 
         if ($missing) {
-            $tpl = (string) config('services.static_map.tile_url');
             $ua = (string) config('services.static_map.user_agent');
             try {
                 $responses = Http::pool(function (Pool $pool) use ($missing, $tpl, $ua, $z) {
