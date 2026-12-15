@@ -77,6 +77,9 @@
     <div class="note">
         Titik pada peta = lokasi check-in kunjungan. Garis = rute jalan (OSRM) antar titik, garis lurus bila rute jalan tidak tersedia.
         Durasi kunjungan yang ditutup paksa (lupa check-out) tidak dihitung.
+        @if(!empty($data['map_error']))
+            <br><b>Peta tidak dibuat:</b> {{ $data['map_error'] }}.
+        @endif
         @if($data['maps_skipped'])
             <br><b>{{ $data['maps_skipped'] }} hari tanpa gambar peta</b> (batas jumlah/waktu pembuatan PDF). Persempit periode untuk peta lengkap.
         @endif

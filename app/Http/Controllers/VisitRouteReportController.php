@@ -47,9 +47,10 @@ class VisitRouteReportController extends Controller
         $data = $sales ? $this->report->build($sales->id, $date) : null;
 
         if ($data && $request->input('format') === 'pdf') {
+            $map = $this->map->render($data['map_points'], 1100, 250);
             $pdf = Pdf::loadView('reports.route-pdf', [
                 'data' => $data, 'sales' => $sales, 'date' => $date,
-                'map' => $this->map->render($data['map_points'], 1100, 250),
+                'map' => $map, 'map_error' => $map ? null : $this->map->error,
             ])->setPaper('a4', 'landscape');
             PdfFooter::apply($pdf, 'Laporan Rute - ' . $sales->name);
 

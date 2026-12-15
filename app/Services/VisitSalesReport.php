@@ -29,6 +29,7 @@ class VisitSalesReport
         $t0 = microtime(true);
         $mapsMade = 0;
         $mapsSkipped = 0;
+        $mapError = null;
 
         $days = [];
         foreach ($visits->groupBy(fn ($v) => $v->visit_date->toDateString())->sortKeys() as $date => $dayVisits) {
@@ -41,6 +42,9 @@ class VisitSalesReport
                 if ($mapsMade < $maxMaps && (microtime(true) - $t0) < $budget) {
                     $map = $this->map->render($route['points']);
                     $mapsMade++;
+                    if (! $map) {
+                        $mapError = $mapError ?: $this->map->error;
+                    }
                 } else {
                     $mapsSkipped++;
                 }
@@ -63,6 +67,7 @@ class VisitSalesReport
         return [
             'days' => $days,
             'maps_skipped' => $mapsSkipped,
+            'map_error' => $mapError,
             'totals' => [
                 'total' => $visits->count(),
                 'done' => $visits->where('status', 'done')->count(),

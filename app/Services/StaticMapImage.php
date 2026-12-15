@@ -18,6 +18,9 @@ class StaticMapImage
 {
     public const TILE = 256;
 
+    /** Alasan render terakhir gagal (null = sukses). Ditampilkan di PDF supaya penyebab peta kosong kelihatan. */
+    public ?string $error = null;
+
     public function available(): bool
     {
         return extension_loaded('gd') && function_exists('imagecreatetruecolor')
@@ -30,13 +33,19 @@ class StaticMapImage
      */
     public function render(array $points, int $width = 900, int $height = 340, bool $line = true): ?string
     {
+        $this->error = null;
         if (! $this->available()) {
+            $this->error = 'ekstensi GD PHP tidak aktif di server';
+            Log::warning('StaticMapImage: ' . $this->error);
+
             return null;
         }
 
         $points = array_values(array_filter($points, fn ($p) => isset($p['lat'], $p['lng'])
             && Geo::validCoordinates((float) $p['lat'], (float) $p['lng'])));
         if (! $points) {
+            $this->error = 'tidak ada titik dengan koordinat valid';
+
             return null;
         }
 
@@ -58,6 +67,9 @@ class StaticMapImage
 
             $tiles = $this->fetchTiles($zoom, $ox, $oy, $width, $height);
             if (! $tiles) {
+                $this->error = $this->error ?: 'tile peta tidak bisa diambil dari server';
+                Log::warning('StaticMapImage: ' . $this->error);
+
                 return null;
             }
 
@@ -85,6 +97,7 @@ class StaticMapImage
 
             return $png ? 'data:image/png;base64,' . base64_encode($png) : null;
         } catch (\Throwable $e) {
+            $this->error = 'error ' . class_basename($e) . ': ' . mb_substr($e->getMessage(), 0, 120);
             Log::warning('StaticMapImage gagal: ' . $e->getMessage());
 
             return null;
@@ -198,9 +211,15 @@ class StaticMapImage
                 });
             } catch (\Throwable $e) {
                 $responses = [];
+                $this->error = 'tile peta gagal diambil: ' . mb_substr($e->getMessage(), 0, 100);
             }
             foreach ($missing as $t) {
                 $r = $responses[$t['key']] ?? null;
+                if ($r instanceof Response && ! $r->ok()) {
+                    $this->error = $this->error ?: 'server tile membalas HTTP ' . $r->status();
+                } elseif (! $r instanceof Response && ! $this->error) {
+                    $this->error = 'koneksi ke server tile gagal / timeout';
+                }
                 if ($r instanceof Response && $r->ok() && $r->body() !== '') {
                     try {
                         Cache::put($t['key'], base64_encode($r->body()), now()->addDays(14));

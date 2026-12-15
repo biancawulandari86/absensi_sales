@@ -25,6 +25,8 @@
     @if(!empty($map))
         <img class="map" src="{{ $map }}" alt="Peta rute">
         <div class="legend">Hijau = mulai kerja &middot; Biru = kunjungan &middot; Oranye = di luar lokasi &middot; Abu = selesai kerja. Huruf pada peta = kolom Titik.</div>
+    @elseif(!empty($map_error))
+        <div class="legend"><b>Peta tidak dibuat:</b> {{ $map_error }}.</div>
     @endif
 
     <table class="data">
