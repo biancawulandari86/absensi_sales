@@ -599,3 +599,49 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 - Kode: `PayrollService::recap()`, `PayrollController::index` (rewrite), accessor di model Payroll, CSS baru `.act-ok` (chip emerald, `resources/css/app.css` -> perlu `npm run build`/redeploy).
 - PPh 21 TIDAK ADA di sistem (contoh gambar punya). Belum dibuat: butuh kolom `users.pph21` + `payrolls.pph21` + SQL Supabase + ubah computeTotal/slip. Opsi: isi manual per user (seperti BPJS). Hitung otomatis pajak = urusan aturan pajak, perlu keputusan user/akuntan. Tanyakan user.
 - Sort "Total tertinggi/terendah" diganti label "Gaji bersih tertinggi/terendah".
+
+## CEK: PDF KUNJUNGAN + PETA RUTE A-B-C (2026-12-15) — hanya cek, tanpa ubah kode
+1. Pertanyaan user: menu Kunjungan bisa download PDF berisi "sales A, tanggal sekian, peta titik A -> B -> C"? JAWAB: SUDAH ADA (lihat bagian "PDF KUNJUNGAN PER SALES + PETA STATIS" 2026-12-14).
+2. Tombol "Unduh PDF + peta": `visits/manage.blade.php` (admin + atasan) dan `karyawan/visits/index.blade.php` (sales). Di admin/atasan tombol MUNCUL hanya bila filter Sales (`user_id`) sudah dipilih. Tanpa pilih sales = tombol tidak ada.
+3. Isi PDF per hari: judul tanggal, peta (pin A,B,C urut + garis rute OSRM), tabel Titik/Customer/Tujuan/Masuk/Keluar/Durasi/Status. Rentang maks 31 hari.
+4. Batas: peta hanya `PDF_MAP_MAX` (default 5) hari pertama + waktu `PDF_MAP_BUDGET` 12 dtk; sisanya tabel tanpa peta (ada catatan di PDF). `vercel.json` belum set `maxDuration` -> risiko timeout. Titik peta = lokasi check-in kunjungan saja; "jarak (garis lurus)" di judul hari beda dengan jarak jalan di Laporan Rute Rinci.
+5. Belum dites jalan di app asli.
+
+## FILTER KUNJUNGAN ADMIN/ATASAN: TANGGAL PETA DIGABUNG KE DARI-SAMPAI (2026-12-15) — SUDAH DIKODE, BELUM DITES
+1. Permintaan user: kolom "Tanggal (untuk peta rute)" dibuang, digabung ke Dari + Sampai.
+2. Aturan peta: Dari = Sampai (satu hari) + satu sales = rute A,B,C + garis + tombol Laporan rute rinci. Dari = Sampai tanpa sales = peta semua sales warna per sales. Rentang banyak hari + satu sales = pin urut waktu TANPA garis (maks 300 titik, `RouteBuilder::forVisits`, sama seperti menu sales). Rentang banyak hari tanpa sales = tidak ada peta (tabel + rekap saja). Atasan: sales di luar bawahan = tanpa peta.
+3. Param lama `date` (link dari dashboard insights, detail absensi) tetap jalan: di controller diubah jadi from = to = date.
+4. Tombol Unduh PDF + peta: hanya pakai from/to. Hanya from atau hanya to: controller PDF isi default (to = hari ini / from = awal bulan).
+5. File: `Admin/VisitController`, `Atasan/VisitController`, `visits/manage.blade.php`. Tanpa SQL, tanpa npm build. `php artisan view:clear`.
+6. Tes: Dari = Sampai + sales = rute; tanpa sales = peta berwarna + legend; Dari 1 Des Sampai 10 Des + sales = pin tanpa garis; rentang tanpa sales = tanpa peta; klik tanggal kalender heatmap dashboard (param `date`) = peta harian; atasan bawahan saja; PDF ikut rentang.
+
+## BUG PETA TIDAK MUNCUL DI PDF (2026-12-15) — DIAGNOSA, SUDAH DIKODE, BELUM DITES
+1. Gejala: `laporan-kunjungan-testa-2026-12-09_2026-12-09.pdf` + `laporan-rute-testa-2026-12-09.pdf` tidak ada gambar peta (dicek: `pdfimages -list` kosong; legenda warna juga hilang = `$map` null di kedua PDF).
+2. Kode peta (`StaticMapImage::render`) return null diam-diam bila: (a) ekstensi GD mati, (b) tile OSM tidak terambil (timeout / HTTP error / blokir dari Vercel), (c) exception. Penyebab pasti BELUM diketahui, dugaan terkuat (a) GD tidak ada di `vercel-php` (point.md lama sudah catat "cek GD aktif").
+3. Perubahan: `StaticMapImage::$error` menyimpan alasan; PDF kini menulis "Peta tidak dibuat: <alasan>" (kunjungan sales: di catatan bawah; rute: di bawah KPI). Juga `Log::warning('StaticMapImage: ...')` ke log Vercel.
+4. File: `Services/StaticMapImage`, `Services/VisitSalesReport`, `VisitRouteReportController`, `reports/visit-sales-pdf`, `reports/route-pdf`. Tanpa SQL. `php artisan view:clear`.
+5. Langkah: deploy, unduh PDF lagi, baca alasannya. "GD tidak aktif" = ganti runtime/ubah cara render (mis. SVG -> bukan GD, atau layanan peta statis eksternal). "HTTP 403/429" = tile OSM memblokir, set `PDF_MAP_TILE_URL` ke provider sendiri. "timeout" = server tile tidak terjangkau dari Vercel.
+
+## PETA PDF TANPA GD: PETA SKEMA SVG (2026-12-15) — SUDAH DIKODE, RENDER DITES LOKAL
+1. Hasil unduh PDF Testa di produksi: "Peta tidak dibuat: ekstensi GD PHP tidak aktif di server." -> GD TIDAK ADA di `vercel-php`. Berdampak juga ke `PhotoStampService` (cap foto server) -> kemungkinan jatuh ke cadangan cap browser; cek terpisah.
+2. Perbaikan: `StaticMapImage::render()` kini, bila GD mati, membuat peta skema SVG (`renderSvg` + `buildSvg`, tanpa GD, tanpa tile): latar + grid, garis rute (OSRM bila ada, garis lurus bila tidak), pin bernomor berwarna (hijau mulai, biru kunjungan, oranye luar lokasi, abu selesai), skala jarak, teks "Peta skema (tanpa peta dasar)". Titik kembar digeser mendatar supaya A dan B sama-sama terbaca. Zoom otomatis, minimal ±250 m.
+3. Jalur GD (tile OSM) tetap ada dan dipakai otomatis bila GD aktif.
+4. Dites lokal: PHP 8.3 TANPA GD + Dompdf 3.1.4 (versi composer.lock) -> `<img src="data:image/svg+xml;base64,...">` tampil benar (2 titik kembar, rute 4 titik dengan garis). BELUM dites dengan data + OSRM di Vercel.
+5. Keterbatasan: tanpa peta dasar (jalan/nama tempat). Untuk peta dasar asli tanpa GD butuh layanan peta statis eksternal (API key / biaya) atau minta Vercel runtime lain; belum diputuskan.
+6. File: `Services/StaticMapImage`, `Services/VisitSalesReport`, `VisitRouteReportController`, `reports/visit-sales-pdf`, `reports/route-pdf`. Tanpa SQL, tanpa npm build. `php artisan view:clear`.
+7. Teks legenda PDF masih "Hijau = mulai kerja ..." (benar untuk SVG juga).
+
+## PETA DASAR TANPA GD: TILE JPEG DI DALAM SVG (2026-12-15) — SUDAH DIKODE, RENDER DITES LOKAL (tile palsu)
+1. Pertanyaan user: GD bisa diaktifkan? JAWAB: TIDAK lewat config. `vercel-php` = runtime dengan daftar ekstensi tetap (hanya `php.ini` yang bisa dioverride, tidak bisa menambah ekstensi). GD tidak ada (terbukti dari pesan PDF).
+2. Temuan tes lokal (PHP 8.3 tanpa GD + Dompdf 3.1.4): Dompdf TOLAK semua PNG tanpa GD (`The PHP GD extension is required`, exception = PDF gagal total). JPEG jalan, termasuk `<image>` JPEG di dalam SVG. `clip-path` SVG TIDAK didukung php-svg-lib (gambar bocor keluar kotak).
+3. Solusi: tanpa GD, `StaticMapImage::renderSvg` ambil tile JPEG (`services.static_map.jpeg_tile_url`), tempel sebagai `<image>` base64 di SVG + garis rute + pin + skala + atribusi. Kanvas = kelipatan tile utuh (1024x512 untuk laporan kunjungan portrait, 1024x256 untuk laporan rute) lewat `tileWindow()` supaya tile tidak bocor. Hanya body diawali `FFD8` (JPEG) yang dipakai; PNG/ gagal fetch -> otomatis jatuh ke peta skema polos (tidak crash). Cache tile kini per template URL.
+4. Env baru: `PDF_MAP_JPEG_TILE_URL` (bawaan Esri World Street Map `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}`), `PDF_MAP_JPEG_ATTRIBUTION` (bawaan "Esri, HERE, Garmin, (c) OpenStreetMap contributors"). Kosongkan URL = peta skema polos. Produksi/komersial: cek ketentuan Esri, atau pakai provider berkunci yang punya tile `.jpg` (Mapbox, MapTiler, dll).
+5. BELUM dites: ambil tile dari Vercel ke server tile asli (sandbox tanpa akses). Jika Esri memblokir/PNG -> PDF tampil peta skema polos (aman). Format tile Esri diasumsikan JPEG.
+6. File: `Services/StaticMapImage`, `config/services.php` (+ 5 file diagnosa sebelumnya). Tanpa SQL. `php artisan config:clear` + `view:clear`.
+7. Opsi lain bila ingin peta dasar tanpa batasan: pindah runtime yang punya GD, atau cetak dari browser.
+
+## HASIL TES PRODUKSI PETA ESRI + PUSATKAN PIN (2026-12-15)
+1. PDF Testa di produksi: peta dasar Esri MUNCUL (jalan, nama jalan, skala 200 m, atribusi). Berarti Vercel bisa ambil tile Esri JPEG dan pipeline SVG + tile jalan di server asli.
+2. Masalah: pin A,B menempel di pojok kiri atas peta (jendela tile dipilih dari tepi, bukan tengah). Fix: `StaticMapImage::tileWindow()` kini pakai `bestTileStart()` = pilih awal tile yang memaksimalkan margin ke tepi (titik mendekati tengah). Dites lokal: titik kembar kini di tengah. BELUM dites ulang di produksi.
+3. Catatan: A (mulai kerja) dan B (kunjungan) koordinatnya sama -> tidak ada garis rute, pin digeser berdampingan. Normal untuk data tes.
+4. File: `Services/StaticMapImage`. Tanpa SQL. Deploy + unduh PDF lagi.

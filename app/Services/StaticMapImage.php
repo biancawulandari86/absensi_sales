@@ -289,18 +289,35 @@ class StaticMapImage
                 $xs[] = $x;
                 $ys[] = $y;
             }
-            $tx = (int) floor((min($xs) - $pad) / self::TILE);
-            $ty = (int) floor((min($ys) - $pad) / self::TILE);
             $n = 2 ** $z;
-            if ($ty < 0 || $ty + $rows > $n) {
+            // Pilih jendela tile yang paling memusatkan titik: margin terkecil ke tepi dibuat sebesar mungkin
+            $bestX = $this->bestTileStart(min($xs), max($xs), $cols);
+            $bestY = $this->bestTileStart(min($ys), max($ys), $rows);
+            if ($bestY['start'] < 0 || $bestY['start'] + $rows > $n) {
                 continue;
             }
-            if (max($xs) + $pad <= ($tx + $cols) * self::TILE && max($ys) + $pad <= ($ty + $rows) * self::TILE) {
-                return ['z' => $z, 'ox' => (float) ($tx * self::TILE), 'oy' => (float) ($ty * self::TILE), 'w' => $cols * self::TILE, 'h' => $rows * self::TILE];
+            if ($bestX['margin'] >= $pad && $bestY['margin'] >= $pad) {
+                return ['z' => $z, 'ox' => (float) ($bestX['start'] * self::TILE), 'oy' => (float) ($bestY['start'] * self::TILE), 'w' => $cols * self::TILE, 'h' => $rows * self::TILE];
             }
         }
 
         return ['z' => 2, 'ox' => 0.0, 'oy' => 0.0, 'w' => $cols * self::TILE, 'h' => $rows * self::TILE];
+    }
+
+    /** Indeks tile awal (1 sumbu) yang memuat [$min,$max] dengan margin tepi terbesar. @return array{start:int,margin:float} */
+    protected function bestTileStart(float $min, float $max, int $count): array
+    {
+        $mid = ($min + $max) / 2;
+        $c = (int) round($mid / self::TILE - $count / 2);
+        $best = ['start' => $c, 'margin' => -INF];
+        foreach ([$c - 1, $c, $c + 1] as $start) {
+            $margin = min($min - $start * self::TILE, ($start + $count) * self::TILE - $max);
+            if ($margin > $best['margin']) {
+                $best = ['start' => $start, 'margin' => $margin];
+            }
+        }
+
+        return $best;
     }
 
     /** Zoom terbesar (maks 17) yang membuat semua titik muat di kanvas dengan margin. */
