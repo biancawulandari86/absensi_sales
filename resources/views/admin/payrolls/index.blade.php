@@ -95,30 +95,29 @@
         <button type="button" class="btn-primary" x-data x-on:click.prevent="$dispatch('open-modal', 'generate-payroll')">Buat Payroll</button>
     </div>
 
-    <div class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
-        <table class="w-full text-sm text-left whitespace-nowrap">
+    <div class="glass-panel rounded-3xl p-3 pay-wrap" x-data>
+        <table class="pay-table w-full text-left">
             <thead class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 <tr>
-                    <th class="py-2 pr-4 font-medium">Nama Sales</th>
-                    <th class="py-2 pr-4 font-medium text-right">Hari Kerja</th>
+                    <th class="py-2 pr-4 font-medium">Nama</th>
                     <th class="py-2 pr-4 font-medium text-center">Hadir</th>
-                    <th class="py-2 pr-4 font-medium text-right">Total Kunjungan</th>
-                    <th class="py-2 pr-4 font-medium text-right text-emerald-600 dark:text-emerald-300">Biaya Operasional</th>
+                    <th class="py-2 pr-4 font-medium text-right">Kunjungan</th>
+                    <th class="py-2 pr-4 font-medium text-right text-emerald-600 dark:text-emerald-300">Opera&shy;sional</th>
                     <th class="py-2 pr-4 font-medium text-right text-blue-600 dark:text-blue-300">Gaji Bulanan</th>
                     <th class="py-2 pr-4 font-medium text-right text-amber-600 dark:text-amber-300">Bonus</th>
                     <th class="py-2 pr-4 font-medium text-right text-violet-600 dark:text-violet-300">Total Gaji</th>
-                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">Potongan Absen</th>
-                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">BPJS Kesehatan</th>
+                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">Pot. Absen</th>
+                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">BPJS Kes</th>
                     <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">BPJS TK</th>
                     <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">PPh 21</th>
-                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">Total Potongan</th>
+                    <th class="py-2 pr-4 font-medium text-right text-rose-600 dark:text-rose-300">Total Pot.</th>
                     <th class="py-2 pr-4 font-medium text-right text-indigo-600 dark:text-indigo-300">Gaji Bersih</th>
                     <th class="py-2 font-medium">Slip</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-300/40 dark:divide-white/10 text-slate-700 dark:text-slate-200 tabular-nums">
                 @forelse($payrolls as $payroll)
-                    @php $dash = fn ($v) => (float) $v > 0 ? 'Rp ' . $rp($v) : '–'; @endphp
+                    @php $dash = fn ($v) => (float) $v > 0 ? $rp($v) : '–'; @endphp
                     <tr>
                         <td class="py-3 pr-4">
                             <a href="{{ route('admin.payrolls.show', $payroll) }}" class="flex items-center gap-3 group" title="Lihat rincian slip">
@@ -129,36 +128,47 @@
                                 </span>
                             </a>
                         </td>
-                        <td class="py-3 pr-4 text-right">{{ $payroll->total_work_days }}</td>
-                        <td class="py-3 pr-4 text-center"><span class="inline-block rounded-full px-2 py-0.5 text-xs border bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">{{ $payroll->attendance_days }}</span></td>
-                        <td class="py-3 pr-4 text-right">{{ $visitCounts[$payroll->user_id] ?? 0 }}</td>
-                        <td class="py-3 pr-4 text-right text-emerald-600 dark:text-emerald-300">Rp {{ $rp($payroll->operational_allowance) }}</td>
-                        <td class="py-3 pr-4 text-right text-blue-600 dark:text-blue-300">Rp {{ $rp($payroll->base_salary) }}</td>
-                        <td class="py-3 pr-4 text-right text-amber-600 dark:text-amber-300">Rp {{ $rp($payroll->bonus) }}</td>
-                        <td class="py-3 pr-4 text-right font-medium text-violet-600 dark:text-violet-300">Rp {{ $rp($payroll->gross) }}</td>
-                        <td class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300" title="{{ $payroll->absent_days }} hari absen">{{ $dash($payroll->leave_deduction) }}</td>
-                        <td class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->bpjs_kesehatan) }}</td>
-                        <td class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->bpjs_ketenagakerjaan) }}</td>
-                        <td class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->pph21) }}</td>
-                        <td class="py-3 pr-4 text-right font-medium text-rose-600 dark:text-rose-300">{{ $dash($payroll->total_deduction) }}</td>
-                        <td class="py-3 pr-4 text-right font-semibold text-indigo-600 dark:text-indigo-300">Rp {{ $rp($payroll->total_salary) }}</td>
-                        <td class="py-3">
-                            <div class="flex flex-col items-start gap-1.5">
-                                <a href="{{ route('admin.payrolls.download', $payroll) }}?slip=operasional" class="act-btn act-ok" title="Unduh {{ \App\Models\Payroll::SLIPS['operasional'] }}">&darr; Operasional</a>
-                                <a href="{{ route('admin.payrolls.download', $payroll) }}?slip=gaji" class="act-btn act-view" title="Unduh {{ \App\Models\Payroll::SLIPS['gaji'] }}">&darr; Bulanan</a>
-                                <a href="{{ route('admin.payrolls.download', $payroll) }}?slip=bonus" class="act-btn act-edit" title="Unduh {{ \App\Models\Payroll::SLIPS['bonus'] }}">&darr; Bonus</a>
-                                <a href="{{ route('admin.payrolls.download', $payroll) }}" class="text-xs text-slate-500 dark:text-slate-400 hover:underline" title="Ketiga slip dalam satu PDF">Unduh semua</a>
+                        <td data-label="Hadir" class="py-3 pr-4 text-center"><span class="inline-block rounded-full px-2 py-0.5 text-xs border bg-emerald-400/20 text-emerald-700 dark:text-emerald-300 border-emerald-400/30">{{ $payroll->attendance_days }}/{{ $payroll->total_work_days }}</span></td>
+                        <td data-label="Kunjungan" class="py-3 pr-4 text-right">{{ $visitCounts[$payroll->user_id] ?? 0 }}</td>
+                        <td data-label="Operasional" class="py-3 pr-4 text-right text-emerald-600 dark:text-emerald-300">{{ $rp($payroll->operational_allowance) }}</td>
+                        <td data-label="Gaji Bulanan" class="py-3 pr-4 text-right text-blue-600 dark:text-blue-300">{{ $rp($payroll->base_salary) }}</td>
+                        <td data-label="Bonus" class="py-3 pr-4 text-right text-amber-600 dark:text-amber-300">{{ $rp($payroll->bonus) }}</td>
+                        <td data-label="Total Gaji" class="py-3 pr-4 text-right font-medium text-violet-600 dark:text-violet-300">{{ $rp($payroll->gross) }}</td>
+                        <td data-label="Pot. Absen" class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300" title="{{ $payroll->absent_days }} hari absen">{{ $dash($payroll->leave_deduction) }}</td>
+                        <td data-label="BPJS Kes" class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->bpjs_kesehatan) }}</td>
+                        <td data-label="BPJS TK" class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->bpjs_ketenagakerjaan) }}</td>
+                        <td data-label="PPh 21" class="py-3 pr-4 text-right text-rose-600 dark:text-rose-300">{{ $dash($payroll->pph21) }}</td>
+                        <td data-label="Total Pot." class="py-3 pr-4 text-right font-medium text-rose-600 dark:text-rose-300">{{ $dash($payroll->total_deduction) }}</td>
+                        <td data-label="Gaji Bersih" class="py-3 pr-4 text-right font-semibold text-indigo-600 dark:text-indigo-300">{{ $rp($payroll->total_salary) }}</td>
+                        <td data-label="Slip" class="py-3">
+                            <div class="pay-slip">
+                                <button type="button" class="act-btn act-ok" x-on:click="$dispatch('preview-slip', { url: '{{ route('admin.payrolls.download', $payroll) }}', slip: 'operasional', name: @js($payroll->user->name) })">Operasional</button>
+                                <button type="button" class="act-btn act-view" x-on:click="$dispatch('preview-slip', { url: '{{ route('admin.payrolls.download', $payroll) }}', slip: 'gaji', name: @js($payroll->user->name) })">Bulanan</button>
+                                <button type="button" class="act-btn act-edit" x-on:click="$dispatch('preview-slip', { url: '{{ route('admin.payrolls.download', $payroll) }}', slip: 'bonus', name: @js($payroll->user->name) })">Bonus</button>
+                                <button type="button" class="text-xs text-slate-500 dark:text-slate-400 hover:underline" x-on:click="$dispatch('preview-slip', { url: '{{ route('admin.payrolls.download', $payroll) }}', slip: '', name: @js($payroll->user->name) })">Semua</button>
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="15" class="py-6 text-center text-slate-500">Tidak ada payroll untuk filter ini.</td></tr>
+                    <tr><td colspan="14" class="py-6 text-center text-slate-500">Tidak ada payroll untuk filter ini.</td></tr>
                 @endforelse
             </tbody>
         </table>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">Total Gaji = gaji bulanan + biaya operasional + bonus. Gaji Bersih = Total Gaji &minus; total potongan (absen + BPJS + PPh 21). Total Kunjungan = semua kunjungan sales di rentang periode payroll. Klik nama untuk rincian + koreksi slip.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-4">Angka dalam Rupiah. Total Gaji = gaji bulanan + biaya operasional + bonus. Gaji Bersih = Total Gaji &minus; total potongan (absen + BPJS + PPh 21). Total Kunjungan = semua kunjungan sales di rentang periode payroll. Klik nama untuk rincian + koreksi slip.</p>
     </div>
     <div class="mt-6">{{ $payrolls->links() }}</div>
+
+    <x-modal name="preview-slip" maxWidth="2xl">
+        <div class="p-4" x-data="{ url: '', slip: '', name: '' }"
+             x-on:preview-slip.window="url = $event.detail.url; slip = $event.detail.slip; name = $event.detail.name; $dispatch('open-modal', 'preview-slip')">
+            <h3 class="text-base font-medium text-slate-800 dark:text-white mb-3">Preview slip &middot; <span x-text="name"></span></h3>
+            <iframe title="Preview slip" class="w-full rounded-xl bg-white" style="height: 65vh" x-bind:src="show && url ? url + '?preview=1&slip=' + slip : 'about:blank'"></iframe>
+            <div class="flex justify-end gap-3 mt-3">
+                <button type="button" class="btn-glass glass-panel" x-on:click="$dispatch('close')">Tutup</button>
+                <a class="btn-primary" x-bind:href="url + '?slip=' + slip">Unduh PDF</a>
+            </div>
+        </div>
+    </x-modal>
 
     <x-modal name="generate-payroll" maxWidth="md">
         <form action="{{ route('admin.payrolls.generate') }}" method="POST" class="p-6 space-y-4">

@@ -130,7 +130,7 @@ class PayrollService
     /**
      * Generate salary slip PDF
      */
-    public function generateSlipPdf(Payroll $payroll, ?string $slip = null): \Illuminate\Http\Response
+    public function generateSlipPdf(Payroll $payroll, ?string $slip = null, bool $preview = false): \Illuminate\Http\Response
     {
         // $slip: gaji | operasional | bonus; null = ketiganya (satu halaman per slip)
         $slips = isset(Payroll::SLIPS[$slip]) ? [$slip] : array_keys(Payroll::SLIPS);
@@ -142,6 +142,13 @@ class PayrollService
             'company_name' => Setting::get('company_name', 'PT. Absensi Modern Indonesia'),
             'company_address' => Setting::get('company_address', 'Jakarta, Indonesia'),
         ];
+
+        // Preview popup: HTML dari template PDF yang sama (iframe PDF tidak tampil di banyak HP)
+        if ($preview) {
+            $html = view('pdf.salary-slip', $data)->render();
+
+            return response(str_replace('</head>', '<meta name="viewport" content="width=device-width, initial-scale=1"><style>body{padding:16px;background:#fff}</style></head>', $html));
+        }
 
         $pdf = Pdf::loadView('pdf.salary-slip', $data);
         

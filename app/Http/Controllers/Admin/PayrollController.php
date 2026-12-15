@@ -131,6 +131,6 @@ class PayrollController extends Controller
 
     public function download(Request $request, Payroll $payroll)
     {
-        return $this->payrollService->generateSlipPdf($payroll, $request->query('slip'));
+        return $this->payrollService->generateSlipPdf($payroll, $request->query('slip'), $request->boolean('preview'));
     }
 }
