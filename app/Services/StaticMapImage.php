@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Gambar peta statis untuk PDF (Dompdf tidak bisa jalankan Leaflet).
  * Tempel tile OSM jadi satu kanvas GD, gambar garis rute + pin bernomor, hasil PNG data URI.
- * Gagal (GD mati / tile tidak terjangkau) = return null, PDF tetap jalan tanpa peta.
+ * GD mati = peta skema SVG (titik + garis, tanpa peta dasar). Tile tidak terjangkau / error = return null, PDF tetap jalan tanpa peta.
  */
 class StaticMapImage
 {
@@ -34,12 +34,6 @@ class StaticMapImage
     public function render(array $points, int $width = 900, int $height = 340, bool $line = true): ?string
     {
         $this->error = null;
-        if (! $this->available()) {
-            $this->error = 'ekstensi GD PHP tidak aktif di server';
-            Log::warning('StaticMapImage: ' . $this->error);
-
-            return null;
-        }
 
         $points = array_values(array_filter($points, fn ($p) => isset($p['lat'], $p['lng'])
             && Geo::validCoordinates((float) $p['lat'], (float) $p['lng'])));
@@ -47,6 +41,11 @@ class StaticMapImage
             $this->error = 'tidak ada titik dengan koordinat valid';
 
             return null;
+        }
+
+        // Tanpa GD (mis. vercel-php): peta skema SVG (Dompdf bisa render SVG tanpa GD). Titik + garis rute, tanpa peta dasar.
+        if (! $this->available()) {
+            return $this->renderSvg($points, $width, $height, $line);
         }
 
         try {
@@ -102,6 +101,132 @@ class StaticMapImage
 
             return null;
         }
+    }
+
+    /** Peta skema SVG (tanpa GD, tanpa tile). Garis rute ikut jalan (OSRM) bila tersedia. */
+    protected function renderSvg(array $points, int $width, int $height, bool $line): ?string
+    {
+        try {
+            $path = $line && count($points) > 1 ? ($this->roadPath($points) ?? $this->straightPath($points)) : [];
+
+            return 'data:image/svg+xml;base64,' . base64_encode($this->buildSvg($points, $path, $width, $height));
+        } catch (\Throwable $e) {
+            $this->error = 'error ' . class_basename($e) . ': ' . mb_substr($e->getMessage(), 0, 120);
+            Log::warning('StaticMapImage SVG gagal: ' . $e->getMessage());
+
+            return null;
+        }
+    }
+
+    /**
+     * Susun SVG: latar + grid, garis rute (putih + biru), pin bernomor, skala jarak.
+     * Murni hitungan (tanpa HTTP/GD) supaya bisa dites sendiri.
+     *
+     * @param  array  $points  [['lat','lng','label','type'], ...]
+     * @param  array  $path    [[lat,lng], ...] jalur garis (boleh kosong)
+     */
+    public function buildSvg(array $points, array $path, int $width, int $height): string
+    {
+        $ll = array_map(fn ($p) => [(float) $p['lat'], (float) $p['lng']], $points);
+        $all = array_merge($ll, $path);
+        $z = 20;
+
+        $xs = $ys = [];
+        foreach ($all as [$lat, $lng]) {
+            [$x, $y] = $this->px($lat, $lng, $z);
+            $xs[] = $x;
+            $ys[] = $y;
+        }
+        $midLat = array_sum(array_column($ll, 0)) / count($ll);
+        $mpp0 = 40075016.686 * cos(deg2rad($midLat)) / (self::TILE * (2 ** $z)); // meter per piksel dunia
+        $minSpan = 500 / max($mpp0, 1e-9); // minimal ±250 m supaya titik kembar tidak diperbesar tak hingga
+        $spanX = max(max($xs) - min($xs), $minSpan);
+        $spanY = max(max($ys) - min($ys), $minSpan * $height / $width);
+        $cx = (min($xs) + max($xs)) / 2;
+        $cy = (min($ys) + max($ys)) / 2;
+
+        $pad = 50;
+        $scale = min(($width - 2 * $pad) / $spanX, ($height - 2 * $pad) / $spanY);
+        $to = function (float $lat, float $lng) use ($z, $cx, $cy, $scale, $width, $height): array {
+            [$x, $y] = $this->px($lat, $lng, $z);
+
+            return [round(($x - $cx) * $scale + $width / 2, 1), round(($y - $cy) * $scale + $height / 2, 1)];
+        };
+
+        $o = [];
+        $o[] = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $width . '" height="' . $height . '" viewBox="0 0 ' . $width . ' ' . $height . '">';
+        $o[] = '<rect x="0" y="0" width="' . $width . '" height="' . $height . '" fill="#eef2f7"/>';
+        for ($gx = 50; $gx < $width; $gx += 50) {
+            $o[] = '<line x1="' . $gx . '" y1="0" x2="' . $gx . '" y2="' . $height . '" stroke="#dde4ee" stroke-width="1"/>';
+        }
+        for ($gy = 50; $gy < $height; $gy += 50) {
+            $o[] = '<line x1="0" y1="' . $gy . '" x2="' . $width . '" y2="' . $gy . '" stroke="#dde4ee" stroke-width="1"/>';
+        }
+
+        // Garis rute (maks ±400 titik)
+        if (count($path) > 1) {
+            $step = max(1, (int) ceil(count($path) / 400));
+            $d = '';
+            foreach ($path as $i => [$lat, $lng]) {
+                if ($i % $step !== 0 && $i !== count($path) - 1) {
+                    continue;
+                }
+                [$x, $y] = $to($lat, $lng);
+                $d .= ($d === '' ? 'M' : ' L') . $x . ' ' . $y;
+            }
+            $o[] = '<path d="' . $d . '" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
+            $o[] = '<path d="' . $d . '" fill="none" stroke="#4a90e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+        }
+
+        // Pin: titik yang menumpuk digeser mendatar supaya semua huruf terbaca
+        $placed = [];
+        $pins = [];
+        foreach ($points as $i => $p) {
+            [$x, $y] = $to((float) $p['lat'], (float) $p['lng']);
+            $n = 0;
+            foreach ($placed as [$px, $py]) {
+                if (abs($px - $x) < 18 && abs($py - $y) < 18) {
+                    $n++;
+                }
+            }
+            $placed[] = [$x, $y];
+            $pins[] = [$x + $n * 26, $y, (string) ($p['label'] ?? ''), (string) ($p['type'] ?? 'visit')];
+        }
+        foreach ($pins as [$x, $y, $label, $type]) {
+            $color = match ($type) {
+                'start' => '#059669',
+                'end' => '#475569',
+                'off' => '#f59e0b',
+                default => '#4a90e2',
+            };
+            $label = htmlspecialchars($label, ENT_XML1);
+            $o[] = '<circle cx="' . $x . '" cy="' . $y . '" r="16" fill="#ffffff"/>';
+            $o[] = '<circle cx="' . $x . '" cy="' . $y . '" r="13" fill="' . $color . '"/>';
+            $o[] = '<text x="' . $x . '" y="' . ($y + 4.5) . '" text-anchor="middle" font-family="Helvetica" font-weight="bold" font-size="' . (strlen($label) > 1 ? 11 : 13) . '" fill="#ffffff">' . $label . '</text>';
+        }
+
+        // Skala jarak (kiri bawah)
+        $mPerPx = $mpp0 / $scale;
+        $bar = 0;
+        foreach ([10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000] as $m) {
+            if ($m / $mPerPx <= 160) {
+                $bar = $m;
+            }
+        }
+        if ($bar) {
+            $len = round($bar / $mPerPx, 1);
+            $label = $bar >= 1000 ? ($bar / 1000) . ' km' : $bar . ' m';
+            $y = $height - 18;
+            $o[] = '<line x1="14" y1="' . $y . '" x2="' . (14 + $len) . '" y2="' . $y . '" stroke="#334155" stroke-width="3"/>';
+            $o[] = '<line x1="14" y1="' . ($y - 5) . '" x2="14" y2="' . ($y + 5) . '" stroke="#334155" stroke-width="2"/>';
+            $o[] = '<line x1="' . (14 + $len) . '" y1="' . ($y - 5) . '" x2="' . (14 + $len) . '" y2="' . ($y + 5) . '" stroke="#334155" stroke-width="2"/>';
+            $o[] = '<text x="' . (14 + $len + 8) . '" y="' . ($y + 4) . '" font-family="Helvetica" font-size="11" fill="#334155">' . $label . '</text>';
+        }
+        $o[] = '<text x="' . ($width - 10) . '" y="' . ($height - 10) . '" text-anchor="end" font-family="Helvetica" font-size="10" fill="#64748b">Peta skema (tanpa peta dasar)</text>';
+        $o[] = '<rect x="0.5" y="0.5" width="' . ($width - 1) . '" height="' . ($height - 1) . '" fill="none" stroke="#cbd5e1" stroke-width="1"/>';
+        $o[] = '</svg>';
+
+        return implode('', $o);
     }
 
     /** Zoom terbesar (maks 17) yang membuat semua titik muat di kanvas dengan margin. */
