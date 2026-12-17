@@ -56,34 +56,66 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {{-- Ranking kunjungan terbanyak --}}
-        <div class="lg:col-span-7 glass-panel liquid-card rounded-3xl p-6">
+        {{-- Ranking kunjungan terbanyak: bar horizontal, terbanyak paling atas --}}
+        @php
+            $top = $i['ranking']->sortByDesc(fn ($r) => [$r->total, $r->done])->values()->take(10);
+            $axisMax = max(1, (int) $i['max']);
+            $step = max(1, (int) ceil($axisMax / 4));
+            $axisEnd = (int) (ceil($axisMax / $step) * $step);
+            $ticks = range(0, $axisEnd, $step);
+        @endphp
+        <div class="lg:col-span-7 glass-panel liquid-card rounded-3xl p-6 flex flex-col">
             <div class="flex items-center justify-between mb-5">
                 <h3 class="text-base font-medium text-slate-800 dark:text-white">Kunjungan terbanyak per sales</h3>
                 <a href="{{ route($prefix . '.visits.index', $range) }}" class="text-xs text-primary hover:underline">Semua kunjungan</a>
             </div>
-            <div class="space-y-4">
-                @forelse($i['ranking'] as $idx => $r)
-                    @php $pos = $idx + 1; @endphp
-                    <a href="{{ route($prefix . '.visits.index', $range + ['user_id' => $r->user->id]) }}" class="block hover:opacity-80">
-                        <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 shrink-0 rounded-full border flex items-center justify-center text-xs font-semibold text-slate-800 dark:text-white {{ $r->total > 0 && isset($medal[$pos]) ? 'bg-gradient-to-br ' . $medal[$pos] : 'bg-slate-300/20 dark:bg-white/5 border-slate-400/30 dark:border-white/15' }}">{{ $pos }}</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex justify-between text-sm mb-1.5">
-                                    <span class="text-slate-800 dark:text-white truncate">{{ $r->user->name }}</span>
-                                    <span class="font-semibold text-slate-800 dark:text-white shrink-0 ml-2">{{ $r->total }}</span>
-                                </div>
-                                <div class="w-full h-2.5 rounded-full bg-slate-300/60 dark:bg-slate-800/60 border border-slate-400/30 dark:border-white/15 overflow-hidden">
-                                    <div class="h-full bg-primary rounded-full" style="width: {{ $r->total / $i['max'] * 100 }}%"></div>
-                                </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ $r->done }} selesai &middot; {{ $r->customers }} customer{{ $r->off_location ? ' · ' . $r->off_location . ' di luar lokasi' : '' }}{{ $r->forgot_checkout ? ' · ' . $r->forgot_checkout . ' lupa check-out' : '' }}</p>
-                            </div>
+
+            @if($top->isEmpty())
+                <p class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">Belum ada sales.</p>
+            @else
+                <div class="flex-1 flex flex-col">
+                    <div class="relative flex-1 flex flex-col justify-around gap-3 min-h-[12rem]">
+                        {{-- garis bantu sumbu --}}
+                        <div class="absolute inset-y-0 left-28 sm:left-36 right-2 pointer-events-none" aria-hidden="true">
+                            @foreach($ticks as $t)
+                                <span class="absolute inset-y-0 border-l border-dashed border-slate-400/25 dark:border-white/10" style="left: {{ $t / $axisEnd * 100 }}%"></span>
+                            @endforeach
                         </div>
-                    </a>
-                @empty
-                    <p class="text-sm text-slate-500 dark:text-slate-400 py-6 text-center">Belum ada sales.</p>
-                @endforelse
-            </div>
+
+                        @foreach($top as $r)
+                            @php
+                                $pct = $r->total / $axisEnd * 100;
+                                $detail = $r->done . ' selesai · ' . $r->customers . ' customer'
+                                    . ($r->off_location ? ' · ' . $r->off_location . ' di luar lokasi' : '')
+                                    . ($r->forgot_checkout ? ' · ' . $r->forgot_checkout . ' lupa check-out' : '');
+                            @endphp
+                            <a href="{{ route($prefix . '.visits.index', $range + ['user_id' => $r->user->id]) }}"
+                               title="{{ $detail }}"
+                               class="relative flex items-center gap-3 hover:opacity-80">
+                                <span class="w-28 sm:w-36 shrink-0 text-sm text-slate-700 dark:text-slate-200 truncate">{{ $r->user->name }}</span>
+                                <div class="relative flex-1 h-7">
+                                    @if($r->total > 0)
+                                        <div class="absolute inset-y-0 left-0 rounded-md bg-primary/85 dark:bg-primary" style="width: {{ max($pct, 1.5) }}%"></div>
+                                    @endif
+                                    <span class="absolute top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-800 dark:text-white whitespace-nowrap"
+                                          style="left: calc({{ $r->total > 0 ? max($pct, 1.5) : 0 }}% + 8px)">{{ $r->total }}</span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+
+                    {{-- sumbu bawah --}}
+                    <div class="relative h-5 mt-2 ml-28 sm:ml-36 mr-2 text-[11px] text-slate-500 dark:text-slate-400" aria-hidden="true">
+                        @foreach($ticks as $t)
+                            <span class="absolute -translate-x-1/2" style="left: {{ $t / $axisEnd * 100 }}%">{{ $t }}</span>
+                        @endforeach
+                    </div>
+                </div>
+
+                @if($i['ranking']->count() > $top->count())
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-3">Menampilkan 10 teratas dari {{ $i['ranking']->count() }} sales.</p>
+                @endif
+            @endif
         </div>
 
         {{-- Kalender 1 bulan --}}
