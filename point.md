@@ -677,3 +677,4 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 2. Pengaturan > Kendaraan: pemakai hanya atasan (atau kosong). Kendaraan lama milik sales: ganti pemakai saat diedit.
 3. Klaim lama sales TIDAK dihapus, tetap ada di admin (yang pending masih bisa ditolak/disetujui).
 4. Controller + view tetap di folder `Karyawan` (dipakai atasan). Tanpa SQL baru. `php artisan view:clear` + `route:clear`.
+5b. Tombol dokumen pengumuman hanya nama file (tanpa awalan "PDF:" / "Buka PDF:"), admin + sales (2026-12-23).

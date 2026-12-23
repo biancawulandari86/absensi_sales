@@ -22,7 +22,7 @@
                 <p class="mt-3 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">{{ $a->body }}</p>
                 <div class="mt-4 flex flex-wrap items-center gap-2">
                     @if($a->file_path)
-                        <a href="{{ $a->file_url }}" target="_blank" rel="noopener" class="btn-glass glass-panel text-sm break-all">PDF: {{ $a->file_name }}</a>
+                        <a href="{{ $a->file_url }}" target="_blank" rel="noopener" class="btn-glass glass-panel text-sm break-all">{{ $a->file_name }}</a>
                     @endif
                     <button type="button" class="act-btn act-edit" x-data x-on:click.prevent="$dispatch('open-modal', 'ann-{{ $a->id }}')">Edit</button>
                     <form id="del-ann-{{ $a->id }}" action="{{ route('admin.announcements.destroy', $a) }}" method="POST">

@@ -17,7 +17,7 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400">{{ $a->created_at->translatedFormat('d F Y') }}</p>
                             <p class="mt-2 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">{{ $a->body }}</p>
                             @if($a->file_path)
-                                <a href="{{ $a->file_url }}" target="_blank" rel="noopener" class="btn-glass glass-panel text-sm mt-3 inline-block break-all">Buka PDF: {{ $a->file_name }}</a>
+                                <a href="{{ $a->file_url }}" target="_blank" rel="noopener" class="btn-glass glass-panel text-sm mt-3 inline-block break-all">{{ $a->file_name }}</a>
                             @endif
                         </article>
                     @endforeach
