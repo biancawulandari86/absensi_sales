@@ -671,3 +671,9 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 3. File: model `Announcement`, `Admin/AnnouncementController`, view `admin/announcements/index`, `karyawan/dashboard`, sidebar admin, `routes/web.php`, migration `2026_12_23_100000`.
 4. WAJIB jalankan `supabase/16_pengumuman.sql` SEBELUM deploy, lalu `php artisan view:clear`.
 5. PDF di disk `supabase` (URL publik, sama seperti lampiran izin).
+
+## KLAIM BBM HANYA ATASAN (2026-12-23)
+1. Menu + route `karyawan.bbm.*` dihapus (sales buka `/karyawan/bbm` = 404). Atasan tetap lewat `atasan.saya.bbm.*`, admin tetap review.
+2. Pengaturan > Kendaraan: pemakai hanya atasan (atau kosong). Kendaraan lama milik sales: ganti pemakai saat diedit.
+3. Klaim lama sales TIDAK dihapus, tetap ada di admin (yang pending masih bisa ditolak/disetujui).
+4. Controller + view tetap di folder `Karyawan` (dipakai atasan). Tanpa SQL baru. `php artisan view:clear` + `route:clear`.

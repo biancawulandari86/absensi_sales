@@ -213,12 +213,6 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::get('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'show'])->name('cuti.show');
     Route::delete('/cuti/{leave}', [App\Http\Controllers\Karyawan\CutiController::class, 'destroy'])->name('cuti.destroy');
 
-    // Klaim BBM (foto nota + odometer, di-ACC admin)
-    Route::get('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'index'])->name('bbm.index');
-    Route::get('/bbm/create', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'create'])->name('bbm.create');
-    Route::post('/bbm', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'store'])->name('bbm.store');
-    Route::get('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'show'])->name('bbm.show');
-    Route::delete('/bbm/{claim}', [App\Http\Controllers\Karyawan\FuelClaimController::class, 'destroy'])->name('bbm.destroy');
 
     // Payroll
     Route::get('/payrolls', [App\Http\Controllers\Karyawan\PayrollController::class, 'index'])->name('payrolls.index');

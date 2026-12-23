@@ -74,10 +74,10 @@ class VehicleController extends Controller
         return $data;
     }
 
-    /** Pemakai kendaraan: sales dan atasan. */
+    /** Pemakai kendaraan: atasan saja (sales tidak klaim BBM). */
     protected function drivers()
     {
-        return User::whereHas('role', fn ($q) => $q->whereIn('name', ['karyawan', 'atasan']))
+        return User::whereHas('role', fn ($q) => $q->where('name', 'atasan'))
             ->orderBy('name')->get(['id', 'name', 'employee_id']);
     }
 }

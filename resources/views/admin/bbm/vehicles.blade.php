@@ -74,7 +74,7 @@
                         <input type="number" name="km_per_liter" value="{{ $mine ? old('km_per_liter') : ($v?->km_per_liter) }}" min="1" max="99" step="0.1" required class="glass-input w-full mt-1">
                     </label>
                 </div>
-                <label class="block text-xs text-slate-500 dark:text-slate-400">Pemakai (sales / atasan)
+                <label class="block text-xs text-slate-500 dark:text-slate-400">Pemakai (atasan)
                     <select name="user_id" class="glass-input w-full mt-1">
                         <option value="">Belum dipasang</option>
                         @foreach($users as $u)
