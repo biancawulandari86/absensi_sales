@@ -11,7 +11,7 @@
 | Aksen | `#4a90e2` (Tailwind `primary`). Gradient tombol/avatar: `#4a90e2 → #6366f1` |
 | Canvas dark | `linear-gradient(135deg,#0b1120,#0f172a 45%,#131c31)` + 2 orb ambient |
 | Canvas light | `linear-gradient(135deg,#e0eaf5,#cfdceb 45%,#dfe8f3)` |
-| Navigasi | Sidebar glass ikon-saja dengan **notch melengkung**; item aktif menampilkan label. Mobile (<md): drawer glass lewat tombol hamburger |
+| Navigasi | Sidebar glass ikon-saja dengan **notch melengkung**; item aktif menampilkan label. Mobile (<md): tab bar glass di bawah (ikon + label, geser samping, menu aktif otomatis di tengah). Tabel di HP otomatis jadi kartu (`mobile-tables.js`, `.m-cards`): tabel wajib punya `<thead>` |
 | Header | 3 kolom: kiri nama app + role, tengah judul halaman (`$header`), kanan pill (toggle tema + avatar → menu Profile/Logout) |
 | Kartu | `glass-panel liquid-card rounded-3xl` (KPI p-5, panel p-6) |
 | Aksi cepat | `glass-panel liquid-card liquid-pill-btn` (pill penuh) |
@@ -30,7 +30,7 @@
 | `.btn-primary` | Tombol utama (pill, gradient aksen). Komponen `<x-primary-button>` |
 | `.btn-glass` | Tombol sekunder, dipasangkan `glass-panel`. Komponen `<x-secondary-button>` |
 | `.glass-input` | Input glass. Komponen `<x-text-input>` |
-| `.glass-sidebar*`, `.glass-drawer` | Sidebar desktop (notch) dan drawer mobile |
+| `.glass-sidebar*`, `.mobile-tabbar` | Sidebar desktop (notch) dan tab bar bawah mobile |
 | `.glass-swal` | Popup SweetAlert |
 
 Warna ikon KPI (gradient `from-X-400/25 to-Y/20` + border `X-400/35`): biru=karyawan/umum, emerald=hadir/sukses, amber=pending/telat, indigo/violet=uang & laporan.
@@ -61,7 +61,7 @@ Status badge: `rounded-full px-2 py-0.5 text-xs` + `bg-{warna}-400/20 text-{warn
 | Dropdown custom lain (menu user, dll) | `glass-panel rounded-2xl`, item `hover:bg-primary/10`, tutup lewat klik luar (`@click.away`) |
 | Date/time/month input | Otomatis jadi picker glass oleh `resources/js/glass-picker.js` (kalender Senin-Minggu, pilih bulan, kolom jam:menit). Input asli tetap ada tersembunyi (nilai `YYYY-MM-DD`, `HH:MM`, `YYYY-MM`, sama dengan native) jadi `name`, `required`, `old()`, `x-model`, event jalan normal. Panel `position: fixed` (tidak terpotong `overflow-hidden`). Pengecualian: atribut `data-native` atau di dalam `[data-native-selects]`. Tulis `<input type="date">` biasa, jangan bikin picker sendiri. Belum ada dukungan `min`/`max`/`step`. Tahun saja (tanpa bulan/tanggal): tulis `<input type="text" data-year name="year" value="2026">`, jadi picker glass kisi 12 tahun (panah geser 12 tahun, tombol "Tahun ini"), nilai `YYYY`. Dipakai di Cuti (Saldo tahun) |
 | Input angka | Tanpa panah naik/turun (CSS global), scroll mouse tidak mengubah nilai |
-| Brand/nama app/role | Tidak ditampilkan di header/drawer (kiri atas kosong, hanya tombol hamburger di mobile). Role tidak ditampilkan di layout (dropdown avatar hanya nama + email). Judul tab dari `APP_NAME` (default `Absensi`) |
+| Brand/nama app/role | Tidak ditampilkan di header/drawer (kiri atas kosong). Role tidak ditampilkan di layout (dropdown avatar hanya nama + email). Judul tab dari `APP_NAME` (default `Absensi`) |
 | Menambah select baru | Tulis `<select>` biasa dengan class lebar (`w-full`, `mt-1`, dst; class layout disalin ke pembungkus). Jangan bikin dropdown buatan sendiri |
 | Pencarian di dropdown | Otomatis: panel punya kolom cari `.gs-search` (sticky, pil glass) bila opsi >= 8 (provinsi, kab/kota, kecamatan, daftar customer panjang). Cocok di bagian mana pun teks, tanpa peduli huruf besar/kecil; panah + Enter + Esc jalan; fokus otomatis hanya di perangkat mouse (di HP keyboard menutupi daftar). Paksa dengan `data-search`, matikan dengan `data-no-search` |
 

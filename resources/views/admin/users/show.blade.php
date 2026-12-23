@@ -18,7 +18,7 @@
     </x-slot>
 
     <div class="max-w-4xl">
-        <div class="mb-6 flex items-center justify-between">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('admin.users.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">← Kembali ke User</a>
             <div class="flex gap-2">
                 <a href="{{ route('admin.users.edit', $user) }}" 

@@ -5,6 +5,7 @@ import { initSidebarNotch } from './sidebar-notch';
 import { initGlassSelects } from './glass-select';
 import { initGlassPickers } from './glass-picker';
 import { initMaps } from './route-map';
+import { initMobileTables } from './mobile-tables';
 import { registerCapture } from './capture-form';
 
 window.Alpine = Alpine;
@@ -14,6 +15,11 @@ Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
     initSidebarNotch();
+    initMobileTables();
+    // tab bar mobile: geser supaya menu aktif terlihat di tengah
+    const bar = document.getElementById('mobile-tabbar');
+    const tab = bar?.querySelector('a.glass-nav-active');
+    if (tab) bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
     initGlassSelects();
     initGlassPickers();
     initMaps();
@@ -21,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let raf = 0;
     new MutationObserver(() => {
         if (raf) return;
-        raf = requestAnimationFrame(() => { raf = 0; initGlassSelects(); initGlassPickers(); initMaps(); });
+        raf = requestAnimationFrame(() => { raf = 0; initGlassSelects(); initGlassPickers(); initMaps(); initMobileTables(); });
     }).observe(document.body, { childList: true, subtree: true });
 
     // input angka: tanpa panah naik/turun (CSS) dan scroll mouse tidak mengubah nilai

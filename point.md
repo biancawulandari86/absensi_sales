@@ -82,7 +82,7 @@ Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + 
 
 ## Keputusan tetap
 - Font Outfit. Dark default, toggle `localStorage.darkMode`. Aksen `#4a90e2`. Tailwind `darkMode: 'class'`.
-- Sidebar notch (desktop), drawer (mobile). PDF dan `welcome.blade.php` tidak diubah.
+- Sidebar notch (desktop), tab bar bawah (mobile). PDF dan `welcome.blade.php` tidak diubah.
 
 ## Login redesign (2026-12-07)
 - Login diganti sesuai zip `stitch_website_ui_kit_design__1_`: halaman mandiri, dark terkunci, kartu glass, tombol pill putih, tombol mata password.
@@ -645,3 +645,18 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 2. Masalah: pin A,B menempel di pojok kiri atas peta (jendela tile dipilih dari tepi, bukan tengah). Fix: `StaticMapImage::tileWindow()` kini pakai `bestTileStart()` = pilih awal tile yang memaksimalkan margin ke tepi (titik mendekati tengah). Dites lokal: titik kembar kini di tengah. BELUM dites ulang di produksi.
 3. Catatan: A (mulai kerja) dan B (kunjungan) koordinatnya sama -> tidak ada garis rute, pin digeser berdampingan. Normal untuk data tes.
 4. File: `Services/StaticMapImage`. Tanpa SQL. Deploy + unduh PDF lagi.
+
+## TAB BAR BAWAH DI HP (2026-12-23)
+1. Permintaan: di browser HP sidebar jadi tombol per menu di bagian bawah.
+2. Layar < 768px: drawer + tombol hamburger DIHAPUS, diganti tab bar bawah (ikon + label, semua menu, geser samping, menu aktif otomatis di tengah). Tersembunyi saat keyboard HP terbuka. Aman untuk safe area iPhone (`viewport-fit=cover`). Desktop/tablet >= 768px tidak berubah.
+3. File: `layouts/app.blade.php`, `resources/css/app.css` (`.mobile-tabbar`, `.mobile-main`), `resources/js/app.js`, `design.md`. Menu tetap dari `layouts/sidebar/{role}`. Tanpa SQL.
+4. WAJIB `npm run build` (Vercel otomatis saat deploy) + `php artisan view:clear`.
+5. BELUM dites di HP asli. Opsi lanjutan: 4 menu utama + tombol "Lainnya".
+
+## RAPIKAN HALAMAN DI HP (2026-12-23)
+1. Semua tabel di layar < 768px jadi kartu (label kolom di atas nilai), tanpa geser samping: `resources/js/mobile-tables.js` + CSS `.m-cards`. Tabel payroll admin tetap pakai `.pay-table` lama.
+2. Header HP: judul halaman rata kiri, tidak terpotong lagi.
+3. Dites di sandbox: app Laravel jalan + Postgres + data contoh, lebar 360px, 3 role. BELUM dites di HP asli.
+4. Perlu `npm run build` + `php artisan view:clear`.
+5. Fix kecil: tombol header detail user turun baris (`admin/users/show`).
+6. TEMUAN: catatan 2026-12-15 "tanggal peta digabung ke Dari-Sampai" TIDAK ada di kode zip ini (`visits/manage.blade.php` masih punya "Tanggal (untuk peta rute)"). Belum diubah; tanya user.

@@ -181,17 +181,27 @@ html.dark .ambient-orb-2 { background: radial-gradient(circle, rgba(99,102,241,0
     }
     .glass-sidebar nav a:hover .nav-tooltip { opacity: 1; transform: translateX(0); }
 
-    /* mobile drawer: item selalu tampil label, tanpa notch */
-    .glass-drawer nav a {
-        display: flex; align-items: center; gap: 0.875rem; padding: 0.7rem 1rem; border-radius: 1rem;
-        font-size: 0.9rem; color: #334155;
+    /* ---------- Mobile (<768px): tab bar bawah ---------- */
+    .mobile-tabbar.glass-panel {
+        position: fixed; z-index: 40;
+        left: calc(0.5rem + env(safe-area-inset-left, 0px));
+        right: calc(0.5rem + env(safe-area-inset-right, 0px));
+        bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+        display: flex; gap: 0.25rem; padding: 0.375rem; border-radius: 1.5rem;
+        overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
     }
-    html.dark .glass-drawer nav a { color: #cbd5e1; }
-    .glass-drawer nav a svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
-    .glass-drawer nav a.glass-nav-active { background: rgba(74,144,226,0.16); color: #0f172a; font-weight: 500; }
-    html.dark .glass-drawer nav a.glass-nav-active { color: #f8fafc; }
-    .glass-drawer nav a .nav-label { max-width: none; opacity: 1; }
-    .glass-drawer nav a .nav-tooltip { display: none; }
+    .mobile-tabbar::-webkit-scrollbar { display: none; }
+    .mobile-tabbar a {
+        flex: 1 0 4.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.25rem; min-height: 3.5rem; padding: 0.375rem 0.25rem; border-radius: 1.125rem;
+        font-size: 0.6875rem; line-height: 1.15; text-align: center; color: #334155;
+    }
+    html.dark .mobile-tabbar a { color: #cbd5e1; }
+    .mobile-tabbar a svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; }
+    .mobile-tabbar a.glass-nav-active { background: rgba(74,144,226,0.18); color: #0f172a; font-weight: 500; }
+    html.dark .mobile-tabbar a.glass-nav-active { color: #f8fafc; }
+    .mobile-tabbar a.glass-nav-active svg { color: #4a90e2; }
+    .mobile-tabbar .nav-tooltip { display: none; }
 
     /* ---------- SweetAlert ---------- */
     .glass-swal {
@@ -603,4 +613,32 @@ body.login-app {
     .pay-table td:first-child, .pay-table td:last-child, .pay-table td[colspan] { grid-column: 1 / -1; }
     .pay-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; opacity: .65; text-transform: uppercase; }
     .pay-slip { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+
+/* ---------- Ruang untuk tab bar bawah (mobile) ---------- */
+@media (max-width: 767px) {
+    .glass-app .mobile-main { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+    body.glass-app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+}
+/* keyboard HP terbuka: sembunyikan tab bar supaya tidak menutupi isian */
+@media (max-width: 767px) and (pointer: coarse) {
+    body.glass-app:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea):focus) .mobile-tabbar { display: none; }
+}
+
+/* ---------- HP: tabel -> kartu (mobile-tables.js) ---------- */
+@media (max-width: 767px) {
+    .glass-app table.m-cards, .glass-app table.m-cards :is(tbody, tfoot) { display: block; width: 100%; min-width: 0 !important; }
+    .glass-app table.m-cards thead { display: none; }
+    .glass-app table.m-cards tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding: 1rem; }
+    .glass-app table.m-cards tr + tr { border-top: 1px solid rgba(148,163,184,0.3); }
+    .glass-app table.m-cards td {
+        display: block; min-width: 0; max-width: none; padding: 0 !important; border: 0;
+        text-align: left !important; white-space: normal !important; overflow-wrap: anywhere;
+    }
+    .glass-app table.m-cards td:first-child, .glass-app table.m-cards td[colspan], .glass-app table.m-cards td:last-child:not([data-label]),
+    .glass-app table.m-cards td[data-label="Aksi"] { grid-column: 1 / -1; }
+    .glass-app table.m-cards td[data-label]:not(:first-child)::before {
+        content: attr(data-label); display: block; margin-bottom: 0.125rem; font-size: 0.6875rem; font-weight: 400; opacity: 0.65;
+    }
+    .glass-app table.m-cards td .flex { flex-wrap: wrap; justify-content: flex-start; }
 }

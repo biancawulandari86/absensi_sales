@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-data="{ darkMode: (() => { try { return localStorage.getItem('darkMode') !== 'false'; } catch (e) { return true; } })(), sideOpen: false }" x-init="$watch('darkMode', val => (() => { try { localStorage.setItem('darkMode', val); } catch (e) {} })())" :class="{ 'dark': darkMode }" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" x-data="{ darkMode: (() => { try { return localStorage.getItem('darkMode') !== 'false'; } catch (e) { return true; } })() }" x-init="$watch('darkMode', val => (() => { try { localStorage.setItem('darkMode', val); } catch (e) {} })())" :class="{ 'dark': darkMode }" class="dark">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? config('app.name', 'Laravel') }}</title>
@@ -65,28 +65,17 @@
             </div>
         </aside>
 
-        <!-- Sidebar mobile: drawer -->
-        <div x-show="sideOpen" x-cloak class="md:hidden fixed inset-0 z-40" @keydown.escape.window="sideOpen = false">
-            <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="sideOpen = false"></div>
-            <aside class="glass-drawer glass-panel absolute left-3 top-3 bottom-3 w-64 rounded-3xl p-4 overflow-y-auto"
-                   x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-x-4 opacity-0" x-transition:enter-end="translate-x-0 opacity-100">
-                <nav aria-label="Mobile Navigation" class="space-y-1">
-                    @include($menu)
-                </nav>
-            </aside>
-        </div>
+        <!-- Navigasi mobile: tab bar bawah, geser ke samping -->
+        <nav id="mobile-tabbar" aria-label="Mobile Navigation" class="mobile-tabbar glass-panel md:hidden">
+            @include($menu)
+        </nav>
 
         <!-- Konten -->
         <div class="flex-1 flex flex-col min-w-0 md:pl-[172px]">
-            <header class="relative z-30 h-16 px-4 md:px-8 grid grid-cols-3 items-center">
-                <div class="flex items-center gap-3">
-                    <button type="button" @click="sideOpen = true" aria-label="Buka menu"
-                            class="md:hidden glass-panel liquid-card w-10 h-10 rounded-full flex items-center justify-center text-slate-700 dark:text-slate-200">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
-                    </button>
-                </div>
+            <header class="relative z-30 h-16 px-4 md:px-8 flex gap-3 md:grid md:grid-cols-3 items-center">
+                <div class="hidden md:block"></div>
 
-                <h2 class="text-lg font-medium tracking-tight text-center truncate text-slate-800 dark:text-white">{{ $header ?? '' }}</h2>
+                <h2 class="text-lg font-medium tracking-tight flex-1 min-w-0 md:text-center truncate text-slate-800 dark:text-white">{{ $header ?? '' }}</h2>
 
                 <div class="flex items-center justify-end">
                     <div x-data="{ open: false }" class="relative">
@@ -118,7 +107,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-4 md:p-8 max-w-[1600px] w-full mx-auto">
+            <main class="mobile-main flex-1 p-4 md:p-8 max-w-[1600px] w-full mx-auto">
                 {{ $slot }}
             </main>
         </div>
