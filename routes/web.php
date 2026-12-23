@@ -102,6 +102,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('settings/kendaraan', App\Http\Controllers\Admin\VehicleController::class)->names('vehicles')->parameters(['kendaraan' => 'vehicle'])->only(['index', 'store', 'update', 'destroy']);
 
     // Audit logs
+    Route::resource('announcements', App\Http\Controllers\Admin\AnnouncementController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/audit-logs', [App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-logs.index');
 });
 

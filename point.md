@@ -664,3 +664,10 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 ## FIX SIDEBAR DOBEL DI LAPTOP (2026-12-23)
 1. Bug: tab bar bawah ikut tampil di layar >= 768px (CSS `display:flex` menimpa `md:hidden`). Fix: media query di akhir `resources/css/app.css`.
 2. Gabung filter tanggal Kunjungan: DITUNDA (permintaan user), kode belum diubah.
+
+## FITUR PENGUMUMAN (2026-12-23)
+1. Admin: menu "Pengumuman" (`/admin/announcements`): tambah banyak, edit, hapus, sembunyikan; keterangan + 1 PDF per pengumuman (maks 4 MB, batas Vercel).
+2. Sales (role karyawan): tampil paling atas Dasbor (10 terbaru yang aktif), tombol buka PDF. Atasan TIDAK menampilkan (belum diminta).
+3. File: model `Announcement`, `Admin/AnnouncementController`, view `admin/announcements/index`, `karyawan/dashboard`, sidebar admin, `routes/web.php`, migration `2026_12_23_100000`.
+4. WAJIB jalankan `supabase/16_pengumuman.sql` SEBELUM deploy, lalu `php artisan view:clear`.
+5. PDF di disk `supabase` (URL publik, sama seperti lampiran izin).

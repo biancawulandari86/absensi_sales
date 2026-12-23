@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\Visit;
@@ -38,6 +39,8 @@ class DashboardController extends Controller
             ->selectRaw('visit_date, count(*) as total')->groupBy('visit_date')->pluck('total', 'visit_date')
             ->mapWithKeys(fn ($v, $k) => [Carbon::parse($k)->toDateString() => $v]);
 
-        return view('karyawan.dashboard', compact('todayAttendance', 'todayLeave', 'ongoing', 'stats', 'balances', 'recent', 'visitsByDate'));
+        $announcements = Announcement::where('is_active', true)->latest()->orderByDesc('id')->take(10)->get();
+
+        return view('karyawan.dashboard', compact('announcements', 'todayAttendance', 'todayLeave', 'ongoing', 'stats', 'balances', 'recent', 'visitsByDate'));
     }
 }

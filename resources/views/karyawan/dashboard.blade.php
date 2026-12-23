@@ -7,6 +7,24 @@
     @endphp
 
     <div class="space-y-6">
+        @if($announcements->isNotEmpty())
+            <section aria-label="Pengumuman" class="glass-panel liquid-card rounded-3xl p-6">
+                <h3 class="text-base font-medium text-slate-800 dark:text-white mb-2">Pengumuman</h3>
+                <div class="divide-y divide-slate-300/40 dark:divide-white/10">
+                    @foreach($announcements as $a)
+                        <article class="py-4 first:pt-2 last:pb-0">
+                            <p class="font-semibold text-slate-800 dark:text-white break-words">{{ $a->title }}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">{{ $a->created_at->translatedFormat('d F Y') }}</p>
+                            <p class="mt-2 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">{{ $a->body }}</p>
+                            @if($a->file_path)
+                                <a href="{{ $a->file_url }}" target="_blank" rel="noopener" class="btn-glass glass-panel text-sm mt-3 inline-block break-all">Buka PDF: {{ $a->file_name }}</a>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <x-forgot-checkout-banner />
 
         {{-- Status hari ini + aksi berikutnya --}}
