@@ -5,7 +5,7 @@
 
         {{-- Filter --}}
         <form method="GET" action="{{ url()->current() }}" class="glass-panel rounded-3xl p-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                 <div>
                     <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Sales</label>
                     <select id="f-user" name="user_id" class="w-full glass-input">
@@ -23,10 +23,6 @@
                             <option value="{{ $c->id }}" @selected((string) request('customer_id') === (string) $c->id)>{{ $c->name }}{{ $c->company ? ' (' . $c->company . ')' : '' }}</option>
                         @endforeach
                     </select>
-                </div>
-                <div>
-                    <label for="f-date" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Tanggal (untuk peta rute)</label>
-                    <input id="f-date" type="date" name="date" value="{{ request('date') }}" class="w-full glass-input">
                 </div>
                 <div>
                     <label for="f-from" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Dari</label>
@@ -58,7 +54,7 @@
                     <a href="{{ route($prefix . '.visits.sales-report', array_filter(['user_id' => request('user_id'), 'from' => request('date') ?: request('from'), 'to' => request('date') ?: request('to')])) }}" class="btn-glass glass-panel">Unduh PDF + peta</a>
                 @endif
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Pilih satu sales + satu tanggal untuk menampilkan peta rute harian.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Isi Dari dan Sampai dengan tanggal yang sama untuk menampilkan peta (pilih satu sales = rute harian, semua sales = pin per sales).</p>
         </form>
 
         {{-- Rekap per sales (mengikuti filter) --}}

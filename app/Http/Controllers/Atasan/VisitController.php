@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Atasan;
 
+use App\Http\Controllers\Concerns\NormalizesVisitDate;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\User;
@@ -12,6 +13,8 @@ use Illuminate\Http\Request;
 /** Kunjungan tim: hanya bawahan langsung (supervisor_id). */
 class VisitController extends Controller
 {
+    use NormalizesVisitDate;
+
     public function __construct(protected RouteBuilder $routeBuilder) {}
 
     public function index(Request $request)
@@ -25,6 +28,7 @@ class VisitController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date',
         ]);
+        $this->normalizeVisitDate($request);
 
         $employees = User::where('supervisor_id', auth()->id())->orderBy('name')->get(['id', 'name', 'employee_id']);
         $ids = $employees->pluck('id');

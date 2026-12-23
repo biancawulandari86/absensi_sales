@@ -659,4 +659,8 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 3. Dites di sandbox: app Laravel jalan + Postgres + data contoh, lebar 360px, 3 role. BELUM dites di HP asli.
 4. Perlu `npm run build` + `php artisan view:clear`.
 5. Fix kecil: tombol header detail user turun baris (`admin/users/show`).
-6. TEMUAN: catatan 2026-12-15 "tanggal peta digabung ke Dari-Sampai" TIDAK ada di kode zip ini (`visits/manage.blade.php` masih punya "Tanggal (untuk peta rute)"). Belum diubah; tanya user.
+6. SELESAI (2026-12-23): field "Tanggal (untuk peta rute)" dihapus dari Visits admin + atasan. Peta tampil bila Dari = Sampai. Link lama `?date=` tetap jalan. File: `Concerns/NormalizesVisitDate.php`, 2 `VisitController`, `visits/manage.blade.php`. Tanpa SQL. Catatan 2026-12-15 ternyata belum ada di zip; cek catatan lain terhadap kode repo sebelum timpa.
+
+## FIX SIDEBAR DOBEL DI LAPTOP (2026-12-23)
+1. Bug: tab bar bawah ikut tampil di layar >= 768px (CSS `display:flex` menimpa `md:hidden`). Fix: media query di akhir `resources/css/app.css`.
+2. Gabung filter tanggal Kunjungan: DITUNDA (permintaan user), kode belum diubah.

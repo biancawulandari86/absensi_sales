@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\NormalizesVisitDate;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\User;
@@ -11,6 +12,8 @@ use Illuminate\Http\Request;
 
 class VisitController extends Controller
 {
+    use NormalizesVisitDate;
+
     public function __construct(protected RouteBuilder $routeBuilder) {}
 
     public function index(Request $request)
@@ -24,6 +27,7 @@ class VisitController extends Controller
             'from' => 'nullable|date',
             'to' => 'nullable|date',
         ]);
+        $this->normalizeVisitDate($request);
 
         $query = Visit::with(['user', 'customer'])->orderByDesc('check_in_at');
         $this->applyFilters($query, $request);

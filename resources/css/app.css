@@ -642,3 +642,8 @@ body.login-app {
     }
     .glass-app table.m-cards td .flex { flex-wrap: wrap; justify-content: flex-start; }
 }
+
+/* Laptop/tablet: tab bar bawah wajib hilang (menang atas .mobile-tabbar.glass-panel { display:flex }) */
+@media (min-width: 768px) {
+    .glass-app .mobile-tabbar.glass-panel { display: none; }
+}
