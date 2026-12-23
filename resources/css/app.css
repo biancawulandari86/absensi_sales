@@ -625,25 +625,43 @@ body.login-app {
     body.glass-app:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea):focus) .mobile-tabbar { display: none; }
 }
 
-/* ---------- HP: tabel -> kartu (mobile-tables.js) ---------- */
+/* ---------- HP: tabel -> 1 baris per data, ketuk untuk detail (mobile-tables.js) ---------- */
 @media (max-width: 767px) {
     .glass-app table.m-cards, .glass-app table.m-cards :is(tbody, tfoot) { display: block; width: 100%; min-width: 0 !important; }
     .glass-app table.m-cards thead { display: none; }
-    .glass-app table.m-cards tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding: 1rem; }
+    .glass-app table.m-cards tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; padding: 0.75rem 0.25rem; }
     .glass-app table.m-cards tr + tr { border-top: 1px solid rgba(148,163,184,0.3); }
     .glass-app table.m-cards td {
-        display: block; min-width: 0; max-width: none; padding: 0 !important; border: 0;
+        display: block; order: 4; flex: 0 0 100%; min-width: 0; max-width: none; padding: 0 !important; border: 0;
         text-align: left !important; white-space: normal !important; overflow-wrap: anywhere;
     }
-    .glass-app table.m-cards td:first-child, .glass-app table.m-cards td[colspan], .glass-app table.m-cards td:last-child:not([data-label]),
-    .glass-app table.m-cards td[data-label="Aksi"] { grid-column: 1 / -1; }
+    .glass-app table.m-cards td[data-label]:not(:first-child) { position: relative; margin-top: 0.5rem; padding-left: 7rem !important; min-height: 1.25rem; }
     .glass-app table.m-cards td[data-label]:not(:first-child)::before {
-        content: attr(data-label); display: block; margin-bottom: 0.125rem; font-size: 0.6875rem; font-weight: 400; opacity: 0.65;
+        content: attr(data-label); position: absolute; left: 0; top: 0.125rem; width: 6.5rem; font-size: 0.75rem; font-weight: 400; opacity: 0.65;
     }
+    .glass-app table.m-cards td[data-label="Aksi"]:not(:first-child) { padding-left: 0 !important; margin-top: 0.75rem; }
+    .glass-app table.m-cards td[data-label="Aksi"]:not(:first-child)::before { content: none; }
     .glass-app table.m-cards td .flex { flex-wrap: wrap; justify-content: flex-start; }
+
+    /* baris yang bisa dibuka/tutup */
+    .glass-app table.m-cards tr.m-row { cursor: pointer; }
+    .glass-app table.m-cards tr.m-row > td:first-child { order: 1; flex: 1 1 0; }
+    .glass-app table.m-cards tr.m-row > td[data-label="Status"]:not(:first-child) { order: 2; flex: 0 0 auto; margin: 0; padding: 0 !important; min-height: 0; }
+    .glass-app table.m-cards tr.m-row > td[data-label="Status"]:not(:first-child)::before { content: none; }
+    .glass-app table.m-cards tr.m-row::after {
+        content: ""; order: 3; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; opacity: 0.6;
+        border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+    }
+    .glass-app table.m-cards tr.m-row.m-open::after { transform: rotate(225deg); }
+    .glass-app table.m-cards tr.m-row:not(.m-open) > td:not(:first-child):not([data-label="Status"]) { display: none; }
 }
 
 /* Laptop/tablet: tab bar bawah wajib hilang (menang atas .mobile-tabbar.glass-panel { display:flex }) */
 @media (min-width: 768px) {
     .glass-app .mobile-tabbar.glass-panel { display: none; }
+}
+
+/* HP: kartu pembungkus daftar dibuat rapat */
+@media (max-width: 767px) {
+    .glass-app main :has(> table.m-cards) { padding: 0.25rem 0.75rem; }
 }

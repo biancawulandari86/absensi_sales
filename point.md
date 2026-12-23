@@ -678,3 +678,11 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 3. Klaim lama sales TIDAK dihapus, tetap ada di admin (yang pending masih bisa ditolak/disetujui).
 4. Controller + view tetap di folder `Karyawan` (dipakai atasan). Tanpa SQL baru. `php artisan view:clear` + `route:clear`.
 5b. Tombol dokumen pengumuman hanya nama file (tanpa awalan "PDF:" / "Buka PDF:"), admin + sales (2026-12-23).
+
+## BUILD APK (2026-12-23)
+- Tool: Website 2 APK Builder Pro 4.2. URL https://soojinabsales.vercel.app, pilih https://, Portrait, GPS Prompt ON, izin Camera + Location, Zoom OFF, Cache Default. Simpan keystore.
+- Wajib tes di HP: kamera live, GPS, upload PDF, buka PDF. Bila kamera gagal: pakai PWABuilder (app sudah PWA).
+
+## DATA JADI 1 BARIS DI HP (2026-12-23)
+1. Semua tabel di HP: 1 baris per data (kolom pertama + status), ketuk untuk buka detail + tombol. Tabel payroll admin (`.pay-table`) tidak diubah. Desktop tetap.
+2. File: `resources/js/mobile-tables.js`, `resources/css/app.css`. Perlu `npm run build`.
