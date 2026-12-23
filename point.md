@@ -684,5 +684,5 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 - Wajib tes di HP: kamera live, GPS, upload PDF, buka PDF. Bila kamera gagal: pakai PWABuilder (app sudah PWA).
 
 ## DATA JADI 1 BARIS DI HP (2026-12-23)
-1. Semua tabel di HP: 1 baris per data (kolom pertama + status), ketuk untuk buka detail + tombol. Tabel payroll admin (`.pay-table`) tidak diubah. Desktop tetap.
+1. Semua tabel di HP: 1 baris per data (kolom pertama + status), detail + tombol LANGSUNG tampil (tanpa ketuk, revisi user 2026-12-23). Tabel payroll admin (`.pay-table`) tidak diubah. Desktop tetap.
 2. File: `resources/js/mobile-tables.js`, `resources/css/app.css`. Perlu `npm run build`.
