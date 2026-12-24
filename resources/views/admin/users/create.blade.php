@@ -39,6 +39,16 @@
                         @enderror
                     </div>
 
+                    <!-- Username -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Username *</label>
+                        <input type="text" name="username" value="{{ old('username') }}" required autocapitalize="none" autocomplete="off"
+                               class="glass-input w-full">
+                        @error('username')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <!-- Email -->
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email *</label>

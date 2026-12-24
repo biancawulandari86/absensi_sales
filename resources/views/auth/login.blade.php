@@ -27,11 +27,11 @@
                 <form method="POST" action="{{ route('login') }}" class="relative z-10 space-y-5">
                     @csrf
 
-                    <!-- Email Address -->
+                    <!-- Username -->
                     <div>
-                        <label for="email" class="login-label">Email</label>
-                        <input id="email" class="login-input" type="email" name="email" value="{{ old('email') }}" placeholder="nama@contoh.com" required autofocus autocomplete="username">
-                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                        <label for="username" class="login-label">Username</label>
+                        <input id="username" class="login-input" type="text" name="username" value="{{ old('username') }}" placeholder="username" required autofocus autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+                        <x-input-error :messages="$errors->get('username')" class="mt-2" />
                     </div>
 
                     <!-- Password -->

@@ -45,7 +45,7 @@
                                 </div>
                                 <div class="ml-3">
                                     <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $user->name }}</p>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $user->employee_id }}</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ $user->employee_id }} &middot; {{ $user->username }}</p>
                                 </div>
                             </div>
                         </td>
@@ -120,6 +120,11 @@
                         <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Nama Lengkap *</label>
                         <input type="text" name="name" value="{{ old('name') }}" required class="w-full glass-input">
                         @error('name')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Username *</label>
+                        <input type="text" name="username" value="{{ old('username') }}" required autocapitalize="none" autocomplete="off" class="w-full glass-input">
+                        @error('username')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Email *</label>

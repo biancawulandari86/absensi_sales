@@ -694,4 +694,14 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 4. ASUMSI (konfirmasi user): dokter aktif = customer berbeda yang dikunjungi pada periode. PDF juga tulis jumlah customer aktif terdaftar atas nama sales. Jam kerja = `attendances.work_duration`; hari tanpa check-out tidak dihitung; hari lupa check-out yang diisi manual ikut dihitung.
 5. Hari ada absensi tapi tanpa kunjungan: jam kerja masuk total PDF, tidak punya blok harian. Sales tanpa kunjungan tidak muncul di rekap.
 6. File: `Models/Attendance` (`workMinutesPerUser`), `Services/VisitSalesReport`, 2 `VisitController`, `reports/visit-sales-pdf`, `visits/manage`. Tanpa SQL, tanpa npm build. `php artisan view:clear`.
-7. BELUM dites jalan (hanya `php -l`).
+7. Dites lokal (Postgres): rekap kunjungan admin + atasan dan PDF tampil jam kerja.
+
+## LOGIN PAKAI USERNAME (2026-12-24)
+1. Login = username + kata sandi (email tidak bisa dipakai login). Huruf besar/kecil diabaikan.
+2. Kolom baru `users.username` (unik). Username awal = bagian email sebelum "@"; kembar / < 3 huruf = ditambah `_id`.
+3. Admin isi/ubah username di Users (popup tambah, form edit, detail). Aturan: 3-50 karakter, a-z 0-9 . _ -
+4. Email tetap wajib diisi (dipakai reset kata sandi).
+5. File: `LoginRequest`, `auth/login`, `User`, `Admin/UserController`, view `admin/users/*`, `UserSeeder`, `lang/id/validation.php`.
+6. URUTAN DEPLOY: jalankan `supabase/17_username.sql` di SQL Editor DULU (catat daftar username yang tampil), baru deploy, lalu `php artisan view:clear`. Urutan terbalik = semua gagal login.
+7. Dites lokal (Laravel + Postgres): login, tambah/edit user, username kembar ditolak, SQL 01-17, migrasi + seed. BELUM dites di Vercel/Supabase asli.
+8. Temuan, BELUM diubah: route `/register` terbuka untuk umum. Disarankan dimatikan (menunggu persetujuan).

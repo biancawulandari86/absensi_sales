@@ -109,6 +109,7 @@ return [
     'attributes' => [
         'name' => 'nama',
         'email' => 'email',
+        'username' => 'username',
         'password' => 'kata sandi',
         'password_confirmation' => 'konfirmasi kata sandi',
         'current_password' => 'kata sandi saat ini',

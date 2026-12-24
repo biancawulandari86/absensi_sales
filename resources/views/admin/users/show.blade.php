@@ -62,6 +62,10 @@
                     <p class="text-gray-900 dark:text-white font-medium">{{ $user->employee_id }}</p>
                 </div>
                 <div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Username</p>
+                    <p class="text-gray-900 dark:text-white font-medium">{{ $user->username }}</p>
+                </div>
+                <div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Email</p>
                     <p class="text-gray-900 dark:text-white font-medium">{{ $user->email }}</p>
                 </div>

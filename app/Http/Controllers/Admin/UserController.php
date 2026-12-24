@@ -35,8 +35,11 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $this->lowerUsername($request);
+
         $request->validate([
             'name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', 'unique:users,username'],
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
             'phone' => 'nullable|string|max:20',
@@ -49,6 +52,7 @@ class UserController extends Controller
 
         User::create([
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'phone' => $request->phone,
@@ -84,8 +88,11 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        $this->lowerUsername($request);
+
         $request->validate([
             'name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', 'unique:users,username,' . $user->id],
             'email' => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8',
             'phone' => 'nullable|string|max:20',
@@ -100,6 +107,7 @@ class UserController extends Controller
 
         $data = [
             'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'phone' => $request->phone,
             'employee_id' => $request->employee_id,
@@ -120,6 +128,11 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', 'User berhasil diperbarui');
+    }
+
+    private function lowerUsername(Request $request): void
+    {
+        $request->merge(['username' => strtolower(trim((string) $request->input('username')))]);
     }
 
     public function destroy(User $user)

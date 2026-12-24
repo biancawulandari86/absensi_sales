@@ -18,6 +18,7 @@ class UserSeeder extends Seeder
         // Create Admin User
         User::create([
             'name' => 'Administrator',
+            'username' => 'admin',
             'email' => 'admin@example.com',
             'password' => Hash::make('password'),
             'role_id' => $adminRole->id,
@@ -30,6 +31,7 @@ class UserSeeder extends Seeder
         // Create Atasan User
         User::create([
             'name' => 'Atasan Satu',
+            'username' => 'atasan',
             'email' => 'atasan@example.com',
             'password' => Hash::make('password'),
             'role_id' => $atasanRole->id,
@@ -44,6 +46,7 @@ class UserSeeder extends Seeder
         
         User::create([
             'name' => 'Karyawan Satu',
+            'username' => 'karyawan',
             'email' => 'karyawan@example.com',
             'password' => Hash::make('password'),
             'role_id' => $karyawanRole->id,
@@ -56,6 +59,7 @@ class UserSeeder extends Seeder
 
         User::create([
             'name' => 'Karyawan Dua',
+            'username' => 'karyawan2',
             'email' => 'karyawan2@example.com',
             'password' => Hash::make('password'),
             'role_id' => $karyawanRole->id,
