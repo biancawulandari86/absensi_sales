@@ -50,7 +50,7 @@
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {{ $user->email }}
+                            {{ $user->email ?: '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-2 py-1 text-xs font-semibold rounded-full 
@@ -127,8 +127,8 @@
                         @error('username')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Email *</label>
-                        <input type="email" name="email" value="{{ old('email') }}" required class="w-full glass-input">
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Email (opsional)</label>
+                        <input type="email" name="email" value="{{ old('email') }}" class="w-full glass-input">
                         @error('email')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
@@ -142,8 +142,8 @@
                         @error('phone')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">NIK *</label>
-                        <input type="text" name="employee_id" value="{{ old('employee_id') }}" required class="w-full glass-input">
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">NIK (kosong = otomatis)</label>
+                        <input type="text" name="employee_id" value="{{ old('employee_id') }}" class="w-full glass-input">
                         @error('employee_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
                     <div>

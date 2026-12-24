@@ -52,8 +52,8 @@
 
                     <!-- Email -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email *</label>
-                        <input type="email" name="email" value="{{ old('email', $user->email) }}" required
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email (opsional)</label>
+                        <input type="email" name="email" value="{{ old('email', $user->email) }}"
                                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
                         @error('email')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -82,8 +82,8 @@
 
                     <!-- Employee ID -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">NIK *</label>
-                        <input type="text" name="employee_id" value="{{ old('employee_id', $user->employee_id) }}" required
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">NIK (kosong = otomatis)</label>
+                        <input type="text" name="employee_id" value="{{ old('employee_id', $user->employee_id) }}"
                                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
                         @error('employee_id')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>

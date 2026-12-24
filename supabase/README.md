@@ -23,3 +23,6 @@ Alternatif tanpa SQL Editor: `php artisan migrate --force && php artisan db:seed
 
 ## 17_username.sql (2026-12-24)
 Login pakai username. Jalankan SEBELUM deploy. Aman diulang.
+
+## 18_email_opsional.sql (2026-12-24)
+Email user boleh kosong. Jalankan setelah 17, sebelum deploy. Aman diulang.

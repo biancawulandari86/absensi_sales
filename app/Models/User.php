@@ -50,6 +50,30 @@ class User extends Authenticatable
             : [];
     }
 
+    /**
+     * NIK berikutnya: ikut awalan + jumlah digit NIK user terbaru, nomor = tertinggi berawalan sama + 1.
+     * Belum ada NIK berangka = EMP001.
+     */
+    public static function nextEmployeeId(): string
+    {
+        $ids = static::whereNotNull('employee_id')->orderByDesc('id')->pluck('employee_id');
+        $latest = $ids->first(fn ($v) => preg_match('/\d{1,15}$/', $v));
+
+        if ($latest === null) {
+            $prefix = 'EMP';
+            $width = 3;
+        } else {
+            preg_match('/^(.*?)(\d{1,15})$/', $latest, $m);
+            [, $prefix, $digits] = $m;
+            $width = strlen($digits);
+        }
+
+        $pattern = '/^' . preg_quote($prefix, '/') . '(\d{1,15})$/';
+        $max = $ids->map(fn ($v) => preg_match($pattern, $v, $x) ? (int) $x[1] : 0)->max() ?? 0;
+
+        return $prefix . str_pad((string) ($max + 1), $width, '0', STR_PAD_LEFT);
+    }
+
     public function role()
     {
         return $this->belongsTo(Role::class);

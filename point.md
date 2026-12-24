@@ -705,3 +705,17 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 6. URUTAN DEPLOY: jalankan `supabase/17_username.sql` di SQL Editor DULU (catat daftar username yang tampil), baru deploy, lalu `php artisan view:clear`. Urutan terbalik = semua gagal login.
 7. Dites lokal (Laravel + Postgres): login, tambah/edit user, username kembar ditolak, SQL 01-17, migrasi + seed. BELUM dites di Vercel/Supabase asli.
 8. Temuan, BELUM diubah: route `/register` terbuka untuk umum. Disarankan dimatikan (menunggu persetujuan).
+
+## EMAIL + NIK OPSIONAL SAAT TAMBAH USER (2026-12-24)
+1. Email boleh kosong. NIK boleh kosong = dibuat otomatis.
+2. NIK otomatis: ikut awalan + jumlah digit NIK user terbaru, nomor tertinggi berawalan sama + 1 (EMP004 -> EMP005). Belum ada = EMP001. Edit dengan NIK dikosongkan = NIK lama tetap.
+3. User tanpa email tidak bisa reset kata sandi sendiri; admin yang ganti di menu Users.
+4. File: `User::nextEmployeeId()`, `Admin/UserController`, view `admin/users/*`, `ConfirmablePasswordController` (konfirmasi sandi pakai username).
+5. SQL `supabase/18_email_opsional.sql` setelah 17, sebelum deploy.
+6. Dites lokal (Laravel + Postgres). BELUM di Vercel/Supabase asli.
+7. `/register` masih terbuka, menunggu keputusan user.
+
+## REGISTER UMUM DIHAPUS (2026-12-24)
+1. Route `/register` (GET + POST), `RegisteredUserController`, view `auth/register` dihapus. Akun baru hanya dibuat admin di menu Users. Poin "`/register` masih terbuka" di atas sudah selesai.
+2. Tanpa SQL. Setelah deploy: `php artisan route:clear` + `view:clear`.
+3. Cek akun asing lama di Supabase: `SELECT id, name, email, username, created_at FROM users WHERE role_id IS NULL;`

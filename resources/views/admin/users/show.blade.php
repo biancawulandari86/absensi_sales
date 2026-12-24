@@ -67,7 +67,7 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Email</p>
-                    <p class="text-gray-900 dark:text-white font-medium">{{ $user->email }}</p>
+                    <p class="text-gray-900 dark:text-white font-medium">{{ $user->email ?: '-' }}</p>
                 </div>
                 <div>
                     <p class="text-sm text-gray-500 dark:text-gray-400">Telepon</p>
