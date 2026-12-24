@@ -69,10 +69,11 @@
                                 <th class="py-2 pr-4 font-medium">Kunjungan</th>
                                 <th class="py-2 pr-4 font-medium">Selesai</th>
                                 <th class="py-2 pr-4 font-medium">Berjalan</th>
-                                <th class="py-2 pr-4 font-medium">Customer unik</th>
+                                <th class="py-2 pr-4 font-medium">Dokter aktif</th>
+                                <th class="py-2 pr-4 font-medium">Jam kerja</th>
                                 <th class="py-2 pr-4 font-medium">Di luar lokasi</th>
                                 <th class="py-2 pr-4 font-medium">Lupa check-out</th>
-                                <th class="py-2 font-medium">Total durasi</th>
+                                <th class="py-2 font-medium">Durasi kunjungan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-300/40 dark:divide-white/10">
@@ -84,6 +85,7 @@
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->done }}</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->ongoing }}</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->customers }}</td>
+                                    <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ intdiv((int) ($workMinutes[$emp->id] ?? 0), 60) }}j {{ (int) ($workMinutes[$emp->id] ?? 0) % 60 }}m</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->off_location }}</td>
                                     <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">{{ $r->forgot_checkout }}</td>
                                     <td class="py-3 text-slate-600 dark:text-slate-300">{{ intdiv((int) $r->minutes, 60) }}j {{ (int) $r->minutes % 60 }}m</td>

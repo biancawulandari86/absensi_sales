@@ -59,6 +59,11 @@ class VisitController extends Controller
         }
 
         $summary = Visit::summaryPerUser($query);
+        $workMinutes = \App\Models\Attendance::workMinutesPerUser(
+            $summary->keys()->all(),
+            $request->input('date') ?: $request->input('from'),
+            $request->input('date') ?: $request->input('to'),
+        );
         $visits = $query->paginate(20)->withQueryString();
 
         $route = null;
@@ -73,7 +78,7 @@ class VisitController extends Controller
         $customers = Customer::whereIn('user_id', $ids)->orderBy('name')->get(['id', 'name', 'company']);
         $prefix = 'atasan';
 
-        return view('visits.manage', compact('visits', 'route', 'employees', 'customers', 'prefix', 'summary'));
+        return view('visits.manage', compact('visits', 'route', 'employees', 'customers', 'prefix', 'summary', 'workMinutes'));
     }
 
     public function show(Visit $visit)

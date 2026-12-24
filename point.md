@@ -686,3 +686,12 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 ## DATA JADI 1 BARIS DI HP (2026-12-23)
 1. Semua tabel di HP: 1 baris per data (kolom pertama + status), detail + tombol LANGSUNG tampil (tanpa ketuk, revisi user 2026-12-23). Tabel payroll admin (`.pay-table`) tidak diubah. Desktop tetap.
 2. File: `resources/js/mobile-tables.js`, `resources/css/app.css`. Perlu `npm run build`.
+
+## JAM KERJA + DOKTER AKTIF DI LAPORAN (2026-12-24)
+1. Permintaan: laporan untuk penilaian admin + atasan memuat durasi kerja (jam), jumlah kunjungan, jumlah dokter aktif.
+2. PDF laporan kunjungan per sales: kartu "Dokter aktif" (ganti "Customer unik") + "Jam kerja"; "Total durasi" jadi "Durasi kunjungan"; judul tiap hari tampil jam kerja.
+3. Menu Kunjungan admin + atasan, tabel Rekap per sales: kolom "Dokter aktif" + "Jam kerja". Jam kerja ikut filter tanggal saja.
+4. ASUMSI (konfirmasi user): dokter aktif = customer berbeda yang dikunjungi pada periode. PDF juga tulis jumlah customer aktif terdaftar atas nama sales. Jam kerja = `attendances.work_duration`; hari tanpa check-out tidak dihitung; hari lupa check-out yang diisi manual ikut dihitung.
+5. Hari ada absensi tapi tanpa kunjungan: jam kerja masuk total PDF, tidak punya blok harian. Sales tanpa kunjungan tidak muncul di rekap.
+6. File: `Models/Attendance` (`workMinutesPerUser`), `Services/VisitSalesReport`, 2 `VisitController`, `reports/visit-sales-pdf`, `visits/manage`. Tanpa SQL, tanpa npm build. `php artisan view:clear`.
+7. BELUM dites jalan (hanya `php -l`).

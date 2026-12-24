@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Attendance;
+use App\Models\Customer;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -31,6 +33,14 @@ class VisitSalesReport
         $mapsSkipped = 0;
         $mapError = null;
 
+        // Jam kerja per tanggal (absensi), dipakai di total + judul tiap hari.
+        $work = Attendance::where('user_id', $sales->id)
+            ->whereDate('date', '>=', $from)
+            ->whereDate('date', '<=', $to)
+            ->get(['date', 'work_duration'])
+            ->groupBy(fn ($a) => $a->date->toDateString())
+            ->map(fn ($rows) => (int) $rows->sum('work_duration'));
+
         $days = [];
         foreach ($visits->groupBy(fn ($v) => $v->visit_date->toDateString())->sortKeys() as $date => $dayVisits) {
             $route = $this->routes->forDay($sales->id, $date);
@@ -57,6 +67,7 @@ class VisitSalesReport
                 'map' => $map,
                 'distance_text' => $route['distance_text'] ?? '-',
                 'minutes' => (int) $dayVisits->sum('duration_minutes'),
+                'work_minutes' => $work->get($date, 0),
             ];
         }
 
@@ -77,6 +88,9 @@ class VisitSalesReport
                 'customers' => $visits->pluck('customer_id')->unique()->count(),
                 'minutes' => (int) $visits->sum('duration_minutes'),
                 'days' => count($days),
+                'work_minutes' => (int) $work->sum(),
+                // Dokter aktif = dokter unik yang dikunjungi pada periode; pembanding = dokter aktif milik sales.
+                'registered' => Customer::where('user_id', $sales->id)->where('is_active', true)->count(),
             ],
         ];
     }

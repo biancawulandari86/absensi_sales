@@ -33,6 +33,11 @@ class VisitController extends Controller
         $this->applyFilters($query, $request);
 
         $summary = Visit::summaryPerUser($query);
+        $workMinutes = \App\Models\Attendance::workMinutesPerUser(
+            $summary->keys()->all(),
+            $request->input('date') ?: $request->input('from'),
+            $request->input('date') ?: $request->input('to'),
+        );
         $visits = $query->paginate(20)->withQueryString();
 
         // Peta rute tampil bila filter = satu sales + satu tanggal
@@ -49,7 +54,7 @@ class VisitController extends Controller
         $customers = Customer::orderBy('name')->get(['id', 'name', 'company']);
         $prefix = 'admin';
 
-        return view('visits.manage', compact('visits', 'route', 'employees', 'customers', 'prefix', 'summary'));
+        return view('visits.manage', compact('visits', 'route', 'employees', 'customers', 'prefix', 'summary', 'workMinutes'));
     }
 
     public function show(Visit $visit)

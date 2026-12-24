@@ -15,19 +15,25 @@
         <tr>
             <td><div class="lbl">Kunjungan</div><div class="val">{{ $t['total'] }}</div></td>
             <td><div class="lbl">Selesai</div><div class="val">{{ $t['done'] }}</div></td>
-            <td><div class="lbl">Customer unik</div><div class="val">{{ $t['customers'] }}</div></td>
+            <td><div class="lbl">Dokter aktif</div><div class="val">{{ $t['customers'] }}</div></td>
+            <td><div class="lbl">Jam kerja</div><div class="val">{{ $fmtMin($t['work_minutes']) }}</div></td>
             <td><div class="lbl">Hari aktif</div><div class="val">{{ $t['days'] }}</div></td>
-            <td><div class="lbl">Total durasi</div><div class="val">{{ $fmtMin($t['minutes']) }}</div></td>
+            <td><div class="lbl">Durasi kunjungan</div><div class="val">{{ $fmtMin($t['minutes']) }}</div></td>
             <td class="warn"><div class="lbl">Di luar lokasi</div><div class="val">{{ $t['off'] }}</div></td>
             <td class="warn"><div class="lbl">Lupa check-out</div><div class="val">{{ $t['forgot'] }}</div></td>
         </tr>
     </table>
 
+    <div class="note">
+        Dokter aktif = dokter berbeda yang dikunjungi pada periode ini. Terdaftar aktif atas nama sales: {{ $t['registered'] }}.
+        Jam kerja = check-in sampai check-out kerja; hari tanpa check-out tidak dihitung.
+    </div>
+
     @forelse($data['days'] as $day)
         <div class="keep">
             <div class="section">
                 {{ $day['date']->translatedFormat('l, d F Y') }}
-                <span class="meta">{{ $day['visits']->count() }} kunjungan &middot; jarak {{ $day['distance_text'] }} (garis lurus) &middot; {{ $fmtMin($day['minutes']) }}</span>
+                <span class="meta">{{ $day['visits']->count() }} kunjungan &middot; jarak {{ $day['distance_text'] }} (garis lurus) &middot; kunjungan {{ $fmtMin($day['minutes']) }} &middot; kerja {{ $fmtMin($day['work_minutes']) }}</span>
             </div>
             @if($day['map'])
                 <img class="map" src="{{ $day['map'] }}" alt="Peta rute">

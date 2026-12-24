@@ -57,6 +57,21 @@ class Attendance extends Model
             ->get();
     }
 
+    /**
+     * Total menit kerja per user (check-in s/d check-out kerja). Tanggal null = tanpa batas.
+     * Hari tanpa check-out tidak punya work_duration, jadi tidak dihitung.
+     */
+    public static function workMinutesPerUser(array $userIds, ?string $from = null, ?string $to = null)
+    {
+        return static::query()
+            ->whereIn('user_id', $userIds)
+            ->when($from, fn ($q) => $q->whereDate('date', '>=', $from))
+            ->when($to, fn ($q) => $q->whereDate('date', '<=', $to))
+            ->selectRaw('user_id, coalesce(sum(work_duration), 0) as minutes')
+            ->groupBy('user_id')
+            ->pluck('minutes', 'user_id');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
