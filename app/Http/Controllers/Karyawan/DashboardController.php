@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Karyawan;
 
 use App\Http\Controllers\Controller;
+use App\Services\PerformanceScore;
 use App\Models\Announcement;
 use App\Models\Attendance;
 use App\Models\Leave;
@@ -41,6 +42,8 @@ class DashboardController extends Controller
 
         $announcements = Announcement::where('is_active', true)->latest()->orderByDesc('id')->take(10)->get();
 
-        return view('karyawan.dashboard', compact('announcements', 'todayAttendance', 'todayLeave', 'ongoing', 'stats', 'balances', 'recent', 'visitsByDate'));
+        $kinerja = app(PerformanceScore::class)->build(collect([$user]), (int) request('kpi', 0));
+
+        return view('karyawan.dashboard', compact('kinerja', 'announcements', 'todayAttendance', 'todayLeave', 'ongoing', 'stats', 'balances', 'recent', 'visitsByDate'));
     }
 }

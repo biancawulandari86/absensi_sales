@@ -220,4 +220,15 @@ Route::middleware(['auth', 'role:karyawan'])->prefix('karyawan')->name('karyawan
     Route::get('/payrolls/{payroll}/download', [App\Http\Controllers\Karyawan\PayrollController::class, 'download'])->name('payrolls.download');
 });
 
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('kuis', [App\Http\Controllers\QuizController::class, 'manage'])->name('quizzes.index');
+    Route::post('kuis', [App\Http\Controllers\QuizController::class, 'store'])->name('quizzes.store');
+    Route::delete('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'destroy'])->name('quizzes.destroy');
+});
+
+Route::middleware(['auth', 'role:karyawan,atasan'])->group(function () {
+    Route::get('kuis', [App\Http\Controllers\QuizController::class, 'index'])->name('quizzes.index');
+    Route::post('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'submit'])->name('quizzes.submit');
+});
+
 require __DIR__.'/auth.php';

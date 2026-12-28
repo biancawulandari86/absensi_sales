@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Atasan;
 
 use App\Http\Controllers\Controller;
+use App\Services\PerformanceScore;
 use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\User;
@@ -33,6 +34,8 @@ class DashboardController extends Controller
 
         $insight = $insights->build($team, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        return view('atasan.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'myAttendance', 'myOngoing'));
+        $kinerja = app(PerformanceScore::class)->build((clone $team)->push(auth()->user()), (int) request('kpi', 0));
+
+        return view('atasan.dashboard', compact('kinerja', 'insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'myAttendance', 'myOngoing'));
     }
 }

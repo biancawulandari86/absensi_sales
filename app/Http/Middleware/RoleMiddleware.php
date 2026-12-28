@@ -13,7 +13,7 @@ class RoleMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         if (!auth()->check()) {
             return redirect()->route('login');
@@ -22,7 +22,7 @@ class RoleMiddleware
         $user = auth()->user();
 
         // Check if user has the required role
-        if ($user->role?->name !== $role) {
+        if (! in_array($user->role?->name, $roles, true)) {
             abort(403, 'Akses ditolak');
         }
 

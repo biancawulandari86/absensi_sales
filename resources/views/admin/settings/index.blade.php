@@ -40,6 +40,24 @@
                 </div>
             </div>
 
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Target Kinerja per Bulan</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jam kerja</label>
+                        <input type="number" name="perf_target_hours" min="1" value="{{ $settings['perf_target_hours']->value ?? 160 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jumlah kunjungan</label>
+                        <input type="number" name="perf_target_visits" min="1" value="{{ $settings['perf_target_visits']->value ?? 100 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dokter aktif</label>
+                        <input type="number" name="perf_target_doctors" min="1" value="{{ $settings['perf_target_doctors']->value ?? 40 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                    </div>
+                </div>
+            </div>
+
             <!-- Face Recognition Settings -->
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Pengenalan Wajah</h3>

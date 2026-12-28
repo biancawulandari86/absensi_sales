@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\PerformanceScore;
 use App\Models\FuelClaim;
 use App\Models\Leave;
 use App\Models\Payroll;
@@ -33,6 +34,8 @@ class DashboardController extends Controller
 
         $insight = $insights->build($sales, $request->input('period', 'week'), (int) $request->input('offset', 0));
 
-        return view('admin.dashboard', compact('insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'pendingBbm', 'monthlyPayroll'));
+        $kinerja = app(PerformanceScore::class)->build(\App\Models\User::whereHas('role', fn ($q) => $q->whereIn('name', ['karyawan', 'atasan']))->orderBy('name')->get(['id', 'name']), (int) request('kpi', 0));
+
+        return view('admin.dashboard', compact('kinerja', 'insight', 'rows', 'counts', 'pendingIzin', 'pendingCuti', 'pendingList', 'pendingBbm', 'monthlyPayroll'));
     }
 }

@@ -32,6 +32,8 @@
             </article>
         </section>
 
+        <x-kinerja :data="$kinerja" />
+
         <x-visit-insights :insight="$insight" prefix="admin" />
 
         <section aria-label="Aktivitas" class="grid grid-cols-1 lg:grid-cols-12 gap-6">

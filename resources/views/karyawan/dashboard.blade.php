@@ -109,5 +109,7 @@
                 </tbody>
             </table>
         </section>
+
+        <x-kinerja :data="$kinerja" />
     </div>
 </x-app-layout>

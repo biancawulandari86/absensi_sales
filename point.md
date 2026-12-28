@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-14 (redesign halaman payroll admin: kartu rekap + tabel rinci)
+Terakhir diupdate: 2026-12-28 (kuis + masuk penilaian kinerja)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -719,3 +719,21 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 1. Route `/register` (GET + POST), `RegisteredUserController`, view `auth/register` dihapus. Akun baru hanya dibuat admin di menu Users. Poin "`/register` masih terbuka" di atas sudah selesai.
 2. Tanpa SQL. Setelah deploy: `php artisan route:clear` + `view:clear`.
 3. Cek akun asing lama di Supabase: `SELECT id, name, email, username, created_at FROM users WHERE role_id IS NULL;`
+
+## URUTAN SIDEBAR ADMIN (2026-12-28)
+1. Permintaan user (gambar bernomor): Dasbor, Absensi, Kunjungan, Customer, Pengumuman, Klaim BBM, Izin, Cuti, Payroll, Laporan, User, Log Audit, Pengaturan.
+2. File: `resources/views/layouts/sidebar/admin.blade.php` (cuma pindah urutan). Dipakai sidebar desktop + tab bar HP, jadi keduanya ikut berubah.
+3. Atasan + karyawan tidak diubah. Tanpa SQL, tanpa npm build. Setelah deploy: `php artisan view:clear`. Belum dites jalan.
+
+## PENILAIAN KINERJA DI DASHBOARD (2026-12-28)
+1. Dashboard admin (semua sales), atasan (bawahan), sales (diri sendiri): jam kerja, jumlah kunjungan, dokter aktif, skor 0-100, per bulan (`?kpi=-1` = bulan lalu).
+2. ASUMSI (belum dikonfirmasi user): bobot sama; tiap komponen = aktual/target, maks 100. Target default 160 jam, 100 kunjungan, 40 dokter; diubah admin di Pengaturan. Predikat: >=85 Sangat Baik, >=70 Baik, >=50 Cukup, sisanya Kurang. Dokter aktif = customer berbeda yang dikunjungi.
+3. File: `Services/PerformanceScore` (baru), `components/kinerja.blade.php` (baru), 3 `DashboardController`, 3 view dashboard, `SettingController`, `admin/settings/index`.
+4. Tanpa SQL. Perlu `npm run build` (kelas Tailwind) + `php artisan view:clear`. BELUM dites jalan.
+
+## KUIS (2026-12-28)
+1. Admin menu Kuis (`/admin/kuis`): judul + soal teks (baris kosong antar soal, * = jawaban benar), kirim ke semua sales / semua atasan / pilih orang; lihat nilai; hapus. Tanpa edit. Soal pilihan ganda (A/B/C/D otomatis) atau isian (`=jawaban|alternatif`, dinilai otomatis: cocok persis, abaikan huruf besar/kecil + spasi ganda).
+2. Sales + atasan menu Kuis (`/kuis`): kerjakan sekali.
+3. Penilaian kinerja: komponen ke-4 = rata-rata nilai kuis yang dikirim bulan itu (belum dikerjakan = 0; tidak ada kuis = tidak dihitung). Atasan kini ikut dinilai (dashboard admin semua atasan, dashboard atasan dirinya sendiri).
+4. ASUMSI (belum dikonfirmasi): "admin atau atasan" = penerima karyawan atau atasan; pembuat kuis hanya admin; bobot sama. User baru tidak otomatis dapat kuis lama.
+5. DEPLOY: jalankan `supabase/19_kuis.sql` DULU, lalu `npm run build`, deploy, `php artisan route:clear` + `view:clear`. BELUM dites (sandbox tanpa PHP).
