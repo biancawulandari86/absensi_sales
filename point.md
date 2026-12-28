@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-28 (kuis + masuk penilaian kinerja)
+Terakhir diupdate: 2026-12-28 (kuis v2: form, riwayat, periode)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -737,3 +737,11 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 3. Penilaian kinerja: komponen ke-4 = rata-rata nilai kuis yang dikirim bulan itu (belum dikerjakan = 0; tidak ada kuis = tidak dihitung). Atasan kini ikut dinilai (dashboard admin semua atasan, dashboard atasan dirinya sendiri).
 4. ASUMSI (belum dikonfirmasi): "admin atau atasan" = penerima karyawan atau atasan; pembuat kuis hanya admin; bobot sama. User baru tidak otomatis dapat kuis lama.
 5. DEPLOY: jalankan `supabase/19_kuis.sql` DULU, lalu `npm run build`, deploy, `php artisan route:clear` + `view:clear`. BELUM dites (sandbox tanpa PHP).
+
+## KUIS v2 (2026-12-28) — menggantikan bagian KUIS yang berbeda
+1. Admin: tab Bikin Kuis (form ala Google Formulir: tambah/hapus soal, pilihan A-D atau isian) + Riwayat Kuis (daftar, klik = detail nilai + jawaban per orang). Input teks `*`/`=` sudah diganti.
+2. Sales/atasan: tab Kuis Aktif + Riwayat; tiap kuis halaman sendiri.
+3. Periode `starts_on`..`ends_on` (inklusif); di luar periode tidak bisa dikirim. Sebelum `starts_on` kuis TIDAK muncul di sales/atasan (admin boleh buat H-3).
+4. Kinerja: nilai kuis masuk bulan `ends_on`; belum dikerjakan = 0 hanya setelah ditutup.
+5. Submenu dibuat sebagai TAB di halaman, bukan dropdown sidebar (sidebar cuma ikon + tab bar HP). Belum dikonfirmasi user.
+6. DEPLOY: `19_kuis.sql` lalu `20_kuis_periode.sql`, `npm run build`, `route:clear` + `view:clear`. BELUM dites.

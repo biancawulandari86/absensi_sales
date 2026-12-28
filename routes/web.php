@@ -224,11 +224,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('kuis', [App\Http\Controllers\QuizController::class, 'manage'])->name('quizzes.index');
     Route::post('kuis', [App\Http\Controllers\QuizController::class, 'store'])->name('quizzes.store');
     Route::delete('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'destroy'])->name('quizzes.destroy');
+    Route::get('kuis/riwayat', [App\Http\Controllers\QuizController::class, 'history'])->name('quizzes.history');
+    Route::get('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'show'])->name('quizzes.show');
 });
 
 Route::middleware(['auth', 'role:karyawan,atasan'])->group(function () {
     Route::get('kuis', [App\Http\Controllers\QuizController::class, 'index'])->name('quizzes.index');
     Route::post('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'submit'])->name('quizzes.submit');
+    Route::get('kuis/{quiz}', [App\Http\Controllers\QuizController::class, 'take'])->name('quizzes.take');
 });
 
 require __DIR__.'/auth.php';

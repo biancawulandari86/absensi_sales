@@ -30,11 +30,13 @@ class PerformanceScore
         $minutes = Attendance::workMinutesPerUser($ids, $from, $to);
         $visits = Visit::summaryPerUser(Visit::whereIn('user_id', $ids)->whereBetween('visit_date', [$from, $to]));
 
-        // Rata-rata nilai kuis yang dikirim di bulan ini; belum dikerjakan = 0.
-        $quizzes = DB::table('quiz_user')->whereIn('user_id', $ids)
-            ->whereBetween('created_at', [$start, $start->copy()->endOfMonth()])
-            ->selectRaw('user_id, avg(coalesce(score, 0)) as score')
-            ->groupBy('user_id')->pluck('score', 'user_id');
+        // Nilai kuis masuk bulan batas akhirnya; belum dikerjakan = 0 setelah ditutup.
+        $quizzes = DB::table('quiz_user')->join('quizzes', 'quizzes.id', '=', 'quiz_user.quiz_id')
+            ->whereIn('quiz_user.user_id', $ids)
+            ->whereBetween('quizzes.ends_on', [$from, $to])
+            ->where(fn ($q) => $q->whereNotNull('quiz_user.score')->orWhere('quizzes.ends_on', '<', today()->toDateString()))
+            ->selectRaw('quiz_user.user_id, avg(coalesce(quiz_user.score, 0)) as score')
+            ->groupBy('quiz_user.user_id')->pluck('score', 'user_id');
 
         $rows = $team->map(function ($u) use ($minutes, $visits, $targets, $quizzes) {
             $actual = [
