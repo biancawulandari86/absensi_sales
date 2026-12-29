@@ -54,7 +54,7 @@ function baseMap(el, opts = {}) {
     const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, minZoom: 1, maxZoom: 19, ...opts });
     const tiles = maplibreGL({ style: STYLE_URL }).addTo(map);
     map.attributionControl.addAttribution(ATTR);
-    add3d(map, el, STYLE_URL);
+    add3d(map, el);
     el._tiles = tiles;
     el._map = map;
     maps.add(el);

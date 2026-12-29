@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-29 (peta penuh kunjungan)
+Terakhir diupdate: 2026-12-29 (3D sama demo OpenFreeMap)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -765,3 +765,12 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 1. Menu Kunjungan admin + koordinator: tab Daftar Kunjungan | Peta Penuh (`/admin/visits/map`, `/atasan/visits/map`).
 2. Titik = lokasi check-in, warna per sales, label 2 huruf nama. Filter sales + rentang tanggal (default hari ini). Garis antar titik hanya bila 1 hari. Maks 2000 titik.
 3. File: `VisitMapController`, `views/visits/map`, `components/visit-tabs`, `visits/manage`, `route-map.js`, `routes/web.php`. Tanpa SQL. Build sukses, BELUM dites di browser.
+
+## 3D MIRIP OSM (2026-12-29)
+1. Mode 3D pakai style OpenFreeMap `bright` + lapisan gedung sendiri (tanpa data tinggi = 6 m); zoom otomatis dekat ke pin pertama. Opsional env `VITE_MAP_3D_STYLE_URL`. BELUM dites di browser.
+
+## 3D DISAMAKAN DEMO OPENFREEMAP (2026-12-29) — menggantikan "3D MIRIP OSM"
+1. 3D = style Liberty + pitch (gedung bawaan); lapisan gedung tambahan dan `VITE_MAP_3D_STYLE_URL` dibuang. 3D tetap terang walau dark mode. Zoom otomatis 15. BELUM dites di browser.
+
+## KAMERA 3D (2026-12-29)
+1. Masuk 3D: animasi miring ke 50 derajat, utara di atas (perkiraan dari screenshot demo). Putar: klik kanan + geser / dua jari. BELUM dites di browser.

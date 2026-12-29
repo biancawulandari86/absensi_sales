@@ -5,7 +5,10 @@ import { Map as GlMap, Marker, Popup, NavigationControl } from 'maplibre-gl';
  * Tombol 3D/2D pada peta Leaflet. Plugin Leaflet tidak bisa miring (pitch), jadi mode 3D = peta MapLibre
  * di atas peta Leaflet, menyalin pin + garis. Klik di 3D diteruskan ke Leaflet (mode pilih lokasi tetap jalan).
  */
-export function add3d(map, el, style) {
+// Sama dengan tombol 3D di demo openfreemap.org: style Liberty (sudah ada gedung 3D) + peta miring
+const STYLE_3D = import.meta.env.VITE_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
+
+export function add3d(map, el) {
     let gl = null;
     let box = null;
     let markers = [];
@@ -45,11 +48,20 @@ export function add3d(map, el, style) {
         box = L.DomUtil.create('div', 'gm-3d', el);
         L.DomEvent.disableClickPropagation(box);
         L.DomEvent.disableScrollPropagation(box);
-        const c = map.getCenter();
+        // Gedung baru kelihatan dari dekat: kalau masih jauh, dekatkan ke pin pertama (atau pusat peta)
+        let c = map.getCenter();
+        let zoom = map.getZoom() - 1;
+        if (zoom < 15) {
+            let first = null;
+            map.eachLayer((layer) => { if (!first && layer instanceof L.Marker) first = layer.getLatLng(); });
+            c = first || c;
+            zoom = 15;
+        }
         // zoom MapLibre = zoom Leaflet - 1
-        gl = new GlMap({ container: box, style, center: [c.lng, c.lat], zoom: map.getZoom() - 1, pitch: 55, bearing: -15, maxPitch: 70 });
+        gl = new GlMap({ container: box, style: STYLE_3D, center: [c.lng, c.lat], zoom, pitch: 0, bearing: 0, maxPitch: 75 });
         gl.addControl(new NavigationControl({ visualizePitch: true }), 'top-left');
         gl.on('load', () => {
+            gl.easeTo({ pitch: 50, duration: 800 });
             gl.addSource('gm-lines', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
             gl.addLayer({ id: 'gm-lines', type: 'line', source: 'gm-lines', paint: { 'line-color': '#4a90e2', 'line-width': 4 } });
             sync();
