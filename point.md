@@ -774,3 +774,6 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 
 ## KAMERA 3D (2026-12-29)
 1. Masuk 3D: animasi miring ke 50 derajat, utara di atas (perkiraan dari screenshot demo). Putar: klik kanan + geser / dua jari. BELUM dites di browser.
+
+## TOMBOL KAMERA 3D (2026-12-29)
+1. Tombol putar kiri/kanan + miring/tegak di kanan bawah mode 3D. BELUM dites di browser.

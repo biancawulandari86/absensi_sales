@@ -666,3 +666,5 @@ body.login-app {
     .glass-app main .glass-panel:has(> div > table.m-cards) { padding: 0.25rem 0.75rem; }
     .glass-app table.m-cards td > :empty { display: none; }
 }
+
+.gm-cam { position: absolute; right: 10px; bottom: 34px; z-index: 2; display: grid; grid-template-columns: repeat(2, 40px); gap: 6px; }
