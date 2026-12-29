@@ -58,13 +58,13 @@ export function add3d(map, el) {
             zoom = 15;
         }
         // zoom MapLibre = zoom Leaflet - 1
-        gl = new GlMap({ container: box, style: STYLE_3D, center: [c.lng, c.lat], zoom, pitch: 0, bearing: 0, maxPitch: 75 });
+        gl = new GlMap({ container: box, style: STYLE_3D, center: [c.lng, c.lat], zoom, pitch: 0, bearing: 0, maxPitch: 65 });
         gl.addControl(new NavigationControl({ visualizePitch: true }), 'top-left');
         // Tombol putar + miring, untuk PC/touchpad yang tidak bisa klik kanan + geser
         const pad = L.DomUtil.create('div', 'gm-cam', box);
         [['\u21ba', 'Putar kiri', () => ({ bearing: gl.getBearing() - 30 })],
             ['\u21bb', 'Putar kanan', () => ({ bearing: gl.getBearing() + 30 })],
-            ['\u25b2', 'Lebih miring', () => ({ pitch: Math.min(75, gl.getPitch() + 10) })],
+            ['\u25b2', 'Lebih miring', () => ({ pitch: Math.min(65, gl.getPitch() + 10) })],
             ['\u25bc', 'Lebih tegak', () => ({ pitch: Math.max(0, gl.getPitch() - 10) })],
         ].forEach(([icon, title, next]) => {
             const b = L.DomUtil.create('button', 'gm-3d-btn', pad);

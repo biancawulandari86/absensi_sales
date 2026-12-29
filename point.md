@@ -780,3 +780,6 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 
 ## FIX 3D TIDAK MUNCUL (2026-12-29)
 1. Kotak 3D setinggi 0 karena CSS MapLibre menimpa position. Diperbaiki di app.css. BELUM dites di browser.
+
+## FIX LANGIT 3D (2026-12-29)
+1. Area di atas cakrawala transparan (peta 2D tembus). Diberi latar langit; miring maksimum 65 derajat. BELUM dites di browser.
