@@ -403,7 +403,8 @@ html.dark .glass-map { border-color: rgba(255,255,255,0.14); background: rgba(25
 .glass-map.gm-sm { height: 15rem; }
 .glass-map.gm-lg { height: 28rem; }
 html.dark .glass-map .leaflet-gl-layer { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9); }
-.gm-3d { position: absolute; inset: 0; z-index: 500; }
+/* Spesifisitas tinggi: CSS MapLibre memberi .maplibregl-map position:relative, yang membuat kotak 3D setinggi 0 */
+.leaflet-container > .gm-3d.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 500; }
 .gm-is-3d .leaflet-control-zoom { display: none; }
 .gm-3d-btn { min-width: 40px; height: 34px; border-radius: 10px; font-weight: 700; font-size: 12px; background: rgba(255,255,255,0.9); color: #0f172a; border: 1px solid rgba(148,163,184,0.45); }
 html.dark .gm-3d-btn { background: rgba(15,23,42,0.85); color: #f8fafc; }

@@ -777,3 +777,6 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 
 ## TOMBOL KAMERA 3D (2026-12-29)
 1. Tombol putar kiri/kanan + miring/tegak di kanan bawah mode 3D. BELUM dites di browser.
+
+## FIX 3D TIDAK MUNCUL (2026-12-29)
+1. Kotak 3D setinggi 0 karena CSS MapLibre menimpa position. Diperbaiki di app.css. BELUM dites di browser.
