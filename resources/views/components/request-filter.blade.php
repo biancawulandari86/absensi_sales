@@ -17,9 +17,9 @@
         </div>
 
         <div class="lg:col-span-1">
-            <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Karyawan</label>
+            <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Sales</label>
             <select id="f-user" name="user_id" class="w-full glass-input">
-                <option value="">Semua Karyawan</option>
+                <option value="">Semua Sales</option>
                 @foreach ($employees as $emp)
                     <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}</option>
                 @endforeach

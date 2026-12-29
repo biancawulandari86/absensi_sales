@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $pendingCuti = (clone $pending)->where('type', 'annual')->count();
         $pendingList = (clone $pending)->with('user', 'leaveType')->orderBy('created_at')->take(6)->get();
 
-        // Status kerja atasan sendiri (untuk tombol aksi check-in / kunjungan)
+        // Status kerja koordinator sendiri (untuk tombol aksi check-in / kunjungan)
         $myAttendance = Attendance::where('user_id', auth()->id())->whereDate('date', today())->first();
         $myOngoing = Visit::with('customer')->where('user_id', auth()->id())->where('status', 'ongoing')->first();
 

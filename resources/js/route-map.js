@@ -1,17 +1,19 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import { add3d } from './map-3d';
 
 /**
  * Peta Leaflet bergaya Liquid Glass. Elemen ditandai lewat atribut:
  *   data-map="route"  data-points='[{lat,lng,label,type,title,time,sub}]'  [data-road="1"] [data-distance-target="#id"]
  *   data-map="pick"   data-lat-input="#id" data-lng-input="#id"  [data-lat= data-lng=]   (klik/drag pin = isi input)
  *   data-map="ab"     [data-b-lat data-b-lng data-b-label] + el._setB(lat,lng,title)/_clearB(); titik A dari event window 'geo' {lat,lng}; garis A -> B
- * Tile: OSM (dark = filter CSS). Rute jalan: OSRM publik (demo, fair use); gagal = garis lurus putus-putus.
+ * Peta dasar: OpenFreeMap (dark = filter CSS). Rute jalan: OSRM publik (demo, fair use); gagal = garis lurus putus-putus.
  */
-// Tile OSM standar (CARTO publik sekarang minta API key). Dark = filter CSS pada tile (class gm-tiles-dark).
-// Override: VITE_MAP_TILE_URL (mis. MapTiler/Stadia/Thunderforest + key), pakai {z}/{x}/{y}.
-const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+// OpenFreeMap (vector, tanpa API key). Override style lewat VITE_MAP_STYLE_URL.
+const STYLE_URL = import.meta.env.VITE_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
+const ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const isDark = () => document.documentElement.classList.contains('dark');
 const maps = new Set();
@@ -49,8 +51,10 @@ function popupNode(p) {
 }
 
 function baseMap(el, opts = {}) {
-    const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, ...opts });
-    const tiles = L.tileLayer(TILE_URL, { attribution: ATTR, maxZoom: 19, className: 'gm-tiles' }).addTo(map);
+    const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, minZoom: 1, maxZoom: 19, ...opts });
+    const tiles = maplibreGL({ style: STYLE_URL }).addTo(map);
+    map.attributionControl.addAttribution(ATTR);
+    add3d(map, el, STYLE_URL);
     el._tiles = tiles;
     el._map = map;
     maps.add(el);

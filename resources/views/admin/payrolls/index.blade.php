@@ -73,7 +73,7 @@
                 <select id="f-role" name="role" class="w-full glass-input">
                     <option value="">Semua</option>
                     <option value="karyawan" @selected(request('role') === 'karyawan')>Sales</option>
-                    <option value="atasan" @selected(request('role') === 'atasan')>Atasan</option>
+                    <option value="atasan" @selected(request('role') === 'atasan')>Koordinator</option>
                 </select>
             </div>
             <div>
@@ -177,7 +177,7 @@
             <label class="block text-xs text-slate-500 dark:text-slate-400">Periode
                 <input type="month" name="period" value="{{ $period }}" required class="glass-input w-full mt-1">
             </label>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Semua sales dan atasan. Generate ulang menimpa koreksi slip.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Semua sales dan koordinator. Generate ulang menimpa koreksi slip.</p>
             <div class="flex justify-end gap-3">
                 <button type="button" class="btn-glass glass-panel" x-on:click="$dispatch('close')">Batal</button>
                 <button type="submit" class="btn-primary">Buat</button>

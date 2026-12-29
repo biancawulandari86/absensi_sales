@@ -25,7 +25,7 @@
             <input type="date" name="date" value="{{ request('date') }}" placeholder="Date"
                    class="glass-input w-full">
             <select name="user_id" class="glass-input w-full">
-                <option value="">Semua Karyawan</option>
+                <option value="">Semua Sales</option>
                 @foreach($employees as $emp)
                     <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}</option>
                 @endforeach
@@ -59,7 +59,7 @@
         <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Karyawan</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Sales</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Tanggal</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Mulai Kerja</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Selesai Kerja</th>

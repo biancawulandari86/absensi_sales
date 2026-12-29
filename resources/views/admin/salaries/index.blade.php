@@ -25,7 +25,7 @@
     </form>
 
     <div x-data="{ q: '' }">
-        <input type="search" x-model="q" placeholder="Cari nama atau NIK" aria-label="Cari karyawan" class="glass-input w-full sm:w-72 mb-4">
+        <input type="search" x-model="q" placeholder="Cari nama atau NIK" aria-label="Cari sales" class="glass-input w-full sm:w-72 mb-4">
 
         <div class="glass-panel liquid-card rounded-3xl p-6 overflow-x-auto">
             <table class="w-full text-sm text-left whitespace-nowrap">
@@ -54,7 +54,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="{{ count($fields) + 3 }}" class="py-6 text-center text-slate-500">Belum ada sales atau atasan.</td></tr>
+                        <tr><td colspan="{{ count($fields) + 3 }}" class="py-6 text-center text-slate-500">Belum ada sales atau koordinator.</td></tr>
                     @endforelse
                 </tbody>
             </table>

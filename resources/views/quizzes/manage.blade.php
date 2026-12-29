@@ -15,11 +15,11 @@
             <label>Ditutup tanggal<input type="date" name="ends_on" value="{{ old('ends_on') }}" required class="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent"></label>
         </div>
         <select name="target" x-model="target" class="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent">
-            <option value="karyawan">Semua sales</option><option value="atasan">Semua atasan</option><option value="pilih">Pilih orang</option>
+            <option value="karyawan">Semua sales</option><option value="atasan">Semua koordinator</option><option value="pilih">Pilih orang</option>
         </select>
         <div x-show="target === 'pilih'" class="grid gap-2 md:grid-cols-2">
             @foreach ($people as $p)
-                <label class="flex items-center gap-2"><input type="checkbox" name="user_ids[]" value="{{ $p->id }}" @checked(in_array($p->id, old('user_ids', [])))> {{ $p->name }} ({{ $p->role->name === 'atasan' ? 'atasan' : 'sales' }})</label>
+                <label class="flex items-center gap-2"><input type="checkbox" name="user_ids[]" value="{{ $p->id }}" @checked(in_array($p->id, old('user_ids', [])))> {{ $p->name }} ({{ $p->role->name === 'atasan' ? 'koordinator' : 'sales' }})</label>
             @endforeach
         </div>
     </div>

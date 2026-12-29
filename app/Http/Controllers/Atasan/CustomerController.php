@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 
 /**
  * Customer milik bawahan langsung (users.supervisor_id = atasan login).
- * Read-only. Customer pool (user_id NULL) dan milik sales atasan lain tidak tampil.
- * Pemetaan atasan <-> sales diatur admin di User (field Supervisor).
+ * Read-only. Customer pool (user_id NULL) dan milik sales koordinator lain tidak tampil.
+ * Pemetaan koordinator <-> sales diatur admin di User (field Supervisor).
  */
 class CustomerController extends Controller
 {

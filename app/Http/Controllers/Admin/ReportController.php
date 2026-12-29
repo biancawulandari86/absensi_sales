@@ -21,13 +21,13 @@ class ReportController extends Controller
     /** Prefix nama route (admin.reports / atasan.reports). Dipakai view untuk tab + download. */
     protected string $routeBase = 'admin.reports';
 
-    /** Batas karyawan yang boleh dilihat. null = semua (admin). Atasan override: id bawahan. */
+    /** Batas sales yang boleh dilihat. null = semua (admin). Koordinator override: id bawahan. */
     protected function scopeIds(): ?array
     {
         return null;
     }
 
-    /** Dropdown karyawan sesuai scope. */
+    /** Dropdown sales sesuai scope. */
     protected function employees()
     {
         return User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))
@@ -35,7 +35,7 @@ class ReportController extends Controller
             ->orderBy('name')->get(['id', 'name', 'employee_id']);
     }
 
-    /** Gabung filter karyawan dengan scope. Return null (semua) atau array id; [0] = tidak ada hasil. */
+    /** Gabung filter sales dengan scope. Return null (semua) atau array id; [0] = tidak ada hasil. */
     protected function userIds(?int $userId): ?array
     {
         $scope = $this->scopeIds();
@@ -122,7 +122,7 @@ class ReportController extends Controller
             $this->statusText($a, $leaveMap),
         ])->all();
 
-        return Excel::download(new ReportExport(['Tanggal', 'Karyawan', 'NIK', 'Masuk', 'Pulang', 'Status'], $rows), $name . '.xlsx');
+        return Excel::download(new ReportExport(['Tanggal', 'Sales', 'NIK', 'Masuk', 'Pulang', 'Status'], $rows), $name . '.xlsx');
     }
 
     /** Download laporan izin/cuti. */
@@ -151,7 +151,7 @@ class ReportController extends Controller
             $l->approver?->name ?? '-',
         ])->all();
 
-        return Excel::download(new ReportExport(['Tanggal', 'Karyawan', 'NIK', 'Jenis', 'Hari', 'Alasan', 'Status', 'Approver'], $rows), $name . '.xlsx');
+        return Excel::download(new ReportExport(['Tanggal', 'Sales', 'NIK', 'Jenis', 'Hari', 'Alasan', 'Status', 'Approver'], $rows), $name . '.xlsx');
     }
 
     /** Rentang tanggal dari request; default awal bulan ini s/d hari ini. */

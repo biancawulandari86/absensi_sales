@@ -34,9 +34,9 @@
                 <input id="f-end" type="date" name="end_date" value="{{ $endDate->toDateString() }}" class="w-full glass-input">
             </div>
             <div class="lg:col-span-2">
-                <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Karyawan</label>
+                <label for="f-user" class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Sales</label>
                 <select id="f-user" name="user_id" class="w-full glass-input">
-                    <option value="">Semua karyawan</option>
+                    <option value="">Semua sales</option>
                     @foreach($employees as $emp)
                         <option value="{{ $emp->id }}" @selected((string) request('user_id') === (string) $emp->id)>{{ $emp->name }}{{ $emp->employee_id ? ' (' . $emp->employee_id . ')' : '' }}</option>
                     @endforeach
@@ -78,11 +78,11 @@
             <thead class="text-xs text-slate-500 dark:text-slate-400">
                 @if($type === 'attendance')
                     <tr>
-                        <th class="py-2 pr-4 font-medium">Karyawan</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Masuk</th><th class="py-2 pr-4 font-medium">Pulang</th><th class="py-2 font-medium">Status</th>
+                        <th class="py-2 pr-4 font-medium">Sales</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Masuk</th><th class="py-2 pr-4 font-medium">Pulang</th><th class="py-2 font-medium">Status</th>
                     </tr>
                 @else
                     <tr>
-                        <th class="py-2 pr-4 font-medium">Karyawan</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Jenis</th><th class="py-2 pr-4 font-medium">Hari</th><th class="py-2 pr-4 font-medium">Alasan</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 font-medium">Approver</th>
+                        <th class="py-2 pr-4 font-medium">Sales</th><th class="py-2 pr-4 font-medium">Tanggal</th><th class="py-2 pr-4 font-medium">Jenis</th><th class="py-2 pr-4 font-medium">Hari</th><th class="py-2 pr-4 font-medium">Alasan</th><th class="py-2 pr-4 font-medium">Status</th><th class="py-2 font-medium">Approver</th>
                     </tr>
                 @endif
             </thead>

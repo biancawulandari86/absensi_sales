@@ -1,4 +1,4 @@
-{{-- Form customer dipakai Sales (prefix karyawan) dan Admin (prefix admin + $owners untuk pilih sales pemilik) --}}
+{{-- Form customer dipakai Sales (prefix sales) dan Admin (prefix admin + $owners untuk pilih sales pemilik) --}}
 @php $prefix = $prefix ?? 'karyawan'; $owners = $owners ?? null; @endphp
 
 <form method="POST" action="{{ $action }}" class="space-y-5"

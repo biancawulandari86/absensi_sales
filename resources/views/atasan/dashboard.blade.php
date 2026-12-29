@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">Dasbor Atasan</x-slot>
+    <x-slot name="header">Dasbor Koordinator</x-slot>
 
     @php
         $in = $myAttendance?->check_in ? \Carbon\Carbon::parse($myAttendance->check_in)->format('H:i') : null;
@@ -9,7 +9,7 @@
     <div class="space-y-6">
         <x-forgot-checkout-banner />
 
-        {{-- Status kerja atasan sendiri + aksi berikutnya --}}
+        {{-- Status kerja koordinator sendiri + aksi berikutnya --}}
         <section aria-label="Status saya hari ini" class="glass-panel liquid-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400 tracking-wide">Saya hari ini, {{ now()->translatedFormat('l d F Y') }}</p>

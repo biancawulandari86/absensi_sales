@@ -15,7 +15,7 @@
         <tr>
             <td><div class="lbl">Total catatan</div><div class="val">{{ $attendances->count() }}</div></td>
             <td><div class="lbl">Hadir</div><div class="val">{{ $hadir }}</div></td>
-            <td><div class="lbl">Karyawan</div><div class="val">{{ $attendances->pluck('user_id')->unique()->count() }}</div></td>
+            <td><div class="lbl">Sales</div><div class="val">{{ $attendances->pluck('user_id')->unique()->count() }}</div></td>
             <td class="warn"><div class="lbl">Izin</div><div class="val">{{ $izinCount }}</div></td>
         </tr>
     </table>
@@ -24,7 +24,7 @@
         <thead>
             <tr>
                 <th style="width:58px">Tanggal</th>
-                <th>Karyawan</th>
+                <th>Sales</th>
                 <th class="c" style="width:50px">Mulai</th>
                 <th class="c" style="width:50px">Selesai</th>
                 <th style="width:110px">Status</th>

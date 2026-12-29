@@ -3,7 +3,7 @@
 if (!function_exists('my_route_name')) {
     /**
      * Nama rute "milik sendiri" (absensi, kunjungan, klaim BBM) sesuai grup rute yang sedang aktif.
-     * Dipakai bersama oleh sales (karyawan.*) dan atasan (atasan.saya.*), jadi controller + view tidak perlu digandakan.
+     * Dipakai bersama oleh sales (sales.*) dan koordinator (atasan.saya.*), jadi controller + view tidak perlu digandakan.
      */
     function my_route_name(string $suffix): string
     {

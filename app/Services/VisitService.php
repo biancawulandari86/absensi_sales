@@ -40,7 +40,7 @@ class VisitService
             return ['success' => false, 'message' => 'Masih ada kunjungan berjalan. Check-out kunjungan itu dulu.'];
         }
 
-        // Atasan hanya boleh mengunjungi customer milik sales bawahannya
+        // Koordinator hanya boleh mengunjungi customer milik sales bawahannya
         if ($user->isAtasan()) {
             $customer->loadMissing('owner');
             if (!$customer->owner || $customer->owner->supervisor_id !== $user->id) {

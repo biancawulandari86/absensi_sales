@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-28 (kuis v2: form, riwayat, periode)
+Terakhir diupdate: 2026-12-28 (peta 2D/3D)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -745,3 +745,18 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 4. Kinerja: nilai kuis masuk bulan `ends_on`; belum dikerjakan = 0 hanya setelah ditutup.
 5. Submenu dibuat sebagai TAB di halaman, bukan dropdown sidebar (sidebar cuma ikon + tab bar HP). Belum dikonfirmasi user.
 6. DEPLOY: `19_kuis.sql` lalu `20_kuis_periode.sql`, `npm run build`, `route:clear` + `view:clear`. BELUM dites.
+
+## NAMA PERAN (2026-12-28)
+1. Tampilan: Karyawan -> Sales, Atasan -> Koordinator (termasuk kolom "Atasan" di form user, filter, judul, pesan, export/PDF). `Role::label()`.
+2. Database, `role:` middleware, route, nama variabel/folder TETAP `karyawan`/`atasan`. Tanpa SQL.
+3. Mulai sekarang di catatan lama "atasan" = koordinator di layar. BELUM dites.
+
+## PETA OPENFREEMAP (2026-12-28)
+1. Peta dasar di layar ganti dari tile OSM ke OpenFreeMap (style liberty, tanpa key). Leaflet TETAP (pin, garis rute, klik peta tidak berubah), ditambah `maplibre-gl` + `@maplibre/maplibre-gl-leaflet`.
+2. File: `resources/js/route-map.js`, `resources/css/app.css` (filter dark), `package.json` + lock. Env: `VITE_MAP_STYLE_URL` (pengganti `VITE_MAP_TILE_URL`).
+3. Peta di PDF tetap tile OSM (`PDF_MAP_TILE_URL`): OpenFreeMap vector saja di server. Pencarian alamat tetap Nominatim, rute OSRM.
+4. Perlu `npm install` + `npm run build`. Butuh WebGL di HP.
+
+## TOMBOL 2D/3D PETA (2026-12-28)
+1. Tombol kanan atas tiap peta. 3D = peta MapLibre miring di atas Leaflet (gedung muncul saat di-zoom dekat), pin/garis disalin, klik pilih lokasi tetap jalan. Geser pin (drag) hanya di 2D.
+2. File: `resources/js/map-3d.js` (baru), `route-map.js`, `app.css`. Build sukses, BELUM dites di browser.

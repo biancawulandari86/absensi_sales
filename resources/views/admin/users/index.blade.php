@@ -57,7 +57,7 @@
                                 {{ $user->role->name === 'admin' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : '' }}
                                 {{ $user->role->name === 'atasan' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
                                 {{ $user->role->name === 'karyawan' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}">
-                                {{ ucfirst($user->role->name) }}
+                                {{ $user->role->label() }}
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -108,7 +108,7 @@
             <div class="flex items-start justify-between mb-5">
                 <div>
                     <h3 class="text-xl font-semibold text-slate-900 dark:text-white">Tambah User Baru</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Isi data akun karyawan baru.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Isi data akun sales baru.</p>
                 </div>
                 <button type="button" x-on:click="$dispatch('close')" aria-label="Close" class="w-9 h-9 rounded-full glass-panel flex items-center justify-center hover:text-primary transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -161,16 +161,16 @@
                         <select name="role_id" required class="w-full glass-input">
                             <option value="">Pilih Peran</option>
                             @foreach($roles as $role)
-                                <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ ucfirst($role->name) }}</option>
+                                <option value="{{ $role->id }}" @selected(old('role_id') == $role->id)>{{ $role->label() }}</option>
                             @endforeach
                         </select>
                         @error('role_id')<p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Atasan (Opsional)</label>
+                        <label class="block text-xs text-slate-500 dark:text-slate-400 mb-1 ml-1">Koordinator (Opsional)</label>
                         <select name="supervisor_id" class="w-full glass-input">
-                            <option value="">Tanpa Atasan</option>
+                            <option value="">Tanpa Koordinator</option>
                             @foreach($supervisors as $supervisor)
                                 <option value="{{ $supervisor->id }}" @selected(old('supervisor_id') == $supervisor->id)>{{ $supervisor->name }} ({{ $supervisor->employee_id }})</option>
                             @endforeach

@@ -7,7 +7,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">Mulai {{ $visit->check_in_at->translatedFormat('d M Y H:i') }} &middot; {{ $visit->purpose_label }}</p>
 
         <div class="mb-6 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-xs text-amber-800 dark:text-amber-200">
-            Pakai ini hanya kalau lupa check-out dan sudah pindah tempat. Tanpa foto dan tanpa cek lokasi. Kunjungan ditandai "Lupa check-out" dan durasinya tidak dihitung. Atasan bisa melihat jumlahnya.
+            Pakai ini hanya kalau lupa check-out dan sudah pindah tempat. Tanpa foto dan tanpa cek lokasi. Kunjungan ditandai "Lupa check-out" dan durasinya tidak dihitung. Koordinator bisa melihat jumlahnya.
         </div>
 
         <form method="POST" action="{{ route(my_route_name('visits.close.submit'), $visit) }}" class="space-y-6">

@@ -138,7 +138,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is atasan
+     * Check if user is koordinator
      */
     public function isAtasan(): bool
     {
@@ -146,7 +146,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is karyawan
+     * Check if user is sales
      */
     public function isKaryawan(): bool
     {

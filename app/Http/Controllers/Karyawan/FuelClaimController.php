@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Klaim BBM milik sendiri. Hanya atasan (atasan.saya.bbm.*); sales tidak punya akses.
+ * Klaim BBM milik sendiri. Hanya koordinator (atasan.saya.bbm.*); sales tidak punya akses.
  * Hanya audit/monitoring: tidak masuk payroll. Admin yang ACC.
  */
 class FuelClaimController extends Controller

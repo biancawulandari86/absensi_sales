@@ -30,15 +30,21 @@ class Role extends Model
     }
 
     /**
-     * Check if this is atasan role
+     * Check if this is koordinator role
      */
+    /** Nama peran untuk tampilan. Nilai di database tetap karyawan/atasan. */
+    public function label(): string
+    {
+        return ['karyawan' => 'Sales', 'atasan' => 'Koordinator', 'admin' => 'Admin'][$this->name] ?? ucfirst($this->name);
+    }
+
     public function isAtasan(): bool
     {
         return $this->name === 'atasan';
     }
 
     /**
-     * Check if this is karyawan role
+     * Check if this is sales role
      */
     public function isKaryawan(): bool
     {

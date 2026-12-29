@@ -23,7 +23,7 @@
         <thead>
             <tr>
                 <th style="width:92px">Tanggal</th>
-                <th>Karyawan</th>
+                <th>Sales</th>
                 <th style="width:60px">Jenis</th>
                 <th class="c" style="width:28px">Hari</th>
                 <th>Alasan</th>

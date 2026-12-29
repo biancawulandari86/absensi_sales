@@ -1,4 +1,4 @@
-{{-- Tambah / edit alamat tambahan customer. Dipakai Admin (prefix admin) dan Sales (prefix karyawan). --}}
+{{-- Tambah / edit alamat tambahan customer. Dipakai Admin (prefix admin) dan Sales (prefix sales). --}}
 <x-app-layout>
     <x-slot name="header">{{ $address ? 'Edit Alamat' : 'Tambah Alamat' }}</x-slot>
 

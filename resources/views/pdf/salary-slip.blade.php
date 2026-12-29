@@ -19,7 +19,7 @@
             ])
 
             <table class="kv">
-                <tr><td class="k">Nama Karyawan</td><td>: {{ $user->name }}</td></tr>
+                <tr><td class="k">Nama Sales</td><td>: {{ $user->name }}</td></tr>
                 <tr><td class="k">NIK</td><td>: {{ $user->employee_id }}</td></tr>
                 <tr><td class="k">Periode</td><td>: {{ $payroll->getFormattedPeriod() }} ({{ $payroll->getRangeLabel() }})</td></tr>
             </table>

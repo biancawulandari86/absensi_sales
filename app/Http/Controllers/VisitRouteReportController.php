@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use App\Services\StaticMapImage;
 use App\Support\PdfFooter;
 
-/** Laporan rute harian per sales. Dipakai 3 role: admin (semua sales), atasan (bawahan), karyawan (diri sendiri). */
+/** Laporan rute harian per sales. Dipakai 3 role: admin (semua sales), koordinator (bawahan), sales (diri sendiri). */
 class VisitRouteReportController extends Controller
 {
     public function __construct(protected DailyRouteReport $report, protected StaticMapImage $map) {}
@@ -18,7 +18,7 @@ class VisitRouteReportController extends Controller
     public function __invoke(Request $request)
     {
         $routeName = (string) $request->route()->getName();
-        // atasan.saya.* = laporan rute atasan sendiri (seperti sales); atasan.* = laporan bawahan
+        // atasan.saya.* = laporan rute koordinator sendiri (seperti sales); atasan.* = laporan bawahan
         $prefix = str_starts_with($routeName, 'atasan.saya.') ? 'atasan.saya' : explode('.', $routeName)[0];
         abort_unless(in_array($prefix, ['admin', 'atasan', 'atasan.saya', 'karyawan'], true), 404);
 

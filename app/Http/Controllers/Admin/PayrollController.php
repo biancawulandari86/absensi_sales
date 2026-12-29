@@ -84,7 +84,7 @@ class PayrollController extends Controller
         $period = $request->period;
         $userIds = $request->user_ids;
 
-        // Tanpa user dipilih: generate untuk semua sales (karyawan) + atasan
+        // Tanpa user dipilih: generate untuk semua sales (sales) + atasan
         if (empty($userIds)) {
             $users = User::whereHas('role', function($q) {
                 $q->whereIn('name', ['karyawan', 'atasan']);

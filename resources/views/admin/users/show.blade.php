@@ -51,7 +51,7 @@
                         {{ $user->role->name === 'admin' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : '' }}
                         {{ $user->role->name === 'atasan' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
                         {{ $user->role->name === 'karyawan' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}">
-                        {{ ucfirst($user->role->name) }}
+                        {{ $user->role->label() }}
                     </span>
                 </div>
             </div>
@@ -82,7 +82,7 @@
                     <p class="text-gray-900 dark:text-white font-medium">Rp {{ number_format($user->leave_deduction_per_day ?? 0, 0, ',', '.') }} / hari</p>
                 </div>
                 <div>
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Atasan</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Koordinator</p>
                     <p class="text-gray-900 dark:text-white font-medium">{{ $user->supervisor ? $user->supervisor->name : 'None' }}</p>
                 </div>
                 <div>

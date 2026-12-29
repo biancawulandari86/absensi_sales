@@ -101,7 +101,7 @@ class Customer extends Model
 
     /**
      * Customer yang boleh DIKUNJUNGI user.
-     * Sales: milik sendiri + pool. Atasan: HANYA milik sales bawahannya (supervisor_id = atasan); pool, customer atasan lain,
+     * Sales: milik sendiri + pool. Koordinator: HANYA milik sales bawahannya (supervisor_id = atasan); pool, customer koordinator lain,
      * dan customer sales tanpa supervisor tidak termasuk.
      */
     public function scopeVisitableBy($query, User $user)

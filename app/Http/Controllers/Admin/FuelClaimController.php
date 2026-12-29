@@ -281,7 +281,7 @@ class FuelClaimController extends Controller
                         ? $start->translatedFormat('d M') . ' - ' . $start->copy()->endOfWeek()->translatedFormat('d M Y')
                         : $start->translatedFormat('F Y'),
                     'user' => $c->user?->name ?? '-',
-                    'role' => $c->user?->role?->name === 'atasan' ? 'Atasan' : 'Sales',
+                    'role' => $c->user?->role?->name === 'atasan' ? 'Koordinator' : 'Sales',
                     'claims' => 0, 'liters' => 0.0, 'total' => 0.0, 'pending_claims' => 0, 'pending_total' => 0.0,
                 ];
                 if ($c->status === 'approved') {

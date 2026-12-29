@@ -119,7 +119,7 @@
                             <option value="">Pilih Peran</option>
                             @foreach($roles as $role)
                                 <option value="{{ $role->id }}" {{ old('role_id', $user->role_id) == $role->id ? 'selected' : '' }}>
-                                    {{ ucfirst($role->name) }}
+                                    {{ $role->label() }}
                                 </option>
                             @endforeach
                         </select>
@@ -130,10 +130,10 @@
 
                     <!-- Supervisor -->
                     <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Atasan (Opsional)</label>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Koordinator (Opsional)</label>
                         <select name="supervisor_id"
                                 class="glass-input w-full">
-                            <option value="">Tanpa Atasan</option>
+                            <option value="">Tanpa Koordinator</option>
                             @foreach($supervisors as $supervisor)
                                 <option value="{{ $supervisor->id }}" {{ old('supervisor_id', $user->supervisor_id) == $supervisor->id ? 'selected' : '' }}>
                                     {{ $supervisor->name }} ({{ $supervisor->employee_id }})

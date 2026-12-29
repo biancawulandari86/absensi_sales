@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-/** PDF kunjungan per sales untuk rentang tanggal. Role: admin (semua sales), atasan (bawahan), karyawan / atasan.saya (diri sendiri). */
+/** PDF kunjungan per sales untuk rentang tanggal. Role: admin (semua sales), koordinator (bawahan), sales / atasan.saya (diri sendiri). */
 class VisitSalesReportController extends Controller
 {
     public const MAX_DAYS = 31;

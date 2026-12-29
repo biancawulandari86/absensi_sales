@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Data dashboard kunjungan: ranking sales (minggu/bulan), kalender 1 bulan, total.
- * Dipakai dashboard admin (semua sales) dan atasan (bawahan saja).
+ * Dipakai dashboard admin (semua sales) dan koordinator (bawahan saja).
  */
 class DashboardInsights
 {
@@ -189,7 +189,7 @@ class DashboardInsights
         ];
     }
 
-    /** Sales yang dihitung dashboard admin: semua role karyawan. */
+    /** Sales yang dihitung dashboard admin: semua role sales. */
     public static function allSales(): Collection
     {
         return User::whereHas('role', fn ($q) => $q->where('name', 'karyawan'))
