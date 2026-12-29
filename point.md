@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-28 (peta 2D/3D)
+Terakhir diupdate: 2026-12-29 (peta penuh kunjungan)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -760,3 +760,8 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 ## TOMBOL 2D/3D PETA (2026-12-28)
 1. Tombol kanan atas tiap peta. 3D = peta MapLibre miring di atas Leaflet (gedung muncul saat di-zoom dekat), pin/garis disalin, klik pilih lokasi tetap jalan. Geser pin (drag) hanya di 2D.
 2. File: `resources/js/map-3d.js` (baru), `route-map.js`, `app.css`. Build sukses, BELUM dites di browser.
+
+## PETA PENUH KUNJUNGAN (2026-12-29)
+1. Menu Kunjungan admin + koordinator: tab Daftar Kunjungan | Peta Penuh (`/admin/visits/map`, `/atasan/visits/map`).
+2. Titik = lokasi check-in, warna per sales, label 2 huruf nama. Filter sales + rentang tanggal (default hari ini). Garis antar titik hanya bila 1 hari. Maks 2000 titik.
+3. File: `VisitMapController`, `views/visits/map`, `components/visit-tabs`, `visits/manage`, `route-map.js`, `routes/web.php`. Tanpa SQL. Build sukses, BELUM dites di browser.

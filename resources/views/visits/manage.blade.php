@@ -3,6 +3,8 @@
 
     <div class="max-w-6xl mx-auto space-y-6">
 
+        <x-visit-tabs :prefix="$prefix" />
+
         {{-- Filter --}}
         <form method="GET" action="{{ url()->current() }}" class="glass-panel rounded-3xl p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">

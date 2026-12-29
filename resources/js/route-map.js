@@ -133,7 +133,7 @@ function initRoute(el) {
     else map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 17 });
 
     // Peta semua sales: garis lurus putus-putus per sales (warna sales), tanpa OSRM
-    if (points.some((p) => p.color)) {
+    if (points.some((p) => p.color) && el.dataset.line !== '0') {
         const bySales = {};
         points.forEach((p) => { (bySales[p.user_id] = bySales[p.user_id] || []).push(p); });
         Object.values(bySales).forEach((list) => {
