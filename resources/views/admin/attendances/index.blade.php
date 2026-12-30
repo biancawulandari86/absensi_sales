@@ -20,7 +20,7 @@
     <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Data Absensi</h2>
 
     <!-- Filters -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
+    <div class="p-4 mb-6 glass-panel rounded-3xl">
         <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <input type="date" name="date" value="{{ request('date') }}" placeholder="Date"
                    class="glass-input w-full">
@@ -36,7 +36,7 @@
                 <option value="invalid" @selected(request('status') === 'invalid')>Tidak Valid</option>
                 <option value="pending" @selected(request('status') === 'pending')>Menunggu</option>
             </select>
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+            <button type="submit" class="px-4 py-2 transition bg-primary text-white rounded-full">
                 Filter
             </button>
         </form>
@@ -55,7 +55,7 @@
     @endif
 
     <!-- Table -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div class="overflow-hidden glass-panel rounded-3xl">
         <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>

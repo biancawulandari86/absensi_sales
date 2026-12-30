@@ -66,7 +66,7 @@
 
             <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                 <input type="hidden" name="full_tank" value="0">
-                <input type="checkbox" name="full_tank" value="1" @checked(old('full_tank', '1') == '1') class="rounded border-gray-300 text-blue-600">
+                <input type="checkbox" name="full_tank" value="1" @checked(old('full_tank', '1') == '1') class="glass-input">
                 Isi sampai penuh
             </label>
 
@@ -83,7 +83,7 @@
 
             <div class="flex justify-end gap-3">
                 <a href="{{ route(my_route_name('bbm.index')) }}" class="btn-glass glass-panel">Batal</a>
-                <button type="submit" class="btn-primary">Kirim klaim</button>
+                <button type="submit" class="thumb-action btn-primary">Kirim klaim</button>
             </div>
         </form>
     </div>

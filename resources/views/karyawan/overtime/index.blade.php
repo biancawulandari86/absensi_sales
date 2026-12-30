@@ -20,12 +20,12 @@
     <div class="mb-6 flex items-center justify-between">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white">My Overtime Requests</h2>
         <a href="{{ route('karyawan.overtimes.create') }}" 
-           class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+           class="px-4 py-2 transition bg-primary text-white rounded-full">
             Request Overtime
         </a>
     </div>
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div class="overflow-hidden glass-panel rounded-3xl">
         <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>

@@ -35,7 +35,7 @@
             </div>
             <div class="flex justify-end gap-3">
                 <a href="{{ route('karyawan.cuti.index') }}" class="btn-glass glass-panel">Batal</a>
-                <button type="submit" class="btn-primary">Ajukan cuti</button>
+                <button type="submit" class="thumb-action btn-primary">Ajukan cuti</button>
             </div>
         </form>
     </div>

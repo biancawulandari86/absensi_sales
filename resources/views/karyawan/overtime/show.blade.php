@@ -39,7 +39,7 @@
             @endif
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="p-6 glass-panel rounded-3xl">
             <div class="mb-6">
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Overtime Request</h2>
                 @if($overtime->status === 'pending')

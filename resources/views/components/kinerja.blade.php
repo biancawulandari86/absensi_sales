@@ -14,13 +14,14 @@
 
     <div class="mt-3 divide-y divide-slate-300/40 dark:divide-white/10">
         @forelse ($data['rows'] as $row)
+            @php $tone = $row->score >= 70 ? 'success' : ($row->score >= 50 ? 'warning' : 'danger'); @endphp
             <div class="py-3">
                 <div class="flex justify-between gap-3 text-sm font-medium">
                     <span class="truncate">{{ $row->user->name }}</span>
-                    <span class="shrink-0">{{ $row->score }} &middot; {{ $row->grade }}</span>
+                    <span class="shrink-0 tone-{{ $tone }}">{{ $row->score }} &middot; {{ $row->grade }}</span>
                 </div>
                 <div class="mt-1 h-2 rounded-full bg-slate-300/40 dark:bg-white/10">
-                    <div class="h-2 rounded-full bg-primary" style="width: {{ $row->score }}%"></div>
+                    <div class="h-2 rounded-full bar-{{ $tone }}" style="width: {{ $row->score }}%"></div>
                 </div>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $row->hours }} jam kerja &middot; {{ $row->visits }} kunjungan &middot; {{ $row->doctors }} dokter aktif &middot; kuis {{ $row->quiz ?? '-' }}</p>
             </div>

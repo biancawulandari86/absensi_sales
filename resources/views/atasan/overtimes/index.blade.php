@@ -21,7 +21,7 @@
 
     <x-request-filter :employees="$employees" />
 
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div class="overflow-hidden glass-panel rounded-3xl">
         <table class="w-full">
             <thead class="bg-gray-50 dark:bg-gray-700">
                 <tr>

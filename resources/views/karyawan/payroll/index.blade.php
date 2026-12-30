@@ -23,7 +23,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @forelse($payrolls as $payroll)
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="p-6 glass-panel rounded-3xl">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <p class="text-sm text-gray-500 dark:text-gray-400">Periode</p>
@@ -51,7 +51,7 @@
 
                     <div class="pt-3 border-t border-gray-200 dark:border-gray-700 flex gap-2">
                         <a href="{{ route('karyawan.payrolls.show', $payroll) }}" 
-                           class="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-center text-sm rounded-lg transition">
+                           class="flex-1 px-4 py-2 text-center text-sm transition bg-primary text-white rounded-full">
                             Lihat Detail
                         </a>
                         <a href="{{ route('karyawan.payrolls.download', $payroll) }}" 
@@ -71,7 +71,7 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
+            <div class="col-span-full p-12 text-center glass-panel rounded-3xl">
                 <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>

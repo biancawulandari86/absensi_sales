@@ -22,7 +22,7 @@
             <a href="{{ route('admin.users.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">← Kembali ke User</a>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="p-6 glass-panel rounded-3xl">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Buat User Baru</h2>
 
             <form action="{{ route('admin.users.store') }}" method="POST">
@@ -33,7 +33,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nama Lengkap *</label>
                         <input type="text" name="name" value="{{ old('name') }}" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('name')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -53,7 +53,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email (opsional)</label>
                         <input type="email" name="email" value="{{ old('email') }}"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('email')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -63,7 +63,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kata Sandi *</label>
                         <input type="password" name="password" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('password')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -73,7 +73,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Telepon</label>
                         <input type="text" name="phone" value="{{ old('phone') }}"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('phone')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -83,7 +83,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">NIK (kosong = otomatis)</label>
                         <input type="text" name="employee_id" value="{{ old('employee_id') }}"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('employee_id')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -94,7 +94,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Gaji Pokok (Rp) *</label>
                         <input type="number" name="base_salary" value="{{ old('base_salary') }}" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('base_salary')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -104,7 +104,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Potongan Absen (Rp/hari)</label>
                         <input type="number" name="leave_deduction_per_day" value="{{ old('leave_deduction_per_day', 0) }}" min="0"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('leave_deduction_per_day')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -147,11 +147,11 @@
 
                 <div class="mt-6 flex justify-end gap-4">
                     <a href="{{ route('admin.users.index') }}" 
-                       class="px-6 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-700 text-gray-800 dark:text-white rounded-lg transition">
+                       class="px-6 py-2 transition glass-panel rounded-full">
                         Batal
                     </a>
                     <button type="submit" 
-                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                            class="thumb-action px-6 py-2 transition bg-primary text-white rounded-full">
                         Buat User
                     </button>
                 </div>

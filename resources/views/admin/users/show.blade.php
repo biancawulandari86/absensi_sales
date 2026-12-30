@@ -40,7 +40,7 @@
         </div>
 
         <!-- User Info Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+        <div class="p-6 mb-6 glass-panel rounded-3xl">
             <div class="flex items-center gap-6 mb-6">
                 <div class="w-24 h-24 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400 text-3xl font-bold">
                     {{ substr($user->name, 0, 1) }}
@@ -94,7 +94,7 @@
 
         <!-- Subordinates -->
         @if($user->subordinates->count() > 0)
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div class="p-6 glass-panel rounded-3xl">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Anggota Tim ({{ $user->subordinates->count() }})</h3>
                 <div class="space-y-3">
                     @foreach($user->subordinates as $subordinate)

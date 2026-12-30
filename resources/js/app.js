@@ -7,6 +7,8 @@ import { initGlassPickers } from './glass-picker';
 import { initMaps } from './route-map';
 import { initMobileTables } from './mobile-tables';
 import { registerCapture } from './capture-form';
+import { initUx } from './ux';
+import '../css/ux.css';
 
 window.Alpine = Alpine;
 registerCapture(Alpine);
@@ -15,6 +17,7 @@ Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
     initSidebarNotch();
+    initUx();
     initMobileTables();
     // tab bar mobile: geser supaya menu aktif terlihat di tengah
     const bar = document.getElementById('mobile-tabbar');

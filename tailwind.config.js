@@ -1,3 +1,4 @@
+import colors from 'tailwindcss/colors';
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 
@@ -20,6 +21,8 @@ export default {
             },
             colors: {
                 primary: '#4a90e2',
+                // Semantik: satu hue per arti (hijau=sukses, merah=bahaya, kuning=waspada, biru=info)
+                emerald: colors.green, rose: colors.red, yellow: colors.amber, orange: colors.amber, indigo: colors.blue, sky: colors.blue,
             },
         },
     },

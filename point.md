@@ -1,6 +1,6 @@
 # point.md — catatan lanjut (bisa dibawa ke akun lain)
 
-Terakhir diupdate: 2026-12-29 (3D sama demo OpenFreeMap)
+Terakhir diupdate: 2026-12-29 (rombak UI)
 
 ## Konteks project
 Laravel 12 (Blade + Alpine + Tailwind 3 + Vite + Leaflet), absensi SALES (GPS + foto bercap timestamp + kunjungan customer + peta rute), role admin/atasan/karyawan (karyawan = sales). Deploy: GitHub -> Vercel (`vercel-php`) + Supabase (Postgres + Storage). Detail deploy `handover.md` bagian 1-7; pivot sales bagian 9.
@@ -783,3 +783,13 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 
 ## FIX LANGIT 3D (2026-12-29)
 1. Area di atas cakrawala transparan (peta 2D tembus). Diberi latar langit; miring maksimum 65 derajat. BELUM dites di browser.
+
+## ATURAN UI/UX (2026-12-29)
+1. `resources/css/ux.css` (baru) + `resources/js/ux.js` (baru): hierarki judul, type scale 1.25, spacing 8pt, warna semantik (success/warning/danger/info), target sentuh 44px + tombol kirim kuis menempel bawah di HP, efek tekan/fokus/spinner kirim.
+2. Warna skor kinerja mengikuti semantik; pesan sukses/gagal di halaman kuis.
+3. Cakupan: aturan global; halaman lama belum dirombak satu per satu. BELUM dites di browser.
+
+## ROMBAK UI SEMUA HALAMAN (2026-12-29)
+1. Kartu lama -> glass-panel, input lama -> glass-input, tombol biru -> primary pill, tombol abu -> sekunder; tombol simpan di halaman create/edit menempel bawah di HP.
+2. `tailwind.config.js`: emerald/rose/yellow/orange/indigo/sky dipetakan ke 4 warna semantik.
+3. Tidak disentuh: PDF, slip, email, halaman auth. Struktur/urutan isi halaman tidak diubah. BELUM dites di browser.

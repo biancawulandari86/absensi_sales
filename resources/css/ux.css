@@ -1,0 +1,42 @@
+/* Aturan UI: spacing 8pt, type scale 1.25, warna semantik, zona jempol, micro interaction. */
+:root {
+    --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2rem;
+    --text-xs: .75rem; --text-sm: .875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem;
+    --success: #15803d; --warning: #b45309; --danger: #dc2626; --info: #2563eb;
+}
+html.dark { --success: #4ade80; --warning: #fbbf24; --danger: #f87171; --info: #60a5fa; }
+
+/* Hierarki + type scale */
+.glass-app header h2 { font-size: var(--text-xl); font-weight: 600; line-height: 1.2; }
+.glass-app main h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.3; }
+
+/* Jarak antar blok seragam */
+.glass-app main .space-y-4 > :not([hidden]) ~ :not([hidden]),
+.glass-app main .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: var(--space-4); }
+
+.tone-success { color: var(--success); } .tone-warning { color: var(--warning); }
+.tone-danger { color: var(--danger); } .tone-info { color: var(--info); }
+.bar-success { background: var(--success); } .bar-warning { background: var(--warning); }
+.bar-danger { background: var(--danger); } .bar-info { background: var(--info); }
+.alert { border-left: 4px solid currentColor; }
+
+/* Micro interaction */
+.glass-app :is(button, a.rounded-full, a.glass-panel) { transition: transform .15s ease, filter .15s ease; }
+.glass-app :is(button, a.rounded-full, a.glass-panel):active { transform: scale(.97); }
+.glass-app a.glass-panel:hover { filter: brightness(1.04); }
+.glass-app :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.glass-app [aria-busy="true"] { pointer-events: none; opacity: .7; }
+.glass-app [aria-busy="true"]::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: .5em; vertical-align: -.15em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ux-spin .6s linear infinite; }
+@keyframes ux-spin { to { transform: rotate(1turn); } }
+
+/* Zona jempol: target sentuh min 44px, aksi utama lebar di bawah */
+@media (max-width: 767px) {
+    .glass-app main :is(button:not(.gm-3d-btn), a.rounded-full, select, input:not([type=checkbox]):not([type=radio]):not([type=hidden])) { min-height: 44px; }
+    .glass-app main label:has(> input[type=radio], > input[type=checkbox]) { min-height: 44px; }
+    .gm-3d-btn { min-width: 44px; height: 44px; }
+    .gm-cam { grid-template-columns: repeat(2, 44px); }
+    .glass-app main .thumb-action { width: 100%; position: sticky; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); z-index: 20; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .glass-app *, .glass-app *::after { transition: none !important; animation-duration: 0s !important; }
+}

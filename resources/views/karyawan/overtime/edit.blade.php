@@ -22,7 +22,7 @@
             <a href="{{ route('karyawan.overtimes.index') }}" class="text-blue-600 dark:text-blue-400 hover:underline">← Back to Overtime</a>
         </div>
 
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+        <div class="p-6 glass-panel rounded-3xl">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Edit Overtime Request</h2>
 
             <form action="{{ route('karyawan.overtimes.update', $overtime) }}" method="POST">
@@ -34,7 +34,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date *</label>
                         <input type="date" name="date" value="{{ old('date', $overtime->date->format('Y-m-d')) }}" required
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                               class="w-full glass-input">
                         @error('date')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -45,7 +45,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Start Time *</label>
                             <input type="time" name="start_time" value="{{ old('start_time', $overtime->start_time) }}" required
-                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                   class="w-full glass-input">
                             @error('start_time')
                                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                             @enderror
@@ -54,7 +54,7 @@
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">End Time *</label>
                             <input type="time" name="end_time" value="{{ old('end_time', $overtime->end_time) }}" required
-                                   class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">
+                                   class="w-full glass-input">
                             @error('end_time')
                                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                             @enderror
@@ -65,7 +65,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Reason *</label>
                         <textarea name="reason" rows="4" required
-                                  class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500">{{ old('reason', $overtime->reason) }}</textarea>
+                                  class="w-full glass-input">{{ old('reason', $overtime->reason) }}</textarea>
                         @error('reason')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
@@ -75,11 +75,11 @@
 
                 <div class="mt-6 flex justify-end gap-4">
                     <a href="{{ route('karyawan.overtimes.index') }}" 
-                       class="px-6 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-700 text-gray-800 dark:text-white rounded-lg transition">
+                       class="px-6 py-2 transition glass-panel rounded-full">
                         Cancel
                     </a>
                     <button type="submit" 
-                            class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">
+                            class="thumb-action px-6 py-2 transition bg-primary text-white rounded-full">
                         Update Request
                     </button>
                 </div>

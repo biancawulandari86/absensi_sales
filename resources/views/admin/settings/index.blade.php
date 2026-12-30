@@ -26,7 +26,7 @@
             @csrf
 
             <!-- Visit Settings -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <div class="p-6 mb-6 glass-panel rounded-3xl">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Pengaturan Kunjungan</h3>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -34,32 +34,32 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Radius Customer (meter)</label>
                         <input type="number" name="visit_radius" value="{{ $settings['visit_radius']->value ?? 300 }}" 
                                min="0"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                               class="w-full glass-input" required>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sales wajib berada dalam jarak ini dari titik lokasi customer saat check-in dan check-out kunjungan; di luar jarak ditolak. Customer tanpa titik lokasi tidak bisa dikunjungi. Isi 0 untuk mematikan pembatasan. Saat ini: {{ $settings['visit_radius']->value ?? 300 }} m</p>
                     </div>
                 </div>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <div class="p-6 mb-6 glass-panel rounded-3xl">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Target Kinerja per Bulan</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jam kerja</label>
-                        <input type="number" name="perf_target_hours" min="1" value="{{ $settings['perf_target_hours']->value ?? 160 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                        <input type="number" name="perf_target_hours" min="1" value="{{ $settings['perf_target_hours']->value ?? 160 }}" class="w-full glass-input" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Jumlah kunjungan</label>
-                        <input type="number" name="perf_target_visits" min="1" value="{{ $settings['perf_target_visits']->value ?? 100 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                        <input type="number" name="perf_target_visits" min="1" value="{{ $settings['perf_target_visits']->value ?? 100 }}" class="w-full glass-input" required>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dokter aktif</label>
-                        <input type="number" name="perf_target_doctors" min="1" value="{{ $settings['perf_target_doctors']->value ?? 40 }}" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                        <input type="number" name="perf_target_doctors" min="1" value="{{ $settings['perf_target_doctors']->value ?? 40 }}" class="w-full glass-input" required>
                     </div>
                 </div>
             </div>
 
             <!-- Face Recognition Settings -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <div class="p-6 mb-6 glass-panel rounded-3xl">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Pengenalan Wajah</h3>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -68,7 +68,7 @@
                             <input type="hidden" name="face_recognition_enabled" value="0">
                             <input type="checkbox" name="face_recognition_enabled" value="1" 
                                    {{ ($settings['face_recognition_enabled']->value ?? false) ? 'checked' : '' }}
-                                   class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                   class="glass-input">
                             <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktifkan Pengenalan Wajah</span>
                         </label>
                     </div>
@@ -77,32 +77,32 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ambang Pengenalan (%)</label>
                         <input type="number" name="face_recognition_threshold" value="{{ $settings['face_recognition_threshold']->value ?? 80 }}" 
                                min="0" max="100"
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                               class="w-full glass-input" required>
                     </div>
                 </div>
             </div>
 
             <!-- Company Info -->
-            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+            <div class="p-6 mb-6 glass-panel rounded-3xl">
                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Informasi Perusahaan</h3>
                 
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nama Perusahaan</label>
                         <input type="text" name="company_name" value="{{ $settings['company_name']->value ?? '' }}" 
-                               class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                               class="w-full glass-input" required>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Alamat Perusahaan</label>
                         <textarea name="company_address" rows="3"
-                                  class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" required>{{ $settings['company_address']->value ?? '' }}</textarea>
+                                  class="w-full glass-input" required>{{ $settings['company_address']->value ?? '' }}</textarea>
                     </div>
                 </div>
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition">
+                <button type="submit" class="px-6 py-3 font-semibold transition bg-primary text-white rounded-full">
                     Simpan Pengaturan
                 </button>
             </div>

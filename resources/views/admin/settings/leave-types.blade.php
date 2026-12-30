@@ -60,7 +60,7 @@
                 </label>
                 <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                     <input type="hidden" name="is_active" value="0">
-                    <input type="checkbox" name="is_active" value="1" @checked($mine ? old('is_active') : ($t?->is_active ?? true)) class="rounded border-gray-300 text-blue-600">
+                    <input type="checkbox" name="is_active" value="1" @checked($mine ? old('is_active') : ($t?->is_active ?? true)) class="glass-input">
                     Aktif (bisa dipilih sales)
                 </label>
                 <div class="flex justify-end gap-3">
