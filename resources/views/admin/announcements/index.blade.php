@@ -59,11 +59,11 @@
                 @if($a?->file_path)
                     <p class="text-xs text-slate-500 dark:text-slate-400 break-all">Saat ini: {{ $a->file_name }}. Pilih file baru untuk mengganti.</p>
                     <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                        <input type="checkbox" name="remove_file" value="1" class="glass-input"> Hapus dokumen
+                        <input type="checkbox" name="remove_file" value="1" class="h-5 w-5 shrink-0 rounded text-primary"> Hapus dokumen
                     </label>
                 @endif
                 <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" name="is_active" value="1" @checked($mine ? old('is_active') : ($a?->is_active ?? true)) class="glass-input">
+                    <input type="checkbox" name="is_active" value="1" @checked($mine ? old('is_active') : ($a?->is_active ?? true)) class="h-5 w-5 shrink-0 rounded text-primary">
                     Tampilkan ke sales
                 </label>
                 <div class="flex justify-end gap-3">

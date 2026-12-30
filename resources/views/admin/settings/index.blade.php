@@ -68,7 +68,7 @@
                             <input type="hidden" name="face_recognition_enabled" value="0">
                             <input type="checkbox" name="face_recognition_enabled" value="1" 
                                    {{ ($settings['face_recognition_enabled']->value ?? false) ? 'checked' : '' }}
-                                   class="glass-input">
+                                   class="h-5 w-5 shrink-0 rounded text-primary">
                             <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Aktifkan Pengenalan Wajah</span>
                         </label>
                     </div>

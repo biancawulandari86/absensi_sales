@@ -793,3 +793,6 @@ Referensi user = 2 gambar contoh (tabel per sales + kartu rekap). Semua contoh, 
 1. Kartu lama -> glass-panel, input lama -> glass-input, tombol biru -> primary pill, tombol abu -> sekunder; tombol simpan di halaman create/edit menempel bawah di HP.
 2. `tailwind.config.js`: emerald/rose/yellow/orange/indigo/sky dipetakan ke 4 warna semantik.
 3. Tidak disentuh: PDF, slip, email, halaman auth. Struktur/urutan isi halaman tidak diubah. BELUM dites di browser.
+
+## FIX CHECKBOX MELEBAR (2026-12-29)
+1. Akibat rombak UI, checkbox dapat class glass-input (melebar, menimpa label). Semua checkbox/radio dikembalikan.

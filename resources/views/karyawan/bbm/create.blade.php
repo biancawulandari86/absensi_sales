@@ -66,7 +66,7 @@
 
             <label class="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                 <input type="hidden" name="full_tank" value="0">
-                <input type="checkbox" name="full_tank" value="1" @checked(old('full_tank', '1') == '1') class="glass-input">
+                <input type="checkbox" name="full_tank" value="1" @checked(old('full_tank', '1') == '1') class="h-5 w-5 shrink-0 rounded text-primary">
                 Isi sampai penuh
             </label>
 
